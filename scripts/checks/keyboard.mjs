@@ -365,6 +365,27 @@ await people();
 report((await until(5)).includes("Eli"), "people — the way back files the name typed",
   `members: ${await titles()}`);
 
+// A tap on a button leaves the field focused on a phone, and the quick split's
+// Type door leaves the screen under it, so no blur ever files the name: the
+// door must. Clicked from the page, so nothing blurs here either.
+await page.goto(`${base}/quick`);
+await page.waitForSelector(".addname");
+// A name filed before the credential loads is dropped: wait for one to land.
+for (const end = Date.now() + PATIENCE; ;) {
+  await page.getByLabel("Add someone").fill("Eve");
+  await page.keyboard.press("Enter");
+  if ((await until(1)).length === 1) break;
+  if (Date.now() > end) throw new Error("Eve was never filed on /quick");
+}
+await page.getByLabel("Add someone").fill("Fay");
+await page.evaluate(() => [...document.querySelectorAll(".btn-pair button")]
+  .find((b) => b.textContent === "Type")?.click());
+await page.waitForURL(/\/quick\/bill/, { timeout: PATIENCE });
+await page.goBack();
+await page.waitForSelector(".addname");
+report((await until(2)).join() === "Eve,Fay" && await page.getByLabel("Add someone").inputValue() === "",
+  "quick split — Type files the name typed and goes on", `rows: ${await titles()}`);
+
 await browser.close();
 close();
 finish();

@@ -106,6 +106,20 @@ export default function QuickPage() {
   }
 
   /**
+   * Typing the bill leaves the screen, so it files the name first, as the grid
+   * does: a phone doesn't blur the field for a tapped button, and the row
+   * unmounted under the caret never blurs at all. The camera and the library
+   * stay on the screen, and their picker's blur files it.
+   */
+  const doors = {
+    ...scan,
+    openTyping: () => void (adder.current?.settle() ?? Promise.resolve("empty")).then((settled) => {
+      if (settled === "refused") refusal.refuse();
+      else scan.openTyping();
+    }),
+  };
+
+  /**
    * Discard was answered, so this screen has stopped guarding the way out —
    * see the same ref on `/new` for why.
    */
@@ -175,14 +189,14 @@ export default function QuickPage() {
                 <Icon name="chev" size={14} />
               </button>
               <div>
-                <ScanPair scan={scan} register="s" overBill={true} />
+                <ScanPair scan={doors} register="s" overBill={true} />
                 {scan.refusal ? <Failure>{scan.refusal} {copy.quick.keptOld}</Failure> : null}
               </div>
             </div>
           ) : (
             <>
               {/* Needs nobody named: only the grid does. */}
-              <ScanPair scan={scan} register="lg" />
+              <ScanPair scan={doors} register="lg" />
 
               {/* No "try again" beside either message: the control above is
                   still enabled, and it is the retry. */}

@@ -31,6 +31,11 @@ sentence is the same earnestness, compressed.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-11-28* — "How is that even possible. It works in quick split
+  upload". The working sibling was the clue: upload stays on the screen and
+  its picker blurs the field; Type leaves, and a phone never blurs for a tap.
+  Ask what the one that works does that the broken one doesn't.
+
 - *2026-11-28* — "a dot I can't get rid of" on the home screen, and the app
   had no badge code at all. The dot was the tray: notifications nothing ever
   closed. When a symptom names a part you can't find, find what the platform
@@ -80,8 +85,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
   tucked the split's rounding cent into a line, so 1.66 sat beside a tag
   saying 1.67. The fix was saying the cent on its own line: shown sums must
   check by hand, or the owner will check them.
-
-- *2026-11-20* — "Use the most expensive days and nights type expense as the
-  source of truth for who's checked". Two questions it left open — a date
-  that stay doesn't reach, a date moved after — answered as the trip would:
-  the priciest stay reaching the day, followed until touched.

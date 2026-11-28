@@ -72,7 +72,8 @@ API is reached with `fetch`.
   the button out from under the finger before the click lands — and the button
   may file or clear the row itself. With the keyboard up nothing blurs, so the
   screen's button calls the row's `settle()` first: `/new`'s Create and the
-  quick split's way to the grid file the name and go on, and refuse — blooming
+  quick split's way to the grid and its typed-bill door (the one of its three
+  that leaves the screen) file the name and go on, and refuse — blooming
   the row, the entry form's refusal exactly — only over a name the list holds
   or a list too short; a blank group name blooms the Name field as a blank
   title does. People's Back files it too. `/new` and the quick split's Back
