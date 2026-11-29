@@ -31,10 +31,10 @@ sentence is the same earnestness, compressed.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
-- *2026-11-28* — "How is that even possible. It works in quick split
-  upload". The working sibling was the clue: upload stays on the screen and
-  its picker blurs the field; Type leaves, and a phone never blurs for a tap.
-  Ask what the one that works does that the broken one doesn't.
+- *2026-11-28* — "It works in quick split upload": the working twin was the
+  clue — upload stays and its picker blurs; Type leaves, and a phone never
+  blurs for a tap. Then "make it systematic": the row files itself on any
+  press, so no screen has to remember.
 
 - *2026-11-28* — "a dot I can't get rid of" on the home screen, and the app
   had no badge code at all. The dot was the tray: notifications nothing ever

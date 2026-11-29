@@ -367,7 +367,8 @@ report((await until(5)).includes("Eli"), "people — the way back files the name
 
 // A tap on a button leaves the field focused on a phone, and the quick split's
 // Type door leaves the screen under it, so no blur ever files the name: the
-// door must. Clicked from the page, so nothing blurs here either.
+// row files it for any button pressed with its caret in. Clicked from the
+// page, so nothing blurs here either, and the door itself files nothing.
 await page.goto(`${base}/quick`);
 await page.waitForSelector(".addname");
 // A name filed before the credential loads is dropped: wait for one to land.

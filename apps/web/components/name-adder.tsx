@@ -15,8 +15,10 @@ import { isTyping } from "../lib/viewport";
 
 /**
  * Never a dialog: four names through a scrim is four round trips. A name is filed
- * by the plus, by leaving the field, and by the screen's own button before it
- * acts — people tap away from a name they have typed and expect it kept.
+ * by the plus, by leaving the field, by any button pressed while the caret is
+ * in it, and by the screen's own button before it acts — people tap away from a
+ * name they have typed and expect it kept. A screen calls `settle()` only to
+ * know the outcome before acting on it.
  */
 export interface AddNameHandle {
   clear: () => void;
@@ -174,6 +176,37 @@ export function AddName({
     document.addEventListener("pointerup", done, true);
     document.addEventListener("pointercancel", done, true);
   }
+
+  /**
+   * A tap on a button leaves the caret where it was on a phone, so no blur
+   * comes — and a button that leaves the screen unmounts the row with the name
+   * still in it. So any button or link pressed elsewhere with the caret here
+   * files it too, after its click, as a blur would: by then a screen's own
+   * `settle()` has run, or a picked row cleared the field. Armed in the capture
+   * phase and fired in the bubble, else on the next task if the click was
+   * stopped, else as the row unmounts under the click.
+   */
+  useEffect(() => {
+    let armed = false;
+    const fire = () => {
+      if (!armed) return;
+      armed = false;
+      void latest.current();
+    };
+    const arm = (e: MouseEvent) => {
+      const at = e.target instanceof Element ? e.target : null;
+      armed = document.activeElement === field.current && !!at
+        && !row.current?.contains(at) && !!at.closest("button, a, [role=button]");
+      if (armed) setTimeout(fire);
+    };
+    window.addEventListener("click", arm, true);
+    window.addEventListener("click", fire);
+    return () => {
+      window.removeEventListener("click", arm, true);
+      window.removeEventListener("click", fire);
+      fire();
+    };
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
