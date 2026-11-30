@@ -31,6 +31,11 @@ sentence is the same earnestness, compressed.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-11-30* — "Analyze this group … see what usage patterns you find".
+  Unsealed it in a scratch script, joined nothing, built nothing. The edits
+  were the richest seam: every correction someone made by hand is a place the
+  app guessed wrong, already marked.
+
 - *2026-11-28* — "It works in quick split upload": the working twin was the
   clue — upload stays and its picker blurs; Type leaves, and a phone never
   blurs for a tap. Then "make it systematic": the row files itself on any
@@ -80,8 +85,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
   have — another session had pushed it an hour before. I chased a flash I
   couldn't make for ages. Unfamiliar names: fetch dev first. The flash and the
   Back mess were one cause — a screen passed through.
-
-- *2026-11-21* — "what's up with the penny here?" on a screenshot. I had
-  tucked the split's rounding cent into a line, so 1.66 sat beside a tag
-  saying 1.67. The fix was saying the cent on its own line: shown sums must
-  check by hand, or the owner will check them.
