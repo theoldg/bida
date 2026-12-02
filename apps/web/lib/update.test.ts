@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { AWAY_MS, mayReloadOnReturn, nudgeWhileWaiting, reloadCostsNothing } from "./update";
+import { AWAY_MS, isSameApp, mayReloadOnReturn, nudgeWhileWaiting, reloadCostsNothing } from "./update";
 
 /**
  * The one list, asked by two reloads: the update's (lib/update.ts) and the iOS
@@ -29,6 +29,21 @@ describe("reloadCostsNothing", () => {
     expect(reloadCostsNothing("/")).toBe(true);
     expect(reloadCostsNothing("")).toBe(true);
     expect(reloadCostsNothing("/g/entry/edit/")).toBe(false);
+  });
+});
+
+/** A push that moved only the number (docs, tests) must not reload anyone. */
+describe("isSameApp", () => {
+  it("is the same hash on both sides", () => {
+    expect(isSameApp("8a1b9176f198", "8a1b9176f198")).toBe(true);
+    expect(isSameApp("8a1b9176f198", "eecd23bf6997")).toBe(false);
+  });
+
+  it("is never an unknown, either side: a worker that didn't answer is a reload", () => {
+    expect(isSameApp(undefined, "8a1b9176f198")).toBe(false);
+    expect(isSameApp("8a1b9176f198", undefined)).toBe(false);
+    expect(isSameApp(undefined, undefined)).toBe(false);
+    expect(isSameApp("", "")).toBe(false);
   });
 });
 

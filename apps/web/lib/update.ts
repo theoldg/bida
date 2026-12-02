@@ -59,6 +59,28 @@ export function mayReloadOnReturn(pathname: string, awayMs: number, holding = fa
   return awayMs >= AWAY_MS && reloadCostsNothing(pathname);
 }
 
+/** The source this page was built from, version aside (`scripts/app-hash.mjs`). */
+const APP = process.env.NEXT_PUBLIC_BIDA_APP;
+
+/** Unknown on either side is a different app: the reload is the safe guess. */
+export function isSameApp(mine: string | undefined, theirs: string | undefined): boolean {
+  return !!mine && mine === theirs;
+}
+
+/** `sw.js` answers its `clients` message with its `app`; silence is unknown. */
+function workerApp(worker: ServiceWorker | null): Promise<string | undefined> {
+  if (!worker) return Promise.resolve(undefined);
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(undefined), 3000);
+    channel.port1.onmessage = ({ data }: MessageEvent<{ app?: unknown }>) => {
+      clearTimeout(timer);
+      resolve(typeof data?.app === "string" ? data.app : undefined);
+    };
+    worker.postMessage({ type: "clients" }, [channel.port2]);
+  });
+}
+
 /** Idempotent: the caller remounts, and listeners must not stack. */
 export function registerServiceWorker(): void {
   if (started || typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
@@ -76,6 +98,17 @@ export function registerServiceWorker(): void {
 
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (applying) return;
+    void workerApp(navigator.serviceWorker.controller).then((app) => {
+      if (isSameApp(APP, app)) {
+        // A push of docs or tests: a new number, nothing to reload for.
+        mark("sw.controllerchange", `at ${location.pathname}: same app, no reload`);
+        return;
+      }
+      takeNewBuild();
+    });
+  });
+
+  function takeNewBuild(): void {
     stale = true;
     announce();
     // Untouched on the front door: the person never knows there was a build
@@ -85,7 +118,7 @@ export function registerServiceWorker(): void {
     mark("sw.controllerchange", `at ${location.pathname}: ${now ? "reload now" : "reload when free"}`);
     if (now) window.location.reload();
     else reloadWhenFree();
-  });
+  }
 
   navigator.serviceWorker.register("/sw.js").then((registration) => {
     nudgeWhileWaiting(registration);

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
+import { appHash } from "./scripts/app-hash.mjs";
 
 // Turbopack takes an alias as a path from the app, not an absolute one.
 const scanicMl = "./" + relative(import.meta.dirname, join(
@@ -15,7 +16,7 @@ const { version } = JSON.parse(
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  env: { NEXT_PUBLIC_BIDA_VERSION: version },
+  env: { NEXT_PUBLIC_BIDA_VERSION: version, NEXT_PUBLIC_BIDA_APP: appHash() },
   // Static export: the whole app is client-side and served as files by the
   // Worker. See docs/decisions/0004-static-export-and-offline.md — this
   // is why there are no route handlers, no middleware, and no dynamic params.

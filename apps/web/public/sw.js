@@ -2,10 +2,12 @@
  * App-shell precache — never the API: Dexie is the offline data layer, and a
  * cached `/api/*` would be a second, disagreeing truth (docs/pwa.md).
  *
- * All three are stamped in by `scripts/precache.mjs` from the files on disk.
+ * All four are stamped in by `scripts/precache.mjs` from the files on disk.
  * Never hand-maintain a route list here: it drifts from the app.
  */
 const REVISION = "__PRECACHE_REVISION__";
+/** The source this build came from, version aside (scripts/app-hash.mjs). */
+const APP = "__PRECACHE_APP__";
 const ASSETS = ["__PRECACHE_ASSETS__"];
 /**
  * `{ [url]: [urls with the same bytes] }`. Next writes one screen's payload
@@ -235,7 +237,8 @@ self.addEventListener("message", (event) => {
 });
 
 /**
- * Every open copy of the app, for /diag: a frozen background tab holding a
+ * Every open copy of the app, for /diag — and `app`, for a page deciding
+ * whether this worker is worth reloading onto (lib/update.ts). For /diag: a frozen background tab holding a
  * lock is the prime suspect for a database that stops answering. Paths only,
  * since the report gets pasted into messages.
  */
@@ -243,6 +246,7 @@ async function describeClients(source, port) {
   const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
   port.postMessage({
     build: REVISION,
+    app: APP,
     clients: all.map((c) => ({
       self: !!source && c.id === source.id,
       path: new URL(c.url).pathname,

@@ -31,6 +31,10 @@ sentence is the same earnestness, compressed.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-02* — "The app reloads too often even when no update has been
+  pushed". A postcard push is a deploy too, under a new number. The owner's
+  "update" is what they'd notice, not what deployed: answer in theirs.
+
 - *2026-11-30* — "Analyze this group … see what usage patterns you find".
   Unsealed it in a scratch script, joined nothing, built nothing. The edits
   were the richest seam: every correction someone made by hand is a place the
@@ -80,8 +84,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
   chevrons though. Do the same thing as for the expense date field". The
   read-only pair had been fixed last session; the editable ones beside them
   waited for the owner's thumb. Fix a kind of field, not the one in the photo.
-
-- *2026-11-21* — "the read only who-stayed-when": a screen my clone didn't
-  have — another session had pushed it an hour before. I chased a flash I
-  couldn't make for ages. Unfamiliar names: fetch dev first. The flash and the
-  Back mess were one cause — a screen passed through.

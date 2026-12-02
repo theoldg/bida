@@ -10,6 +10,7 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { extname, join, relative, resolve } from "node:path";
+import { appHash } from "./app-hash.mjs";
 
 const OUT = resolve(import.meta.dirname, "../out");
 
@@ -86,6 +87,7 @@ const swPath = join(OUT, "sw.js");
 const src = await readFile(swPath, "utf8");
 const stamped = src
   .replace('"__PRECACHE_REVISION__"', JSON.stringify(rev))
+  .replace('"__PRECACHE_APP__"', JSON.stringify(appHash()))
   .replace('["__PRECACHE_ASSETS__"]', JSON.stringify(assets))
   .replace("{ __PRECACHE_COPIES__: [] }", JSON.stringify(copies));
 

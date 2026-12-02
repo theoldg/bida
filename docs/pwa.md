@@ -140,6 +140,9 @@ launches resume the last group (`lib/launch.ts`). On the two forms a reload
 would throw away a draft that lives only in memory (`lib/draft.ts`), and on a
 flow drop a step, so never there; nor anywhere while the screen is holding
 something — an open dialog, a half-typed name, a search (`useHoldsWork`).
+Every push moves the version, so a push of docs or tests is a new worker too;
+a page reloads only if the worker's `app` — a hash of the source, version aside
+(`scripts/app-hash.mjs`) — differs from its own, and otherwise stays on its build.
 `reloadCostsNothing` is the one list of screens that hold
 nothing only this page has, and the iOS carry reload — which cannot wait for a
 list a newcomer never passes — is its other caller ([ios.md](ios.md#a-in-detail)).
