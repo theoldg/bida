@@ -8,7 +8,8 @@ import { asInstalledApp, ensureBuild, OUT, PATIENCE, serveExport, launch, newPho
 ensureBuild();
 
 // Levers for a deploy over a dying signal: one asset goes missing, and the worker
-// comes back claiming to be a new build.
+// comes back claiming to be a new build — of a changed app, since a page
+// ignores a worker whose `APP` is its own (lib/update.ts).
 let swRevision = null;
 let swOnce = false;
 const blocked = new Set();
@@ -27,7 +28,8 @@ const { base, close } = await serveExport({
     if (path === "/sw.js" && swRevision) {
       const src = await readFile(join(OUT, "sw.js"), "utf8");
       res.writeHead(200, { "content-type": "text/javascript" });
-      res.end(src.replace(/const REVISION = "[^"]*"/, `const REVISION = "${swRevision}"`));
+      res.end(src.replace(/const REVISION = "[^"]*"/, `const REVISION = "${swRevision}"`)
+        .replace(/const APP = "[^"]*"/, `const APP = "app-${swRevision}"`));
       if (swOnce) { swRevision = null; swOnce = false; }
       return true;
     }
