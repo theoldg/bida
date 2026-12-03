@@ -977,7 +977,7 @@ const en = {
       again: "Scan again",
       split: "Split the difference",
       /** The line "Split the difference" adds to the bill, shared like any charge or discount. */
-      line: "Scanning discrepancy",
+      line: "Scanning error",
       edit: "Edit items",
     },
     noCamera: {

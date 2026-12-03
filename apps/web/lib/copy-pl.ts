@@ -733,7 +733,7 @@ export const pl: Copy = {
       likely: "To pewnie błąd skanowania.",
       again: "Skanuj ponownie",
       split: "Rozłóż różnicę",
-      line: "Rozbieżność skanowania",
+      line: "Błąd skanowania",
       edit: "Edytuj pozycje",
     },
     noCamera: {
