@@ -139,10 +139,11 @@ export function useReceiptScan(
   groupId: string | undefined,
   /** Not always the group's own key: a quick split has none (`useScanAs`). Undefined disables the camera. */
   scanAs: ScanAs | undefined,
-  /** Returns the path it moves to, when it moves: "Edit items" waits for that move to land. */
-  onScanned?: () => string | void,
+  onScanned?: () => void,
   /** The bill typed by hand, a screen of its own; none hides that door. */
   billHref?: string,
+  /** The editor takes this screen's place rather than stacking on it (`/g/scan`, which is done once a bill is read). */
+  billReplaces = false,
 ): ReceiptScan {
   const router = useRouter();
   const cameraInput = useRef<HTMLInputElement>(null);
@@ -192,7 +193,8 @@ export function useReceiptScan(
   function settle(how: "split" | "edit") {
     if (!groupId || !mismatch) return;
     const { reading, gapMinor, totalMinor, currency, draftCurrency, tabAtStart, photo } = mismatch;
-    setMismatch(undefined);
+    // Up until the editor paints over it: closing first would show this screen between the two.
+    if (how === "split") setMismatch(undefined);
     const gap = { label: copy.scan.gap.line, labelEn: null, amount: minorToDecimalString(Math.abs(gapMinor), currency) };
     const settled: ScanResult = how === "edit" ? reading
       : gapMinor > 0 ? { ...reading, charges: [...reading.charges, gap] }
@@ -200,21 +202,9 @@ export function useReceiptScan(
     // What the lines come to, which is what the editor's Done writes anyway.
     const amountText = how === "edit" ? minorToDecimalString(totalMinor - gapMinor, currency) : undefined;
     const lines = fillDraft(groupId, settled, draftCurrency, tabAtStart, photo, amountText);
-    if (lines === null) return;
-    // The screen's own landing first — `/g/scan` swaps itself for the form — so
-    // the editor's Done goes back onto the form, wherever the scan began. Pushed
-    // before that swap lands, the editor would cancel it.
-    const moving = latestOnScanned.current?.();
-    if (how !== "edit" || !billHref) return;
-    const to = billHref;
-    if (!moving) { router.push(to); return; }
-    const landed = new URL(moving, location.href).pathname;
-    const since = Date.now();
-    const wait = () => {
-      if (location.pathname === landed || Date.now() - since > 3000) router.push(to);
-      else requestAnimationFrame(wait);
-    };
-    wait();
+    if (lines === null) { setMismatch(undefined); return; }
+    if (how === "split" || !billHref) { setMismatch(undefined); latestOnScanned.current?.(); return; }
+    if (billReplaces) router.replace(billHref); else router.push(billHref);
   }
 
   const onPhoto = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {

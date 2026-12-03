@@ -38,11 +38,8 @@ function ScanScreen() {
   // form's back arrow rather than the ledger.
   // The editor, for "Edit items" on a bill that doesn't add up: this screen has no Type door.
   const scan = useReceiptScan(groupId, scanAs, () => {
-    if (!groupId) return;
-    const form = route.addEntry(groupId);
-    router.replace(form);
-    return form;
-  }, groupId ? route.bill(groupId) : undefined);
+    if (groupId) router.replace(route.addEntry(groupId));
+  }, groupId ? route.bill(groupId, undefined, true) : undefined, true);
 
   /**
    * The draft the scan writes into, seeded under the form's blank-expense key so

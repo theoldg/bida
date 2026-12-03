@@ -176,7 +176,9 @@ export const route = {
   stay: (groupId: string, entryId: string, via?: EntrySource) =>
     withGroup("/g/entry/stay", groupId) + entryParam(entryId) + viaParam(via),
   /** The bill typed by hand, a detour off the form like `items`. */
-  bill: (groupId: string, via?: EntrySource) => withGroup("/g/entry/bill", groupId) + viaParam(via),
+  /** `fromScan`: it took `/g/scan`'s place, so it leaves for the form it never stacked on. */
+  bill: (groupId: string, via?: EntrySource, fromScan = false) =>
+    withGroup("/g/entry/bill", groupId) + viaParam(via) + (fromScan ? "&from=scan" : ""),
   history: (groupId: string, entryId?: string, via?: EntrySource) =>
     withGroup("/g/history", groupId) + entryParam(entryId) + viaParam(via),
   tip: (groupId: string) => withGroup("/g/tip", groupId),

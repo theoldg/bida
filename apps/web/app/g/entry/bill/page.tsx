@@ -40,6 +40,10 @@ function BillScreen() {
     return <Blank title={copy.scan.byHand.title} back={route.group(groupId)} />;
   }
 
-  const back = () => goBack(() => router.back(), (to) => router.replace(to));
+  // Off `/g/scan`, in its place: nothing behind it is the form, so both exits take the form's place.
+  const fromScan = params.get("from") === "scan";
+  const back = () => (fromScan
+    ? router.replace(route.addEntry(groupId))
+    : goBack(() => router.back(), (to) => router.replace(to)));
   return <BillEditor draftKey={groupId} draft={draft} onSaved={back} onBack={back} />;
 }
