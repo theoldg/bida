@@ -36,9 +36,13 @@ function ScanScreen() {
   // `replace`, not push: this screen has done its job the moment the draft is
   // filled, and leaving it on the stack would put a second scan behind the
   // form's back arrow rather than the ledger.
+  // The editor, for "Edit items" on a bill that doesn't add up: this screen has no Type door.
   const scan = useReceiptScan(groupId, scanAs, () => {
-    if (groupId) router.replace(route.addEntry(groupId));
-  });
+    if (!groupId) return;
+    const form = route.addEntry(groupId);
+    router.replace(form);
+    return form;
+  }, groupId ? route.bill(groupId) : undefined);
 
   /**
    * The draft the scan writes into, seeded under the form's blank-expense key so

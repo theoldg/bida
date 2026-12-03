@@ -139,7 +139,8 @@ export function useReceiptScan(
   groupId: string | undefined,
   /** Not always the group's own key: a quick split has none (`useScanAs`). Undefined disables the camera. */
   scanAs: ScanAs | undefined,
-  onScanned?: () => void,
+  /** Returns the path it moves to, when it moves: "Edit items" waits for that move to land. */
+  onScanned?: () => string | void,
   /** The bill typed by hand, a screen of its own; none hides that door. */
   billHref?: string,
 ): ReceiptScan {
@@ -200,8 +201,20 @@ export function useReceiptScan(
     const amountText = how === "edit" ? minorToDecimalString(totalMinor - gapMinor, currency) : undefined;
     const lines = fillDraft(groupId, settled, draftCurrency, tabAtStart, photo, amountText);
     if (lines === null) return;
-    if (how === "edit" && billHref) router.push(billHref);
-    else latestOnScanned.current?.();
+    // The screen's own landing first — `/g/scan` swaps itself for the form — so
+    // the editor's Done goes back onto the form, wherever the scan began. Pushed
+    // before that swap lands, the editor would cancel it.
+    const moving = latestOnScanned.current?.();
+    if (how !== "edit" || !billHref) return;
+    const to = billHref;
+    if (!moving) { router.push(to); return; }
+    const landed = new URL(moving, location.href).pathname;
+    const since = Date.now();
+    const wait = () => {
+      if (location.pathname === landed || Date.now() - since > 3000) router.push(to);
+      else requestAnimationFrame(wait);
+    };
+    wait();
   }
 
   const onPhoto = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
