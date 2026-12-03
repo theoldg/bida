@@ -142,8 +142,11 @@ export function useReceiptScan(
   onScanned?: () => void,
   /** The bill typed by hand, a screen of its own; none hides that door. */
   billHref?: string,
-  /** The editor takes this screen's place rather than stacking on it (`/g/scan`, which is done once a bill is read). */
-  billReplaces = false,
+  /**
+   * This screen is done once a bill is read (`/g/scan`): `onScanned` leaves it,
+   * and the editor takes its place rather than stacking on it.
+   */
+  leavesOnScan = false,
 ): ReceiptScan {
   const router = useRouter();
   const cameraInput = useRef<HTMLInputElement>(null);
@@ -193,8 +196,7 @@ export function useReceiptScan(
   function settle(how: "split" | "edit") {
     if (!groupId || !mismatch) return;
     const { reading, gapMinor, totalMinor, currency, draftCurrency, tabAtStart, photo } = mismatch;
-    // Up until the editor paints over it: closing first would show this screen between the two.
-    if (how === "split") setMismatch(undefined);
+    // Up until what comes next paints over it: closing first would show this screen between the two.
     const gap = { label: copy.scan.gap.line, labelEn: null, amount: minorToDecimalString(Math.abs(gapMinor), currency) };
     const settled: ScanResult = how === "edit" ? reading
       : gapMinor > 0 ? { ...reading, charges: [...reading.charges, gap] }
@@ -203,8 +205,13 @@ export function useReceiptScan(
     const amountText = how === "edit" ? minorToDecimalString(totalMinor - gapMinor, currency) : undefined;
     const lines = fillDraft(groupId, settled, draftCurrency, tabAtStart, photo, amountText);
     if (lines === null) { setMismatch(undefined); return; }
-    if (how === "split" || !billHref) { setMismatch(undefined); latestOnScanned.current?.(); return; }
-    if (billReplaces) router.replace(billHref); else router.push(billHref);
+    if (how === "split" || !billHref) {
+      // Staying put, there is nothing to paint over it.
+      if (!leavesOnScan) setMismatch(undefined);
+      latestOnScanned.current?.();
+      return;
+    }
+    if (leavesOnScan) router.replace(billHref); else router.push(billHref);
   }
 
   const onPhoto = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
