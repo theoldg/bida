@@ -15,7 +15,8 @@ It reads. It doesn't compute — the one multiplication in the whole reading is
 | title | string → `description` — the merchant's name, minus the parts that aren't the name ("Bar Zahra - Sarl M. Benali" → "Bar Zahra"), plus two or three words of what was bought where the name alone wouldn't say ("Lidl - barbecue"). Nothing added when the merchant already says it, when the lines are too mixed, or when none are printed: a bare name beats a wrong guess. |
 | total | plain decimal notation, `parseMinor()`-ready: `"42.50"`, `"1234.50"` — the model normalizes whatever separators the receipt prints, never local code. Only ever a figure the bill itself states: null where it states none, and never added up ([what a reading is checked against](#what-a-reading-is-checked-against)) |
 | discounts | every deduction the receipt prints, one entry each — `{ label, labelEn, amount }`, the amount written **without** a minus sign — a loyalty deduction, a voucher, a two-for-one credit, whether it printed against one item or against the whole bill; empty when it takes nothing off. A note that a line's price *already includes* a discount ("Uwzgl. opust: -15,00 st. c 42,98") is not one |
-| charges | every figure the receipt adds to the lines to reach its total, shaped like `discounts` — a service charge, a tip printed above the total, tax charged *on top*. VAT already inside the printed prices, which most European receipts break out near the foot, is not one and would be counted twice |
+| charges | every figure the receipt adds to the lines to reach its total, shaped like `discounts` — a service charge, a tip printed above the total. Never a tax |
+| taxes | every tax the receipt prints, shaped like `discounts` plus `included` — the model's guess whether the prices already hold it. Only a guess: [the total decides](#tax-inside-or-on-top) |
 | tip | a tip printed or written *after* the total ("+ Tip: 3.00" on a card slip), else null: a tip somebody has already decided. Outside the total, so `checkScan` reconciles without it; `normalizeScan` adds it to the amount, and it opens in the grid's and the typed bill's tip field ([who-had-what.md](who-had-what.md#tip-charges-and-discounts)) |
 | currency | ISO 4217 if legible, else null |
 | date | `YYYY-MM-DD` if legible, else null — trusted as printed, no date parser here. The date rule carries today's date (the Worker's UTC day, or the phone's on its own key) so a date printed without a year isn't given whichever year its weekday also fits |
@@ -136,13 +137,26 @@ one: a model told the lines must equal the total closes the gap by adjusting a
 line, and a bill that has been *made* to add up is the one error this function
 cannot see.
 
+#### Tax inside or on top
+
+Whether a printed tax is already in the prices is the one judgement the model
+kept getting wrong both ways — "Fuel includes GST" charged again, a bare "TXTL
+2.30" dropped — and no prompt fixed one side without breaking the other. So it
+reports every tax with its guess, and `reconcile` lets the printed total decide:
+the model's own reading first, then every tax on top, then every tax inside,
+and the first that comes to the total exactly is kept — the taxes on top become
+charges, the rest are dropped. Never a mix the model didn't read: searching
+subsets is how a bill gets *made* to add up. The two readings can't both match
+unless the tax is nothing, so this adds no tolerance; with no lines to check
+against, the guess stands.
+
 #### One faded figure
 
 A thermal till fades, and a washed-out 8 reads as a 6 to any reader — the
 printout says 4.96 under "2 x 2.49". So a photograph returns the printed unit
 price beside the printed line total, **each copied as printed, neither
 corrected from the other**, and before `checkScan` the phone runs
-`correctOneLine`: when the lines miss the total, it tries each line whose
+`correctOneLine` (under each tax reading in turn, inside `reconcile`): when the lines miss the total, it tries each line whose
 count × unit price disagrees with its amount, one at a time, and takes the
 product only if that alone squares the bill to the cent. **At most one line**,
 and only when exactly one would do; no combinations are searched. The stated
@@ -162,12 +176,7 @@ error to sentence. Anything else falls back to the generic message.
 
 ## Gotchas
 
-- **VAT printed for information is not tax charged on top.** Most European
-  receipts show "of which VAT 20%" under a total that already includes it;
-  adding that figure charges the table for it twice, and the bill then misses
-  its own printed total. The prompt says so, and `checkScan` catches it
-  when the model does it anyway.
-- **A discount printed as already included is VAT's twin.** Rossmann notes
+- **A discount printed as already included is not a discount.** Rossmann notes
   "Uwzgl. opust: -15,00 st. c 42,98" under a line already net; listed, it comes
   off twice. The prompt quotes it in Polish: an English paraphrase lost to the
   note's own minus sign.

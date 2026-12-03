@@ -17,6 +17,7 @@ export function parseScanResponse(json: unknown): ScanResult {
     tip: parsed.tip ?? null,
     charges: (parsed.charges ?? []).map((c) => ({ ...c, labelEn: c.labelEn ?? null })),
     discounts: (parsed.discounts ?? []).map((d) => ({ ...d, labelEn: d.labelEn ?? null })),
+    taxes: (parsed.taxes ?? []).map((t) => ({ ...t, labelEn: t.labelEn ?? null, included: t.included ?? false })),
     currency: parsed.currency ?? null,
     date: parsed.date ?? null,
     // `amount` and `unitAmount` are a pair of maybes now — a bill states one or

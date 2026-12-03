@@ -8,7 +8,7 @@ describe("a kept reading", () => {
       outcome: "mismatch",
       read: {
         title: "Rossmann", total: "205.92", tip: null, currency: "PLN",
-        charges: [{ label: "Torba", labelEn: "Bag", amount: "0.50" }],
+        charges: [{ label: "Torba", labelEn: "Bag", amount: "0.50" }], taxes: [],
         date: "2026-10-19", english: false, error: null,
         lineItems: [
           { label: "Domol płyn d/pran", labelEn: null, amount: "27.98", unitAmount: "13.99", quantity: 2 },
@@ -42,7 +42,7 @@ describe("a kept reading", () => {
       at: 0,
       outcome: "rejected",
       read: {
-        title: null, total: null, tip: null, charges: [], currency: null, date: null,
+        title: null, total: null, tip: null, charges: [], taxes: [], currency: null, date: null,
         english: false, error: "Too blurry.", lineItems: [], discounts: [],
       },
     });

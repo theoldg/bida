@@ -7,11 +7,6 @@
     "tip": null,
     "charges": [
       {
-        "label": "Sales tax",
-        "labelEn": null,
-        "amount": "1.30"
-      },
-      {
         "label": "Service",
         "labelEn": null,
         "amount": "3.00"
@@ -27,6 +22,14 @@
         "label": "Fidelidad",
         "labelEn": "Loyalty card",
         "amount": "1.25"
+      }
+    ],
+    "taxes": [
+      {
+        "label": "Sales tax",
+        "labelEn": null,
+        "amount": "1.30",
+        "included": true
       }
     ],
     "currency": "USD",

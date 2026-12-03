@@ -5,14 +5,16 @@
     "title": "Luna Grill",
     "total": "19.38",
     "tip": "3.00",
-    "charges": [
+    "charges": [],
+    "discounts": [],
+    "taxes": [
       {
         "label": "Sales tax",
         "labelEn": null,
-        "amount": "1.39"
+        "amount": "1.39",
+        "included": false
       }
     ],
-    "discounts": [],
     "currency": "USD",
     "date": null,
     "english": true,

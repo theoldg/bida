@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-  billTotalMinor, checkScan, correctOneLine, lineMinor, normalizeScan, readBill, receiptExtras, receiptOf, scanCurrency,
-  type ScanExtra, type ScanLineItem, type ScanResult,
+  billTotalMinor, checkScan, correctOneLine, lineMinor, normalizeScan, readBill, receiptExtras, receiptOf, reconcile,
+  scanCurrency,
+  type ScanExtra, type ScanLineItem, type ScanResult, type ScanTax,
 } from "./scan";
 
 // A Saturday afternoon, local: the scan's clock in every case below.
 const NOW = new Date(2026, 8, 5, 14, 30, 7, 123).getTime();
 
 const blank: ScanResult = {
-  title: null, total: null, tip: null, charges: [], discounts: [],
+  title: null, total: null, tip: null, charges: [], discounts: [], taxes: [],
   currency: null, date: null, lineItems: [], english: false, error: null,
 };
 
@@ -599,5 +600,79 @@ describe("a tip written after the total", () => {
       lineItems: [{ ...line("Greek salad", "6.99"), unitAmount: "8.99", quantity: 1 }, ...slip.lineItems.slice(1)],
     };
     expect(correctOneLine(faded, "USD").lineItems[0]!.amount).toBe("8.99");
+  });
+});
+
+const tax = (amount: string, included: boolean): ScanTax => ({ label: "Tax", labelEn: null, amount, included });
+
+describe("reconcile", () => {
+  const charged = (result: ScanResult) => result.charges.map((c) => c.amount);
+
+  it("takes the model's reading when the total agrees", () => {
+    const onTop = reconcile({ ...blank, total: "10.80", lineItems: [line("10.00")], taxes: [tax("0.80", false)] }, "USD");
+    expect(charged(onTop)).toEqual(["0.80"]);
+    expect(onTop.taxes).toEqual([]);
+    expect(checkScan(onTop, "USD")).toBeNull();
+
+    const inside = reconcile({ ...blank, total: "10.00", lineItems: [line("10.00")], taxes: [tax("1.67", true)] }, "EUR");
+    expect(charged(inside)).toEqual([]);
+    expect(checkScan(inside, "EUR")).toBeNull();
+  });
+
+  it("puts on top a tax the model called included, when only that comes to the total", () => {
+    // r227: "TXTL 2.30" with no subtotal over it.
+    const result = reconcile({ ...blank, total: "22.30", lineItems: [line("20.00")], taxes: [tax("2.30", true)] }, "USD");
+    expect(charged(result)).toEqual(["2.30"]);
+    expect(checkScan(result, "USD")).toBeNull();
+  });
+
+  it("drops a tax the model put on top, when the prices already hold it", () => {
+    // r55: "Fuel includes GST 1.57".
+    const result = reconcile({ ...blank, total: "33.00", lineItems: [line("33.00")], taxes: [tax("1.57", false)] }, "CAD");
+    expect(charged(result)).toEqual([]);
+    expect(checkScan(result, "CAD")).toBeNull();
+  });
+
+  it("moves every tax together, never a mix the model didn't read", () => {
+    // Only 10.00 + 0.50 would come to the total; neither all-on-top nor all-inside does.
+    const result = { ...blank, total: "10.50", lineItems: [line("10.00")], taxes: [tax("0.50", true), tax("0.30", true)] };
+    expect(checkScan(reconcile(result, "USD"), "USD")).toBe("mismatch");
+  });
+
+  it("keeps the model's per-row reading when that is what adds up", () => {
+    const result = { ...blank, total: "10.50", lineItems: [line("10.00")], taxes: [tax("0.50", false), tax("1.60", true)] };
+    expect(charged(reconcile(result, "USD"))).toEqual(["0.50"]);
+  });
+
+  it("leaves the model's reading for checkScan to refuse when nothing adds up", () => {
+    const result = reconcile({ ...blank, total: "12.00", lineItems: [line("10.00")], taxes: [tax("0.80", false)] }, "USD");
+    expect(charged(result)).toEqual(["0.80"]);
+    expect(checkScan(result, "USD")).toBe("mismatch");
+  });
+
+  it("keeps a tax it can't read, so checkScan refuses it", () => {
+    const result = reconcile({ ...blank, total: "10.00", lineItems: [line("10.00")], taxes: [tax("1,6?", true)] }, "EUR");
+    expect(checkScan(result, "EUR")).toBe("unreadable-line");
+  });
+
+  it("follows the model with no lines to check against", () => {
+    const result = reconcile({ ...blank, total: "10.80", taxes: [tax("0.80", false)] }, "USD");
+    expect(charged(result)).toEqual(["0.80"]);
+  });
+
+  it("mends a faded line under whichever reading the total then agrees with", () => {
+    const result = {
+      ...blank, total: "10.78", lineItems: [both("4.96", "2.49", 2), line("5.00")], taxes: [tax("0.80", true)],
+    };
+    const fixed = reconcile(result, "USD");
+    expect(fixed.lineItems[0]!.amount).toBe("4.98");
+    expect(charged(fixed)).toEqual(["0.80"]);
+    expect(checkScan(fixed, "USD")).toBeNull();
+  });
+
+  it("reads a 0-decimal currency's tax", () => {
+    // r181: "13% VAT" inside a VND total.
+    const result = reconcile({ ...blank, total: "113000", lineItems: [line("113000")], taxes: [tax("13000", false)] }, "VND");
+    expect(checkScan(result, "VND")).toBeNull();
   });
 });

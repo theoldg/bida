@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
-  checkScan, normalizeScan, parseMinor, scanCurrency,
+  checkScan, normalizeScan, parseMinor, reconcile, scanCurrency,
   type ScanProblem, type ScanResult,
 } from "@bida/core";
 import { parseScanResponse } from "./response";
@@ -43,7 +43,7 @@ describe("the canned receipts", () => {
     // And one carrying charges and *several* deductions, which no other
     // fixture reaches: they are the grid's rows with no cells, and the
     // discounts are the one row that unfolds to say what it is made of.
-    expect(fixtures.some(([, f]) => (f.scan?.discounts?.length ?? 0) > 1 && (f.scan?.charges?.length ?? 0) > 1))
+    expect(fixtures.some(([, f]) => (f.scan?.discounts?.length ?? 0) > 1 && (f.scan?.charges?.length ?? 0) + (f.scan?.taxes?.length ?? 0) > 1))
       .toBe(true);
     // And a tip written after the total, which the grid and the typed bill
     // open holding, and which the printed total does not include.
@@ -71,7 +71,7 @@ describe("the canned receipts", () => {
     expect(result.error).toBeNull();
 
     const currency = scanCurrency(result, "EUR");
-    expect(checkScan(result, currency))
+    expect(checkScan(reconcile(result, currency), currency))
       .toBe(fixture.exercises === "ok" ? null : fixture.exercises);
 
     // A readable bill has to reach the form: `amountText` is handed straight

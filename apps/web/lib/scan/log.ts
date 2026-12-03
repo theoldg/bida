@@ -61,6 +61,8 @@ export function describeReading({ at, outcome, read }: KeptReading): string[] {
     }),
     ...charges.map((c) => `  ${`+${c.amount}`.padStart(9)}  on   ${c.label}`),
     ...read.discounts.map((d) => `  ${`-${d.amount}`.padStart(9)}  off  ${d.label}`),
+    // Kept before taxes were read apart, a reading has none.
+    ...(read.taxes ?? []).map((t) => `  ${t.amount.padStart(9)}  tax  ${t.included ? "in" : "on"}  ${t.label}`),
     // Outside the total; so was a tip kept back when it meant a charge, which reads the same.
     ...(read.tip ? [`  ${`+${read.tip}`.padStart(9)}  tip  after the total`] : []),
   ];

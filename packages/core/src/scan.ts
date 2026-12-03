@@ -34,6 +34,11 @@ export interface ScanExtra {
   amount: string;
 }
 
+/** A tax figure the bill prints; `included` is the model's guess, which the total checks. */
+export interface ScanTax extends ScanExtra {
+  included: boolean;
+}
+
 export interface ScanResult {
   /**
    * The merchant without the legal suffix, plus what was bought if the name alone
@@ -50,6 +55,11 @@ export interface ScanResult {
   /** What the bill adds on top of the lines — never VAT already inside them. */
   charges: ScanExtra[];
   discounts: ScanExtra[];
+  /**
+   * Every tax printed, inside the prices or on top: `reconcile` lets the total
+   * decide which, and empties this.
+   */
+  taxes: ScanTax[];
   currency: string | null;
   date: string | null;
   lineItems: ScanLineItem[];
@@ -283,6 +293,43 @@ export function correctOneLine(result: ScanResult, currency: CurrencyCode): Scan
     found = fixed;
   }
   return found ?? result;
+}
+
+/**
+ * The taxes folded into the charges as `onTop` says: each row as the model read
+ * it, or all of them one way. An unreadable tax is always kept, for `checkScan`
+ * to refuse rather than a tax nobody could read silently dropped.
+ */
+function foldTaxes(result: ScanResult, currency: CurrencyCode, onTop: (tax: ScanTax) => boolean): ScanResult {
+  const kept = result.taxes.filter((tax) => onTop(tax) || readAmount(tax.amount, currency) === null);
+  return {
+    ...result,
+    charges: [...result.charges, ...kept.map(({ label, labelEn, amount }) => ({ label, labelEn, amount }))],
+    taxes: [],
+  };
+}
+
+/**
+ * Whether the tax is inside the prices is decided by the printed total, not the
+ * model (docs/scan-reading.md#tax-inside-or-on-top): the model's own reading
+ * first, then all of it on top, then all of it inside — the first that comes to
+ * the total exactly, then the first `correctOneLine` squares. Never a mix the
+ * model didn't read. Nothing reconciles: the model's reading, for `checkScan`.
+ */
+export function reconcile(result: ScanResult, currency: CurrencyCode): ScanResult {
+  const readings = [
+    foldTaxes(result, currency, (tax) => !tax.included),
+    ...(result.taxes.length === 0 ? [] : [
+      foldTaxes(result, currency, () => true),
+      foldTaxes(result, currency, () => false),
+    ]),
+  ];
+  const total = readAmount(result.total, currency);
+  if (total === null || result.lineItems.length === 0) return readings[0]!;
+  const found = readings.find((reading) => sumBill(reading, currency) === total)
+    ?? readings.map((reading) => correctOneLine(reading, currency))
+      .find((reading) => sumBill(reading, currency) === total);
+  return found ?? readings[0]!;
 }
 
 function statesTotal(result: ScanResult): boolean {

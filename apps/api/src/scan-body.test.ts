@@ -154,9 +154,9 @@ describe("the reading", () => {
     expect(prompt).toContain("total the receipt prints, never one you add up");
     // A deduction is a magnitude; a sign read the wrong way round is a surcharge.
     expect(prompt).toContain("Amounts are written positive");
-    // Tax only where it sits on top, or the bill is charged for twice — and so
-    // for every row that reports a figure rather than changing one.
-    expect(prompt).toContain("tax already in the prices");
+    // Every tax, with a guess the total checks (`reconcile`); every other row
+    // that reports a figure rather than changing one is left out.
+    expect(prompt).toContain("TAX: every tax figure printed, added or already in the prices");
     expect(prompt).toContain("A row that only reports a figure is never one");
     // A modifier or a set's part has no price, and isn't refused as unreadable.
     expect(prompt).toContain("A row with no figure of its own in the amount column is not a line item");

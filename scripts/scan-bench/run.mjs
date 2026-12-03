@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Reads every sampled receipt with the scan as the working tree has it — the
- * prompt from core, then the phone's own parse, `correctOneLine` and
+ * prompt from core, then the phone's own parse, `reconcile` and
  * `checkScan` — and keeps each answer. By hand — docs/scan-bench.md.
  *
  *   node scripts/scan-bench/run.mjs [--label NAME] [--repeat 3] [--only r03,r50-r149] [--failed]
@@ -90,8 +90,8 @@ async function call(body) {
 function verdict(read) {
   if (read.error) return { outcome: "rejected", result: read, currency: null, lines: [] };
   const currency = core.scanCurrency(read, "USD");
-  const result = core.correctOneLine(read, currency);
-  const outcome = core.checkScan(result, currency) ?? (result === read ? "ok" : "corrected");
+  const result = core.reconcile(read, currency);
+  const outcome = core.checkScan(result, currency) ?? (result.lineItems === read.lineItems ? "ok" : "corrected");
   return { outcome, result, currency, lines: result.lineItems.map((li) => core.lineMinor(li, currency)) };
 }
 

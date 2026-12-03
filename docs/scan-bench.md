@@ -22,7 +22,7 @@ licence is unstated, so its images never enter the repo. The key is
 
 **The scan as the working tree has it**, minus the network around it:
 `buildScanRequestBody` to the Worker's Vertex endpoint, then
-`parseScanResponse`, `correctOneLine` and `checkScan`, exactly as
+`parseScanResponse`, `reconcile` and `checkScan`, exactly as
 `scanReceipt` does. Each image is first shrunk the way the phone shrinks a
 photo — a megapixel, JPEG at 0.7, in Chromium — but not cropped to the bill:
 these are photos of the bill already. A run's label defaults to the last commit

@@ -1,5 +1,5 @@
 import {
-  AI_STUDIO_URL, VERTEX_URL, buildScanRequestBody, checkScan, correctOneLine,
+  AI_STUDIO_URL, VERTEX_URL, buildScanRequestBody, checkScan, reconcile,
   scanCurrency, type ScanLimitScope, type ScanProblem, type ScanResult,
 } from "@bida/core";
 import type { KeyHost } from "../db/dexie";
@@ -99,11 +99,11 @@ async function readBill(
     throw new ScanRejectedError(read.error);
   }
   const billCurrency = scanCurrency(read, currency);
-  // A faded digit the unit price and the total both contradict.
-  const result = correctOneLine(read, billCurrency);
+  // Tax inside the prices or on top, and a faded digit: the total decides both.
+  const result = reconcile(read, billCurrency);
   // A photograph with no total is cropped.
   const problem = checkScan(result, billCurrency);
-  keepReading(problem ?? (result === read ? "ok" : "corrected"), read);
+  keepReading(problem ?? (result.lineItems === read.lineItems ? "ok" : "corrected"), read);
   if (problem) throw new ScanUnreliableError(problem);
   return result;
 }
