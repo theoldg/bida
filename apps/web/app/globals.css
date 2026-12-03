@@ -1235,6 +1235,8 @@ dialog.scrim::backdrop { background: transparent }
 .drow > .btn-pair .btn { padding-top: 11px; padding-bottom: 11px }
 /* Choices that each start something different: one per line, never squeezed side by side. */
 .drow.dstack { grid-auto-flow: row }
+/* Stacked, a primary is as tall as the outlined buttons above it only with a border of its own. */
+.drow.dstack .btn-p { border: 1px solid var(--brand) }
 /* The diagram's torn paper at a reading size: the two figures that disagree. */
 .scanpaper.gappaper { margin: 12px 0; font-family: var(--f-mono); font-size: var(--fs-small); gap: 7px;
   color: var(--ink) }
