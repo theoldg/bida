@@ -975,7 +975,7 @@ const en = {
       difference: "Difference",
       likely: "This is probably a scanning error.",
       again: "Scan again",
-      split: "Split the error",
+      split: "Split the difference",
       edit: "Edit items",
     },
     noCamera: {
