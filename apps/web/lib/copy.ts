@@ -972,6 +972,7 @@ const en = {
       title: "It doesn’t add up",
       items: "Items",
       printed: "Printed total",
+      difference: "Difference",
       likely: "This is probably a scanning error.",
       again: "Scan again",
       split: "Split the error",

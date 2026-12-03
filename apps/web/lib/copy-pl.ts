@@ -729,6 +729,7 @@ export const pl: Copy = {
       title: "To się nie sumuje",
       items: "Pozycje",
       printed: "Suma na paragonie",
+      difference: "Różnica",
       likely: "To pewnie błąd skanowania.",
       again: "Skanuj ponownie",
       split: "Rozłóż różnicę",

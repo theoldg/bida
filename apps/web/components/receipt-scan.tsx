@@ -229,8 +229,9 @@ function GapDialog({ totalMinor, gapMinor, currency, onAgain, onSplit, onEdit, o
       <div className="dbody">
         <div className="scanpaper gappaper">
           <span><i>{t.items}</i><i>{money(totalMinor - gapMinor, currency)}</i></span>
+          <span><i>{t.printed}</i><i>{money(totalMinor, currency)}</i></span>
           <hr />
-          <span className="tot"><i>{t.printed}</i><i>{money(totalMinor, currency)}</i></span>
+          <span className="tot"><i>{t.difference}</i><i>{money(Math.abs(gapMinor), currency)}</i></span>
         </div>
         <p>{t.likely}</p>
       </div>
