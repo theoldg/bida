@@ -1,7 +1,7 @@
 # Browser checks: moving around
 
 *For: anyone fixing or extending the checks on moving around: the back arrow,
-the history behind it, the ledger's search bar. Part of the [browser
+the history behind it, the ledger's search bar, a tapped notification. Part of the [browser
 checks](browser-checks.md) docs, which say how to write one that holds.*
 
 ## `pnpm verify nav` — where the back arrow goes, and what it leaves behind
@@ -73,3 +73,11 @@ to scroll lent the room, again on the way back. The moves are **recorded frame b
 fling must draw the bar part-way, a cleared search must never, a first letter
 must bare no head while a slowed list catches up — since each is over in a
 dozen frames. With the rate limit taken out, both fling assertions fail.
+
+## `pnpm verify notify` — a tapped notification moves the open app
+
+No browser lets a test click a notification, so the check asks the worker to do
+what a tap does (`routedIn`, `public/sw.js`) for a page on a ledger, and holds
+that the page lands on the notification's screen with a mark it set on
+`window` still there — routed, not loaded again. With `client.navigate` back in
+its place the mark is gone: that full load was the app reloading on every tap.

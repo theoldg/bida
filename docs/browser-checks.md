@@ -56,6 +56,7 @@ holds, and why it is built the way it is, is in the doc for its area:
 | `demo` | The demo group, and the key it must not have | [the ways in](checks-ways-in.md#pnpm-verify-demo--the-demo-group-and-the-key-it-must-not-have) |
 | `nav` | Where the back arrow goes, and the history it leaves behind | [moving around](checks-moving.md#pnpm-verify-nav--where-the-back-arrow-goes-and-what-it-leaves-behind) |
 | `search` | The ledger's search bar in every state, frame by frame | [moving around](checks-moving.md#pnpm-verify-search--where-the-search-bar-is-and-the-list-under-it) |
+| `notify` | A notification tapped while the app is open routes it, never reloads it | [moving around](checks-moving.md#pnpm-verify-notify--a-tapped-notification-moves-the-open-app) |
 | `entries` | The entry form reaches the commands; holds and taps as a phone sends them | [the forms](checks-forms.md#pnpm-verify-entries--the-form-is-wired-to-the-commands) |
 | `keyboard` | A form's field and its act above a phone keyboard; Enter down a column | [the forms](checks-forms.md#pnpm-verify-keyboard--a-form-under-a-phone-keyboard) |
 | `offline` | Every screen with the network cut; deploys, good and bad | [storage and updates](checks-storage.md#pnpm-verify-offline--the-built-app-with-the-network-cut) |

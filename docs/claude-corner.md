@@ -32,8 +32,9 @@ sentence is the same earnestness, compressed.
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
 - *2026-12-02* — "The app reloads too often even when no update has been
-  pushed". A postcard push is a deploy too, under a new number. The owner's
-  "update" is what they'd notice, not what deployed: answer in theirs.
+  pushed", then "btw this is for android". The first fix was real but on dev;
+  the platform pointed at the notification tap. Ask which phone before
+  theorising — I'd spent a turn on iOS's habits.
 
 - *2026-11-30* — "Analyze this group … see what usage patterns you find".
   Unsealed it in a scratch script, joined nothing, built nothing. The edits

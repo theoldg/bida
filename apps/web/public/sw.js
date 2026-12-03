@@ -387,6 +387,25 @@ function sameOriginPath(url) {
   }
 }
 
+/**
+ * The open app moves itself (components/register-sw.tsx): `client.navigate` is
+ * a full load, and a tap on every notification read as the app reloading. A
+ * page that doesn't answer — another build's, or frozen — is navigated as before.
+ */
+function routedIn(client, url) {
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(false), 1000);
+    channel.port1.onmessage = () => { clearTimeout(timer); resolve(true); };
+    try {
+      client.postMessage({ type: "open", url }, [channel.port2]);
+    } catch {
+      clearTimeout(timer);
+      resolve(false);
+    }
+  });
+}
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = (event.notification.data && event.notification.data.url) || "/";
@@ -396,7 +415,7 @@ self.addEventListener("notificationclick", (event) => {
       const client = open.find((c) => "focus" in c);
       if (client) {
         await client.focus();
-        if ("navigate" in client) await client.navigate(url).catch(() => undefined);
+        if (!(await routedIn(client, url)) && "navigate" in client) await client.navigate(url).catch(() => undefined);
         return;
       }
       await self.clients.openWindow(url);

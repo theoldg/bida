@@ -84,7 +84,8 @@ it is still missing after.
   that isn't the subscription's — never a reason to clear one.
 - **Showing** (`public/sw.js`) — always something, as both platforms demand;
   `renotify`, so a group's latest replaces its last and still buzzes; a tap
-  focuses or opens the url, kept same-origin. Alongside, the group is pulled
+  focuses the open app and has it route to the url, kept same-origin — a
+  full load there read as a reload on every tap — or opens it. Alongside, the group is pulled
   ahead ([sync.md](sync.md#the-pull-ahead)).
 - **Taking down** (`lib/tray.ts`). Once its ledger has been opened on
   everything new ([history.md](history.md#the-clock-and-its-dot)) a group's
