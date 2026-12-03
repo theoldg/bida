@@ -122,9 +122,20 @@ first thing it finds: a total it can't read (`no-total`), a line or an extra it
 can't read (`unreadable-line`), or lines plus the charges less the discounts
 missing the total by any amount, a non-positive total included (`mismatch`). No
 tolerance: a bill the app can't reconcile prices the who-had-what grid against a
-total the receipt never printed, silently. Refusing costs one more photo — which
-is what `copy.scan.problem.mismatch` asks for, in the words that actually help:
-flatter, square-on (see Gotchas). A deduction counted twice — once as a negative
+total the receipt never printed, silently.
+
+**A mismatch is asked about, not refused.** "It doesn't add up" prints the
+items' sum, the printed total and the difference on a slip — measured against
+the reading nearest the total (`reconcile`), or a tax the model guessed wrong
+would show as the gap — and offers three ways on: **Split the difference** fills
+the form as a scan that added up would, plus a line named "Scanning error" for
+the gap (a charge when the total is higher, a discount when lower), so the
+printed total stands and the gap is shared like any charge, in sight on the bill
+and in its history; **Edit items** fills the draft the same way without that
+line, amount the items' sum, and opens the bill editor; **Scan again** just
+closes, back to the screen's own doors. The gap is never closed silently: a
+person saw it and chose. A total that can't be read, or a line, is still
+refused (`copy.scan.problem`), with nothing to show. A deduction counted twice — once as a negative
 line and once in `discount` — lands here too, which is the safe way for that
 particular misreading to fail.
 

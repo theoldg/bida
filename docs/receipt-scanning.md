@@ -90,8 +90,8 @@ entry keeps it until a rescan replaces it ([photos.md](photos.md)).
 
 **The scan control's third door is the bill's items by hand**
 (`/g/entry/bill`, `/quick/bill`, `components/bill-editor.tsx`): a card per
-item — a name over a price and a count (`×3`) — the tip and the total under the last card,
-and no model in between. It is for the bill
+item — a name over a price and a count (`×3`) — the tip a narrow card on the right under the
+last one, the total docked over Done, and no model in between. It is for the bill
 nobody photographed, and for fixing the one a photograph misread. The door says
 **"Type"**, with a bill held or not — short, since three doors share a phone's
 width — and the screen opens
@@ -111,7 +111,9 @@ back to the printed words would be no correction.
   nothing, so the others stand out. A discount or a charge has
   no count and is typed positive, its sign beside the field.
   So a service line read as an item is fixed here, and a bill typed by hand can
-  have a voucher. The **tip** sits over the total, off any card, the same field the grid types.
+  have a voucher. The **tip** is the last card, narrow and on the right, the same field the
+  grid types; **what the bill comes to is docked over Done**, in sight while any line changes,
+  since it is the amount Done writes.
   A card's count survives a change of kind, and an item made a discount and
   back keeps whoever had it, until Done. "Add an item" puts its card after the
   last item, where the bill reopens it, and so does the last item's confirm key.
