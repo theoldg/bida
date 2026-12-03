@@ -1303,8 +1303,8 @@ dialog.scrim::backdrop { background: transparent }
    field, set well apart so "total" isn't read as the first price's. */
 .biprice:only-of-type { justify-content: flex-start }
 .biprice + .biprice { margin-left: 10px }
-/* The tip, the last card, right-aligned as a bill's foot is: its field a price's. */
-.bitipcard { display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+/* The tip, a narrow card on the right, as a bill's foot is: its field a price's. */
+.bitipcard { display: flex; align-items: center; gap: 10px; width: fit-content; margin-left: auto;
   padding: var(--card-y) var(--card-x); font-size: var(--fs-body); font-weight: 600; color: var(--ink-2) }
 .bitipcard .amountfield { flex: 0 1 92px; min-width: 0 }
 .bitipcard .splitin { width: 100%; min-width: 0; height: 22px; padding: 0 0 2px; font-size: var(--fs-body);
