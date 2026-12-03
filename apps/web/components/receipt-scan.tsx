@@ -196,7 +196,7 @@ export function useReceiptScan(
           style={{ display: "none" }} onChange={(e) => void onPhoto(e)}
           aria-label={copy.scan.library} />
         {mismatch ? (
-          <GapDialog gapMinor={mismatch.gapMinor} currency={mismatch.currency}
+          <GapDialog totalMinor={mismatch.totalMinor} gapMinor={mismatch.gapMinor} currency={mismatch.currency}
             onAgain={() => { setMismatch(undefined); openCamera(); }}
             // Not wired yet: the reading is kept on `mismatch` for both.
             onSplit={() => setMismatch(undefined)}
@@ -213,8 +213,9 @@ export function useReceiptScan(
   };
 }
 
-/** "Something isn't adding up": the gap, and the three ways to settle it. */
-function GapDialog({ gapMinor, currency, onAgain, onSplit, onEdit, onClose }: {
+/** "It doesn't add up": the two figures, and the three ways to settle them. */
+function GapDialog({ totalMinor, gapMinor, currency, onAgain, onSplit, onEdit, onClose }: {
+  totalMinor: number;
   gapMinor: number;
   currency: CurrencyCode;
   onAgain: () => void;
@@ -226,16 +227,23 @@ function GapDialog({ gapMinor, currency, onAgain, onSplit, onEdit, onClose }: {
   return (
     <Dialog title={t.title} onClose={onClose}>
       <div className="dbody">
-        <p>{t.lead(gapMinor > 0)}</p>
-        <div className="dgap">{money(Math.abs(gapMinor), currency)}</div>
+        <div className="scanpaper gappaper">
+          <span><i>{t.items}</i><i>{money(totalMinor - gapMinor, currency)}</i></span>
+          <hr />
+          <span className="tot"><i>{t.printed}</i><i>{money(totalMinor, currency)}</i></span>
+        </div>
         <p>{t.likely}</p>
       </div>
       <div className="drow dstack">
+        <button type="button" className="btn btn-s" onClick={onSplit}>
+          <Icon name="divide" size={14} />{t.split}
+        </button>
+        <button type="button" className="btn btn-s" onClick={onEdit}>
+          <Icon name="edit" size={14} />{t.edit}
+        </button>
         <button type="button" className="btn btn-p" onClick={onAgain}>
           <Icon name="cam" size={14} />{t.again}
         </button>
-        <button type="button" className="btn btn-s" onClick={onSplit}>{t.split}</button>
-        <button type="button" className="btn btn-s" onClick={onEdit}>{t.edit}</button>
       </div>
     </Dialog>
   );

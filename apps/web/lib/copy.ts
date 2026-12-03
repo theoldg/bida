@@ -969,8 +969,9 @@ const en = {
     /** Android's camera, when the browser may not use it: nothing opens and nothing says why. */
     /** A reading whose lines miss the printed total: the person settles it. */
     gap: {
-      title: "Something isn’t adding up",
-      lead: (short: boolean) => `The bill items sum to ${short ? "less" : "more"} than the total by`,
+      title: "It doesn’t add up",
+      items: "Items",
+      printed: "Printed total",
       likely: "This is probably a scanning error.",
       again: "Scan again",
       split: "Split the error",

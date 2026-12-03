@@ -726,8 +726,9 @@ export const pl: Copy = {
     camera: "Zrób zdjęcie paragonu",
     library: "Prześlij zdjęcie paragonu",
     gap: {
-      title: "Coś się nie zgadza",
-      lead: (short: boolean) => `Pozycje rachunku sumują się do kwoty ${short ? "mniejszej" : "większej"} od sumy o`,
+      title: "To się nie sumuje",
+      items: "Pozycje",
+      printed: "Suma na paragonie",
       likely: "To pewnie błąd skanowania.",
       again: "Skanuj ponownie",
       split: "Rozłóż różnicę",

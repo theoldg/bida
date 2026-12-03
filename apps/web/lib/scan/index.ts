@@ -1,5 +1,5 @@
 import {
-  AI_STUDIO_URL, VERTEX_URL, buildScanRequestBody, billGap, checkScan, reconcile,
+  AI_STUDIO_URL, VERTEX_URL, buildScanRequestBody, billGap, billTotalMinor, checkScan, reconcile,
   scanCurrency, type CurrencyCode, type ScanLimitScope, type ScanProblem, type ScanResult,
 } from "@bida/core";
 import type { KeyHost } from "../db/dexie";
@@ -26,7 +26,7 @@ export class ScanUnreliableError extends Error {
   constructor(
     readonly problem: ScanProblem,
     /** A mismatch's reading and how far it misses the total, for the person to settle. */
-    readonly mismatch?: { reading: ScanResult; gapMinor: number; currency: CurrencyCode },
+    readonly mismatch?: { reading: ScanResult; totalMinor: number; gapMinor: number; currency: CurrencyCode },
   ) {
     super(problem);
   }
@@ -110,7 +110,10 @@ async function readBill(
   keepReading(problem ?? (result.lineItems === read.lineItems ? "ok" : "corrected"), read);
   if (problem === "mismatch") {
     const gapMinor = billGap(result, billCurrency);
-    if (gapMinor) throw new ScanUnreliableError(problem, { reading: result, gapMinor, currency: billCurrency });
+    const totalMinor = billTotalMinor(result, billCurrency);
+    if (gapMinor && totalMinor !== null) {
+      throw new ScanUnreliableError(problem, { reading: result, totalMinor, gapMinor, currency: billCurrency });
+    }
   }
   if (problem) throw new ScanUnreliableError(problem);
   return result;

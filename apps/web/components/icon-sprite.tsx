@@ -29,6 +29,11 @@ export function IconSprite() {
         <symbol id="i-back" viewBox="0 0 24 24" {...S} strokeWidth="2.2"><path d="M15 6l-6 6 6 6" /></symbol>
         <symbol id="i-plus" viewBox="0 0 24 24" {...S} strokeWidth="2.4"><path d="M12 5v14M5 12h14" /></symbol>
         <symbol id="i-minus" viewBox="0 0 24 24" {...S} strokeWidth="2.4"><path d="M5 12h14" /></symbol>
+        <symbol id="i-divide" viewBox="0 0 24 24" {...S} strokeWidth="2.4">
+          <path d="M5 12h14" />
+          <circle cx="12" cy="6.5" r="1.5" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="17.5" r="1.5" fill="currentColor" stroke="none" />
+        </symbol>
         <symbol id="i-cross" viewBox="0 0 24 24" {...S} strokeWidth="2.4"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></symbol>
         <symbol id="i-cam" viewBox="0 0 24 24" {...S} strokeWidth="1.8">
           <path d="M3 8.5A2 2 0 015 6.5h2l1.4-2h7.2L17 6.5h2a2 2 0 012 2V18a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
