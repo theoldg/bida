@@ -314,7 +314,7 @@ function foldTaxes(result: ScanResult, currency: CurrencyCode, onTop: (tax: Scan
  * model (docs/scan-reading.md#tax-inside-or-on-top): the model's own reading
  * first, then all of it on top, then all of it inside — the first that comes to
  * the total exactly, then the first `correctOneLine` squares. Never a mix the
- * model didn't read. Nothing reconciles: the model's reading, for `checkScan`.
+ * model didn't read. Nothing reconciles: the nearest miss, the model's on a tie.
  */
 export function reconcile(result: ScanResult, currency: CurrencyCode): ScanResult {
   const readings = [
@@ -329,7 +329,10 @@ export function reconcile(result: ScanResult, currency: CurrencyCode): ScanResul
   const found = readings.find((reading) => sumBill(reading, currency) === total)
     ?? readings.map((reading) => correctOneLine(reading, currency))
       .find((reading) => sumBill(reading, currency) === total);
-  return found ?? readings[0]!;
+  if (found) return found;
+  // The nearest miss, so the gap a person is shown is the one worth settling.
+  const miss = (reading: ScanResult) => Math.abs(total - (sumBill(reading, currency) ?? Infinity));
+  return readings.reduce((near, reading) => (miss(reading) < miss(near) ? reading : near));
 }
 
 function statesTotal(result: ScanResult): boolean {
@@ -340,6 +343,16 @@ export function billTotalMinor(result: ScanResult, currency: CurrencyCode): numb
   const stated = readAmount(result.total, currency);
   if (stated !== null) return stated;
   return result.lineItems.length === 0 ? null : sumBill(result, currency);
+}
+
+/**
+ * What the printed total holds beyond the lines and extras, in minor units —
+ * negative when the lines come to more. Null without a readable total or line.
+ */
+export function billGap(result: ScanResult, currency: CurrencyCode): number | null {
+  const total = readAmount(result.total, currency);
+  const sum = sumBill(result, currency);
+  return total === null || sum === null ? null : total - sum;
 }
 
 /**

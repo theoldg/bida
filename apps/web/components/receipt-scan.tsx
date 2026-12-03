@@ -22,7 +22,9 @@ import type { ScanAs } from "../lib/scan/credential";
 import { warmTurnstile } from "../lib/scan/turnstile";
 import { warmBillFinder } from "../lib/scan/find-bill";
 import { watchCamera } from "../lib/scan/camera";
-import { NoticeDialog } from "./dialog";
+import { Dialog, NoticeDialog } from "./dialog";
+import { money } from "../lib/format";
+import type { CurrencyCode } from "@bida/core";
 
 export type { ScanState } from "../lib/scan/live";
 
@@ -76,6 +78,7 @@ export function useReceiptScan(
   const libraryInput = useRef<HTMLInputElement>(null);
   const live = useLiveScan(groupId);
   const [noCamera, setNoCamera] = useState(false);
+  const [mismatch, setMismatch] = useState<ScanUnreliableError["mismatch"]>();
 
   const onScreen = useRef(true);
   useEffect(() => () => { onScreen.current = false; }, []);
@@ -148,6 +151,12 @@ export function useReceiptScan(
       if (receiptItems.length > 0) landScan(groupId); else clearScan(groupId);
       if (onScreen.current) latestOnScanned.current?.();
     } catch (err) {
+      // A reading that misses its total is asked about, not refused, on the screen that asked.
+      if (err instanceof ScanUnreliableError && err.mismatch && onScreen.current) {
+        clearScan(groupId);
+        setMismatch(err.mismatch);
+        return;
+      }
       failScan(groupId, scanErrorText(err));
     }
   }, [groupId]);
@@ -161,19 +170,21 @@ export function useReceiptScan(
 
   const said = live?.state === "error" ? live.error ?? copy.scan.failed : null;
 
+  // The crop model downloads while the camera is up, not after the shutter.
+  function openCamera() {
+    void warmBillFinder();
+    const input = cameraInput.current;
+    if (!input) return;
+    watchCamera(input, () => setNoCamera(true));
+    input.click();
+  }
+
   return {
     live,
     refusal: said,
     disabled: !scanAs,
     takeLanded: () => (groupId ? takeLanded(groupId) : false),
-    // The crop model downloads while the camera is up, not after the shutter.
-    openCamera: () => {
-      void warmBillFinder();
-      const input = cameraInput.current;
-      if (!input) return;
-      watchCamera(input, () => setNoCamera(true));
-      input.click();
-    },
+    openCamera,
     openLibrary: () => { void warmBillFinder(); libraryInput.current?.click(); },
     openTyping: () => { if (billHref) router.push(billHref); },
     inputs: (
@@ -184,6 +195,14 @@ export function useReceiptScan(
         <input ref={libraryInput} type="file" accept="image/*"
           style={{ display: "none" }} onChange={(e) => void onPhoto(e)}
           aria-label={copy.scan.library} />
+        {mismatch ? (
+          <GapDialog gapMinor={mismatch.gapMinor} currency={mismatch.currency}
+            onAgain={() => { setMismatch(undefined); openCamera(); }}
+            // Not wired yet: the reading is kept on `mismatch` for both.
+            onSplit={() => setMismatch(undefined)}
+            onEdit={() => setMismatch(undefined)}
+            onClose={() => setMismatch(undefined)} />
+        ) : null}
         {noCamera ? (
           <NoticeDialog title={copy.scan.noCamera.title} button={copy.act.ok} onClose={() => setNoCamera(false)}>
             <p>{copy.scan.noCamera.body}</p>
@@ -192,6 +211,34 @@ export function useReceiptScan(
       </>
     ),
   };
+}
+
+/** "Something isn't adding up": the gap, and the three ways to settle it. */
+function GapDialog({ gapMinor, currency, onAgain, onSplit, onEdit, onClose }: {
+  gapMinor: number;
+  currency: CurrencyCode;
+  onAgain: () => void;
+  onSplit: () => void;
+  onEdit: () => void;
+  onClose: () => void;
+}) {
+  const t = copy.scan.gap;
+  return (
+    <Dialog title={t.title} onClose={onClose}>
+      <div className="dbody">
+        <p>{t.lead(gapMinor > 0)}</p>
+        <div className="dgap">{money(Math.abs(gapMinor), currency)}</div>
+        <p>{t.likely}</p>
+      </div>
+      <div className="drow dstack">
+        <button type="button" className="btn btn-p" onClick={onAgain}>
+          <Icon name="cam" size={14} />{t.again}
+        </button>
+        <button type="button" className="btn btn-s" onClick={onSplit}>{t.split}</button>
+        <button type="button" className="btn btn-s" onClick={onEdit}>{t.edit}</button>
+      </div>
+    </Dialog>
+  );
 }
 
 /**

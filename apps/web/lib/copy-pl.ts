@@ -725,6 +725,14 @@ export const pl: Copy = {
     reading: "Odczytywanie…",
     camera: "Zrób zdjęcie paragonu",
     library: "Prześlij zdjęcie paragonu",
+    gap: {
+      title: "Coś się nie zgadza",
+      lead: (short: boolean) => `Pozycje rachunku sumują się do kwoty ${short ? "mniejszej" : "większej"} od sumy o`,
+      likely: "To pewnie błąd skanowania.",
+      again: "Skanuj ponownie",
+      split: "Rozłóż różnicę",
+      edit: "Edytuj pozycje",
+    },
     noCamera: {
       title: "Brak dostępu do aparatu",
       body: "Daj aplikacji przeglądarki uprawnienia do aparatu albo spróbuj przesłać zdjęcie.",

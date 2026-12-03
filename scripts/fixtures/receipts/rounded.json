@@ -1,0 +1,109 @@
+{
+  "note": "a Canary Islands bill whose till rounds each line from an unrounded price: the lines and the IGIC on top come to 2 cents under the printed total, so no reading of it adds up",
+  "exercises": "mismatch",
+  "scan": {
+    "title": "Brisas del Medano",
+    "total": "142.78",
+    "tip": null,
+    "charges": [],
+    "discounts": [],
+    "taxes": [
+      {
+        "label": "IGIC 7.00%",
+        "labelEn": null,
+        "amount": "9.34",
+        "included": true
+      }
+    ],
+    "currency": "EUR",
+    "date": "2026-11-26",
+    "english": false,
+    "error": null,
+    "lineItems": [
+      {
+        "label": "Pan y aderezo",
+        "labelEn": "Bread and dressing",
+        "amount": "7.52",
+        "unitAmount": "1.50",
+        "quantity": 5
+      },
+      {
+        "label": "Langostinos al",
+        "labelEn": "Prawns",
+        "amount": "12.50",
+        "unitAmount": "12.50",
+        "quantity": 1
+      },
+      {
+        "label": "Queso asado",
+        "labelEn": "Grilled cheese",
+        "amount": "10.50",
+        "unitAmount": "10.50",
+        "quantity": 1
+      },
+      {
+        "label": "Pimientos de pa",
+        "labelEn": "Padrón peppers",
+        "amount": "7.95",
+        "unitAmount": "7.95",
+        "quantity": 1
+      },
+      {
+        "label": "Filete del dia",
+        "labelEn": "Fillet of the day",
+        "amount": "15.95",
+        "unitAmount": "15.95",
+        "quantity": 1
+      },
+      {
+        "label": "Paella mixta pp",
+        "labelEn": "Mixed paella pp",
+        "amount": "44.86",
+        "unitAmount": "14.95",
+        "quantity": 3
+      },
+      {
+        "label": "Coca-Cola",
+        "labelEn": null,
+        "amount": "2.50",
+        "unitAmount": "2.50",
+        "quantity": 1
+      },
+      {
+        "label": "Agua",
+        "labelEn": "Water",
+        "amount": "3.74",
+        "unitAmount": "1.87",
+        "quantity": 2
+      },
+      {
+        "label": "Fanta limon",
+        "labelEn": "Fanta lemon",
+        "amount": "2.50",
+        "unitAmount": "2.50",
+        "quantity": 1
+      },
+      {
+        "label": "Jarra",
+        "labelEn": "Jug",
+        "amount": "14.02",
+        "unitAmount": "3.50",
+        "quantity": 4
+      },
+      {
+        "label": "Copa marq plata",
+        "labelEn": "Glass marq plata",
+        "amount": "3.90",
+        "unitAmount": "3.90",
+        "quantity": 1
+      },
+      {
+        "label": "Pizza pesto",
+        "labelEn": null,
+        "amount": "7.48",
+        "unitAmount": "7.48",
+        "quantity": 1
+      }
+    ]
+  }
+}

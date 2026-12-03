@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  billTotalMinor, checkScan, correctOneLine, lineMinor, normalizeScan, readBill, receiptExtras, receiptOf, reconcile,
+  billGap, billTotalMinor, checkScan, correctOneLine, lineMinor, normalizeScan, readBill, receiptExtras, receiptOf, reconcile,
   scanCurrency,
   type ScanExtra, type ScanLineItem, type ScanResult, type ScanTax,
 } from "./scan";
@@ -648,6 +648,14 @@ describe("reconcile", () => {
     const result = reconcile({ ...blank, total: "12.00", lineItems: [line("10.00")], taxes: [tax("0.80", false)] }, "USD");
     expect(charged(result)).toEqual(["0.80"]);
     expect(checkScan(result, "USD")).toBe("mismatch");
+  });
+
+  it("leaves the nearest miss when nothing adds up, so the gap shown is the real one", () => {
+    // Brisas del Médano: lines 133.42 + IGIC 9.34 on top is 142.76 against 142.78 printed.
+    const result = reconcile({ ...blank, total: "142.78", lineItems: [line("133.42")], taxes: [tax("9.34", true)] }, "EUR");
+    expect(charged(result)).toEqual(["9.34"]);
+    expect(billGap(result, "EUR")).toBe(2);
+    expect(billGap({ ...blank, total: "10.00", lineItems: [line("10.50")] }, "EUR")).toBe(-50);
   });
 
   it("keeps a tax it can't read, so checkScan refuses it", () => {

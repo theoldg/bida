@@ -967,6 +967,15 @@ const en = {
     camera: "Take a photo of a receipt",
     library: "Upload a receipt photo",
     /** Android's camera, when the browser may not use it: nothing opens and nothing says why. */
+    /** A reading whose lines miss the printed total: the person settles it. */
+    gap: {
+      title: "Something isn’t adding up",
+      lead: (short: boolean) => `The bill items sum to ${short ? "less" : "more"} than the total by`,
+      likely: "This is probably a scanning error.",
+      again: "Scan again",
+      split: "Split the error",
+      edit: "Edit items",
+    },
     noCamera: {
       title: "No camera access",
       body: "Give your browser app camera permissions, or try uploading an image instead.",

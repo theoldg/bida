@@ -1233,6 +1233,10 @@ dialog.scrim::backdrop { background: transparent }
   gap: 8px; margin-top: 14px }
 /* The busy box's border must not grow the row either. */
 .drow > .btn-pair .btn { padding-top: 11px; padding-bottom: 11px }
+/* Choices that each start something different: one per line, never squeezed side by side. */
+.drow.dstack { grid-auto-flow: row }
+.dgap { font-family: var(--f-mono); font-size: var(--fs-display); font-weight: 600; color: var(--ink);
+  font-variant-numeric: tabular-nums; letter-spacing: -.03em; text-align: center; margin: 12px 0 }
 .dlist { margin: 11px calc(-1 * var(--dialog-x)) -13px; max-height: 52dvh; overflow-y: auto }
 /* A searched list keeps its height as it narrows, or the card recentres and
    the field slides out from under the thumb; the keys shrink it instead. */

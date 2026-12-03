@@ -1,6 +1,6 @@
 import {
-  AI_STUDIO_URL, VERTEX_URL, buildScanRequestBody, checkScan, reconcile,
-  scanCurrency, type ScanLimitScope, type ScanProblem, type ScanResult,
+  AI_STUDIO_URL, VERTEX_URL, buildScanRequestBody, billGap, checkScan, reconcile,
+  scanCurrency, type CurrencyCode, type ScanLimitScope, type ScanProblem, type ScanResult,
 } from "@bida/core";
 import type { KeyHost } from "../db/dexie";
 import { dateInputValue } from "../format";
@@ -23,7 +23,11 @@ export class ScanUnavailableError extends Error {}
 
 /** The bill doesn't reconcile (`checkScan`). */
 export class ScanUnreliableError extends Error {
-  constructor(readonly problem: ScanProblem) {
+  constructor(
+    readonly problem: ScanProblem,
+    /** A mismatch's reading and how far it misses the total, for the person to settle. */
+    readonly mismatch?: { reading: ScanResult; gapMinor: number; currency: CurrencyCode },
+  ) {
     super(problem);
   }
 }
@@ -104,6 +108,10 @@ async function readBill(
   // A photograph with no total is cropped.
   const problem = checkScan(result, billCurrency);
   keepReading(problem ?? (result.lineItems === read.lineItems ? "ok" : "corrected"), read);
+  if (problem === "mismatch") {
+    const gapMinor = billGap(result, billCurrency);
+    if (gapMinor) throw new ScanUnreliableError(problem, { reading: result, gapMinor, currency: billCurrency });
+  }
   if (problem) throw new ScanUnreliableError(problem);
   return result;
 }
