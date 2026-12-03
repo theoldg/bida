@@ -31,6 +31,11 @@ sentence is the same earnestness, compressed.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-03* — "Test it on the bench", then "don't inflate the prompt". The
+  totals tied 414–414; only reading each changed receipt split them: one
+  "regression" was the old prompt accepting a total it had made up. Read the
+  photos before calling a tie.
+
 - *2026-12-02* — "The app reloads too often even when no update has been
   pushed", then "btw this is for android". The first fix was real but on dev;
   the platform pointed at the notification tap. Ask which phone before
@@ -75,11 +80,6 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
 - *2026-11-21* — "the people at the table … also when entered through the scan
   fab": both doors meet at one grid, so one change covered them. Evenly's
   "Based on" note came along, since an unlit chip nobody pressed needs a why.
-
-- *2026-11-21* — "Drop days mode completely … it can still be called days".
-  The log is finished data, so "completely" stopped at the screen: old stays
-  still say "day" and read as nights, new ones still write "night" so an old
-  phone can read them.
 
 - *2026-11-22* — A phone screenshot: "the editable fields have the nasty
   chevrons though. Do the same thing as for the expense date field". The

@@ -7,6 +7,26 @@ right refusal from a wrong one, nor the model's mistake from the labels'.
 Receipt ids are the default sample's (`--seed 20261022`); the images are in
 `data/sample/imgs/` once `fetch.mjs` has run.*
 
+## 2026-12-03 — `taxes` with `included`, the total deciding; r00–r249, two reads each
+
+`before` is dev at `949c84dc`, `after` the change: every tax in its own list
+with the model's guess, `reconcile` keeping whichever reading comes to the total.
+
+| | before | after |
+|---|---|---|
+| accepted by checkScan | 414/500 | 414/500 |
+| accepted but wrong | 11 | 9 |
+| mismatch · unreadable-line · no-total · rejected | 48 · 5 · 3 · 30 | 36 · 8 · 3 · 39 |
+| tax consistent | 89% | 93% |
+
+- **Fixed (tax):** r101, r118, r127, r155, r172 both reads; r126, r212, r56
+  one. The total overruled the model's guess on r18 and r153, rightly.
+- **Rightly refused now:** r219, cropped above the total — `before` accepted a
+  total it had added up itself (389.59, printed nowhere).
+- **Regressed:** r08 (Ross, sharp, called blurry 5/5) and r54 (a card slip
+  whose TOTAL is blank: now null, `before` took AMOUNT), neither about tax.
+  r82, r113, r239 lost a read and took it back on three more: noise.
+
 ## 2026-11-03 — 3 Flash against Flash-Lite, receipts r00–r49, three reads each
 
 The prompt of `93b9fd77`, thinking `minimal` on both; `lite` and `flash3`.
