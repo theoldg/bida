@@ -321,24 +321,23 @@ export function BillEditor({ draftKey, draft, onSaved, onBack }: {
               <Icon name="plus" size={14} />
               {copy.scan.byHand.add}
             </button>
-            {/* The bill's foot, as the grid's tip row: on no line, so on no card, and
-                read after the lines rather than held over Done. */}
-            <div className="bifoot">
-              <label className="bisum bitip">
-                <span>{copy.scan.byHand.tip}</span>
-                <AmountInput className="itemamountin" frame="none" currency={currency} value={tip}
-                  placeholder={bare(0, currency)} enterKeyHint="done" aria-label={copy.items.tipLabel(null)}
-                  onChange={setTip} />
-              </label>
-              <div className="bisum">
-                <span>{copy.scan.byHand.sum}</span>
-                <span className="num">{money(total, currency)}</span>
-              </div>
-            </div>
+            {/* The tip, a figure typed like a price, so a card's size; read after the
+                lines it is added to. */}
+            <label className="card bitipcard">
+              <span>{copy.scan.byHand.tip}</span>
+              <AmountInput className="bignum splitin" currency={currency} value={tip}
+                placeholder={bare(0, currency)} enterKeyHint="done" aria-label={copy.items.tipLabel(null)}
+                onChange={setTip} />
+            </label>
           </div>
         </Scroll>
 
         <div className="pad whodock" style={{ paddingTop: 12 }}>
+          {/* Docked: what the bill comes to is the amount Done writes, in sight while any line changes. */}
+          <div className="bisum bitotal">
+            <span>{copy.scan.byHand.sum}</span>
+            <span className="num">{money(total, currency)}</span>
+          </div>
           {said ? (
             <div role="status" style={{ marginBottom: 9 }}
               className={`splitfoot bad alone${refusal.flash}`} onAnimationEnd={refusal.onFlashEnd}>

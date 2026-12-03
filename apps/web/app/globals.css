@@ -1303,15 +1303,16 @@ dialog.scrim::backdrop { background: transparent }
    field, set well apart so "total" isn't read as the first price's. */
 .biprice:only-of-type { justify-content: flex-start }
 .biprice + .biprice { margin-left: 10px }
-/* The tip and what the bill comes to, under the cards: their figures end where the
-   cards' do, inside a card's border and padding. The pair sits as far from "Add"
-   as from Done (16px, measured: the total's line box adds 3 to the list's foot and
-   the dock's 12px top), and close together. */
-.bifoot { display: flex; flex-direction: column; gap: 6px; margin-top: 6px }
+/* The tip, the last card: its field a price's, ending where the prices' do. */
+.bitipcard { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: var(--card-y) var(--card-x); font-size: var(--fs-body); font-weight: 600; color: var(--ink-2) }
+.bitipcard .amountfield { flex: 0 1 92px; min-width: 0 }
+.bitipcard .splitin { width: 100%; min-width: 0; height: 22px; padding: 0 0 2px; font-size: var(--fs-body);
+  line-height: 20px }
+/* What the bill comes to, docked over Done: its figure ends where Done does. */
 .bisum { display: flex; justify-content: flex-end; align-items: baseline; gap: 8px;
-  padding-right: 15px; font-size: var(--fs-small); font-weight: 600; color: var(--ink-2) }
-.bisum.bitip { align-items: center; padding-right: 9px }
-.bitip .itemamountin { width: 84px; font-size: var(--fs-small); text-align: right }
+  font-size: var(--fs-small); font-weight: 600; color: var(--ink-2) }
+.bisum.bitotal { margin-bottom: 10px }
 .bisum .num { font-size: var(--fs-lead); color: var(--ink) }
 /* A card's height but not its fill: the act of adding a line is not a line. */
 .biadd { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;

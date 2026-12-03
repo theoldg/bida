@@ -6,9 +6,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { clipAmountToCurrency } from "./amount-input";
 import { copy } from "../lib/copy";
 import { Icon, type IconName } from "./icons";
-import { getDraft, saveDraft, tabAfterScan } from "../lib/draft";
+import { getDraft, saveDraft, tabAfterScan, type EntryDraft } from "../lib/draft";
 import {
-  normalizeScan, readBill, scanCurrency, type ScanResult,
+  minorToDecimalString, normalizeScan, readBill, scanCurrency, type ScanResult,
 } from "@bida/core";
 import {
   scanReceipt,
@@ -41,6 +41,76 @@ function scanErrorText(err: unknown): string | null {
   if (err instanceof ScanRejectedError) return err.message;
   if (err instanceof ScanUnreliableError) return copy.scan.problem[err.problem];
   return null;
+}
+
+/** A reading that missed its total, held while the person decides, with what filling the draft needs. */
+type Held = NonNullable<ScanUnreliableError["mismatch"]> & {
+  draftCurrency: string;
+  tabAtStart: EntryDraft["splitTab"];
+  photo: string | null;
+};
+
+/**
+ * A reading onto the draft: what a scan may overwrite, and what it never does.
+ * `amountText` stands in for the printed total. Null when the draft has gone;
+ * otherwise whether the bill brought lines.
+ */
+function fillDraft(
+  groupId: string,
+  result: ScanResult,
+  draftCurrency: string,
+  tabAtStart: EntryDraft["splitTab"],
+  photo: string | null,
+  amountText?: string,
+): boolean | null {
+  const currency = scanCurrency(result, draftCurrency);
+  const patch = normalizeScan(result, currency, Date.now());
+  // Not the raw result: a negative line is a discount, not something to tick.
+  const bill = readBill(result, currency);
+  // Pre-split into portions, so folding on the grid is a view, never an edit.
+  const receiptItems = unfoldAll(bill.items.map((li) => (
+    { label: li.label, labelEn: li.labelEn, amount: li.amount, quantity: li.quantity }
+  )), currency).items;
+  // Fresh: the round trip is long enough to have been typed through, or abandoned.
+  const latest = getDraft(groupId);
+  if (!latest) return null;
+  // Only over an empty title or the previous scan's guess, never one somebody typed.
+  const keepsTyped = latest.description.trim().length > 0
+    && latest.description !== latest.scannedDescription;
+  const scanTab = tabAfterScan(latest, tabAtStart, receiptItems.length > 0);
+  const amount = amountText ?? patch.amountText;
+  saveDraft(groupId, clipAmountToCurrency({
+    ...latest,
+    ...(patch.description !== undefined && !keepsTyped
+      ? { description: patch.description, scannedDescription: patch.description }
+      : {}),
+    ...(amount !== undefined ? { amountText: amount } : {}),
+    ...(patch.currency !== undefined ? { currency: patch.currency } : {}),
+    // A scan always looks the rate up again, for whatever currency and day
+    // it settled on — even over a typed one (`rateLookupWanted`).
+    rateDay: undefined,
+    ...(patch.occurredAt !== undefined
+      ? {
+        occurredAt: patch.occurredAt,
+        dateOnly: patch.dateOnly === true,
+        // A date-only receipt brought no clock, so the draft keeps the one it had.
+        recordedAt: patch.dateOnly ? latest.recordedAt : patch.occurredAt,
+      }
+      : {}),
+    receiptItems: receiptItems.length > 0 ? receiptItems : null,
+    // Only a tip written after the total; one printed above it is a charge.
+    receiptTip: bill.extras.tip,
+    receiptTax: null,
+    receiptCharges: bill.extras.charges.length > 0 ? bill.extras.charges : null,
+    receiptDiscounts: bill.extras.discounts.length > 0 ? bill.extras.discounts : null,
+    // Whatever was kept must describe the bill now on the draft.
+    receiptInvolved: null,
+    receiptAssignments: null,
+    ...(scanTab !== undefined ? { splitTab: scanTab } : {}),
+    // The photo that was read replaces whatever the form held.
+    ...(photo ? { receiptPhoto: photo } : {}),
+  }));
+  return receiptItems.length > 0;
 }
 
 export interface ReceiptScan {
@@ -78,7 +148,7 @@ export function useReceiptScan(
   const libraryInput = useRef<HTMLInputElement>(null);
   const live = useLiveScan(groupId);
   const [noCamera, setNoCamera] = useState(false);
-  const [mismatch, setMismatch] = useState<ScanUnreliableError["mismatch"]>();
+  const [mismatch, setMismatch] = useState<Held>();
 
   const onScreen = useRef(true);
   useEffect(() => () => { onScreen.current = false; }, []);
@@ -97,69 +167,42 @@ export function useReceiptScan(
     if (!current) return;
     const tabAtStart = current.splitTab;
     beginScan(groupId);
+    let photo: string | null = null;
     try {
       const sender = latestScanAs.current;
       await sender.prepare?.();
-      let photo: string | null = null;
       const result = await send(sender, current.currency, (jpeg) => { photo = `data:image/jpeg;base64,${jpeg}`; });
-      const currency = scanCurrency(result, current.currency);
-      const patch = normalizeScan(result, currency, Date.now());
-      // Not the raw result: a negative line is a discount, not something to tick.
-      const bill = readBill(result, currency);
-      // Pre-split into portions, so folding on the grid is a view, never an edit.
-      const receiptItems = unfoldAll(bill.items.map((li) => (
-        { label: li.label, labelEn: li.labelEn, amount: li.amount, quantity: li.quantity }
-      )), currency).items;
-      // Fresh: the round trip is long enough to have been typed through, or abandoned.
-      const latest = getDraft(groupId);
-      if (!latest) { clearScan(groupId); return; }
-      // Only over an empty title or the previous scan's guess, never one somebody typed.
-      const keepsTyped = latest.description.trim().length > 0
-        && latest.description !== latest.scannedDescription;
-      const scanTab = tabAfterScan(latest, tabAtStart, receiptItems.length > 0);
-      saveDraft(groupId, clipAmountToCurrency({
-        ...latest,
-        ...(patch.description !== undefined && !keepsTyped
-          ? { description: patch.description, scannedDescription: patch.description }
-          : {}),
-        ...(patch.amountText !== undefined ? { amountText: patch.amountText } : {}),
-        ...(patch.currency !== undefined ? { currency: patch.currency } : {}),
-        // A scan always looks the rate up again, for whatever currency and day
-        // it settled on — even over a typed one (`rateLookupWanted`).
-        rateDay: undefined,
-        ...(patch.occurredAt !== undefined
-          ? {
-            occurredAt: patch.occurredAt,
-            dateOnly: patch.dateOnly === true,
-            // A date-only receipt brought no clock, so the draft keeps the one it had.
-            recordedAt: patch.dateOnly ? latest.recordedAt : patch.occurredAt,
-          }
-          : {}),
-        receiptItems: receiptItems.length > 0 ? receiptItems : null,
-        // Only a tip written after the total; one printed above it is a charge.
-        receiptTip: bill.extras.tip,
-        receiptTax: null,
-        receiptCharges: bill.extras.charges.length > 0 ? bill.extras.charges : null,
-        receiptDiscounts: bill.extras.discounts.length > 0 ? bill.extras.discounts : null,
-        // Whatever was kept must describe the bill now on the draft.
-        receiptInvolved: null,
-        receiptAssignments: null,
-        ...(scanTab !== undefined ? { splitTab: scanTab } : {}),
-        // The photo that was read replaces whatever the form held.
-        ...(photo ? { receiptPhoto: photo } : {}),
-      }));
-      if (receiptItems.length > 0) landScan(groupId); else clearScan(groupId);
+      const lines = fillDraft(groupId, result, current.currency, tabAtStart, photo);
+      if (lines === null) { clearScan(groupId); return; }
+      if (lines) landScan(groupId); else clearScan(groupId);
       if (onScreen.current) latestOnScanned.current?.();
     } catch (err) {
       // A reading that misses its total is asked about, not refused, on the screen that asked.
       if (err instanceof ScanUnreliableError && err.mismatch && onScreen.current) {
         clearScan(groupId);
-        setMismatch(err.mismatch);
+        setMismatch({ ...err.mismatch, draftCurrency: current.currency, tabAtStart, photo });
         return;
       }
       failScan(groupId, scanErrorText(err));
     }
   }, [groupId]);
+
+  /** The reading the dialog held, settled: onto the form with its difference named, or into the editor. */
+  function settle(how: "split" | "edit") {
+    if (!groupId || !mismatch) return;
+    const { reading, gapMinor, totalMinor, currency, draftCurrency, tabAtStart, photo } = mismatch;
+    setMismatch(undefined);
+    const gap = { label: copy.scan.gap.line, labelEn: null, amount: minorToDecimalString(Math.abs(gapMinor), currency) };
+    const settled: ScanResult = how === "edit" ? reading
+      : gapMinor > 0 ? { ...reading, charges: [...reading.charges, gap] }
+      : { ...reading, discounts: [...reading.discounts, gap] };
+    // What the lines come to, which is what the editor's Done writes anyway.
+    const amountText = how === "edit" ? minorToDecimalString(totalMinor - gapMinor, currency) : undefined;
+    const lines = fillDraft(groupId, settled, draftCurrency, tabAtStart, photo, amountText);
+    if (lines === null) return;
+    if (how === "edit" && billHref) router.push(billHref);
+    else latestOnScanned.current?.();
+  }
 
   const onPhoto = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -197,10 +240,10 @@ export function useReceiptScan(
           aria-label={copy.scan.library} />
         {mismatch ? (
           <GapDialog totalMinor={mismatch.totalMinor} gapMinor={mismatch.gapMinor} currency={mismatch.currency}
-            onAgain={() => { setMismatch(undefined); openCamera(); }}
-            // Not wired yet: the reading is kept on `mismatch` for both.
-            onSplit={() => setMismatch(undefined)}
-            onEdit={() => setMismatch(undefined)}
+            // Back to the screen's own doors: camera, upload or typing, the person's pick.
+            onAgain={() => setMismatch(undefined)}
+            onSplit={() => settle("split")}
+            onEdit={billHref ? () => settle("edit") : undefined}
             onClose={() => setMismatch(undefined)} />
         ) : null}
         {noCamera ? (
@@ -220,7 +263,8 @@ function GapDialog({ totalMinor, gapMinor, currency, onAgain, onSplit, onEdit, o
   currency: CurrencyCode;
   onAgain: () => void;
   onSplit: () => void;
-  onEdit: () => void;
+  /** None where the screen has no editor to open. */
+  onEdit?: () => void;
   onClose: () => void;
 }) {
   const t = copy.scan.gap;
@@ -239,9 +283,11 @@ function GapDialog({ totalMinor, gapMinor, currency, onAgain, onSplit, onEdit, o
         <button type="button" className="btn btn-s" onClick={onSplit}>
           <Icon name="divide" size={14} />{t.split}
         </button>
-        <button type="button" className="btn btn-s" onClick={onEdit}>
-          <Icon name="edit" size={14} />{t.edit}
-        </button>
+        {onEdit ? (
+          <button type="button" className="btn btn-s" onClick={onEdit}>
+            <Icon name="edit" size={14} />{t.edit}
+          </button>
+        ) : null}
         <button type="button" className="btn btn-p" onClick={onAgain}>
           <Icon name="cam" size={14} />{t.again}
         </button>

@@ -976,6 +976,8 @@ const en = {
       likely: "This is probably a scanning error.",
       again: "Scan again",
       split: "Split the difference",
+      /** The line "Split the difference" adds to the bill, shared like any charge or discount. */
+      line: "Scanning discrepancy",
       edit: "Edit items",
     },
     noCamera: {
