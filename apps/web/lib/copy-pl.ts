@@ -496,16 +496,6 @@ export const pl: Copy = {
     suggestedReimbursements: "Proponowane zwroty",
     allSquare: "Wszystko rozliczone",
     recordTitle: "Zapisać ten zwrot?",
-    // Bolek and Lolek decline, so the example can; a member's name never does.
-    notWho: {
-      ask: "Jak to jest liczone?",
-      lead: "Jest jak najmniej przelewów.",
-      term: "",
-      owe: " Na przykład jeżeli masz oddać Bolkowi 10 złotych, a Bolek ma oddać Lolkowi 10 złotych, "
-        + "to lepiej, żeby Lolek dostał bezpośrednio od Ciebie.",
-      owed: " Na przykład jeżeli Bolek ma oddać Lolkowi 10 złotych, a Lolek ma oddać Tobie 10 złotych, "
-        + "to lepiej, żeby Bolek oddał bezpośrednio Tobie.",
-    },
   },
 
   // ------------------------------------------------------------- people

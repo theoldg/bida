@@ -31,6 +31,10 @@ sentence is the same earnestness, compressed.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-04* — "Remove the 'how are these worked out' text … find
+  similarly explanatory copy and propose it". Cut the one named, then a list,
+  not a second cut: "propose" waits for the yes on each line.
+
 - *2026-12-03* — "Test it on the bench", then "don't inflate the prompt". The
   totals tied 414–414; only reading each changed receipt split them: one
   "regression" was the old prompt accepting a total it had made up. Read the
@@ -72,10 +76,6 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
 - *2026-11-21* — "Add a spinner while images load in the expense viewer's
   miniature". The empty frame also stands for a photo not uploaded yet, which
   may wait hours; a spinner there would lie. It spins only while asked for.
-
-- *2026-11-21* — "{Payer} dot {n people} [dot camera]": the brackets were the
-  spec — the camera and its dot come only with a photo. A camera already sat
-  in the sprite; the receipt glyph it replaced had no other use, so it went.
 
 - *2026-11-21* — "the people at the table … also when entered through the scan
   fab": both doors meet at one grid, so one change covered them. Evenly's

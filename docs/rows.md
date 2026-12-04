@@ -57,8 +57,7 @@ share comes first, since it is what moved you up). Always one figure under the o
 aligned whichever side the locale puts the code; the result moves down into
 the sum rather than being printed twice. Opened under the fold line, it glides up until
 all of it shows, and shut, glides back to where it was opened from — never a
-jump, the docked Edit sliding with the list's foot — as each bill on the split card and Balances' "How are these worked
-out?" do (`useFold`).
+jump, the docked Edit sliding with the list's foot — as each bill on the split card does (`useFold`).
 
 **The column adds up to the net on the balance card** above the list — words
 over figure, the figure sized to its own length in CSS alone (`.mysum`), so a

@@ -688,15 +688,6 @@ const en = {
     suggestedReimbursements: "Suggested reimbursements",
     allSquare: "Everyone’s square",
     recordTitle: "Record this reimbursement?",
-    notWho: {
-      ask: "How are these worked out?",
-      lead: "They use as few payments as possible (",
-      term: "debt simplification",
-      owe: "). If you owe Luke 10 and Luke owes Leia 10, "
-        + "paying Leia directly settles both. Your total is the same.",
-      owed: "). If Luke owes Leia 10 and Leia owes you 10, "
-        + "Luke paying you directly settles both. Your total is the same.",
-    },
   },
 
   // ------------------------------------------------------------- people

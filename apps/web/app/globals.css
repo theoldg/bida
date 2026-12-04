@@ -566,9 +566,8 @@ html[data-banner="manual"] .ghost-manual { display: block }
 /* A glyph a size up mustn't make its button taller than the others. */
 .settings .seg button svg { margin-block: -2px }
 .settings .seg button:disabled { color: var(--muted); opacity: .5 }
-.notwho { margin-top: 14px }
-.notwho p, .diag-what p { font-size: var(--fs-small); line-height: 1.55; color: var(--ink-2); margin-top: 6px; padding-left: 16px }
-.notwho p strong, .diag-what p strong { color: var(--ink); font-weight: 600 }
+.diag-what p { font-size: var(--fs-small); line-height: 1.55; color: var(--ink-2); margin-top: 6px; padding-left: 16px }
+.diag-what p strong { color: var(--ink); font-weight: 600 }
 .keyinput { font-family: var(--f-mono); font-size: var(--fs-small); font-weight: 500 }
 .keyrow.locked { background: var(--card-2); border-color: var(--rule-soft) }
 .keyrow.locked .keyinput { color: var(--ink-2); -webkit-text-fill-color: var(--ink-2); opacity: 1 }

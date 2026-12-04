@@ -15,7 +15,6 @@ import { hasClipboard, writeClipboardText } from "@/lib/clipboard";
 import { copy } from "@/lib/copy";
 import { recordSettlement } from "@/lib/db/commands";
 import { figure, money } from "@/lib/format";
-import { useFold } from "@/lib/fold";
 import { route } from "@/lib/group-link";
 import { tick } from "@/lib/haptics";
 import { useClaimGate, useFlash, useGroupData } from "@/lib/hooks";
@@ -156,7 +155,6 @@ function Balances({ data }: { data: GroupData }) {
             );
           })}
         </div>
-        {me ? <NotWho net={balances.byMember[me] ?? 0} /> : null}
       </div>
       <div className="fabclear" />
 
@@ -212,29 +210,6 @@ function PaymentFigure({ minor, currency }: { minor: number; currency: CurrencyC
       {shown}
       <FlipCheck name="copy" size={16} on={copied} />
     </button>
-  );
-}
-
-/**
- * Why the list may send you to someone who never paid for you: the one thing
- * about settle-up a first-timer reads as a bug. Folded, in the install page's
- * idiom, so it costs one quiet line to those who already know; absent when you
- * are square, since then no row is yours to object to.
- */
-function NotWho({ net }: { net: number }) {
-  const { open, toggle, ref: fold } = useFold<HTMLDivElement>();
-  if (net === 0) return null;
-  const { ask, lead, term, owe, owed } = copy.group.notWho;
-  return (
-    <div ref={fold} className="installfold notwho">
-      <button type="button" aria-expanded={open} onClick={toggle}>
-        <Icon name="chev" size={10} className={`kvchev${open ? " on" : ""}`} />
-        {ask}
-      </button>
-      {open ? (
-        <p>{lead}<strong>{term}</strong>{net < 0 ? owe : owed}</p>
-      ) : null}
-    </div>
   );
 }
 
