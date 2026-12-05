@@ -204,13 +204,14 @@ forward is out of the browser.
 **One card, two bodies, the same two places on both platforms.** The shell is
 `FoldedOffer` (`components/install.tsx`) and `offer` picks the body, so the two
 platforms cannot drift apart in shape — the difference between them is in the
-words and nowhere else:
+words and nowhere else. It is inked (`.card.inked`), its button turned back the
+other way — the one ink block on a screen besides the "+", since it is the one
+thing there asking to be done. Both titles are *Install bida* and both buttons
+**Install**:
 
-- **iOS is a warning.** *Keep your groups on this phone / Safari may forget
-  them*, with **Add bida to home screen** into `/install`, carrying every group
-  in the tab.
-- **Android is an offer.** *Keep bida on your home screen / Own icon, no browser
-  bar, works offline*, with **Add**, which spends Chrome's captured prompt where
+- **iOS is a warning.** *Safari may forget your groups*, with **Install** into
+  `/install`, carrying every group in the tab.
+- **Android is an offer.** *Works offline, no browser bar*, with **Install**, which spends Chrome's captured prompt where
   it stands. There the tab and the installed app are one origin and one
   IndexedDB, so installing buys ergonomics and a reliable `persist()` — never a
   group back, and declining costs nothing.
@@ -218,23 +219,18 @@ words and nowhere else:
 Both scroll with what is under them; neither is pinned — pinned on the ledger,
 the rows the screen is for would start a third of the way down.
 
-**The groups list**, shown only once the tab holds a group. An empty home is
-someone looking around: Quick split needs no group and is the right way to try
-bida, and a visitor won't install an app sight unseen. Once a group is in the
-tab, "Safari may forget it" is true and worth saying at the top rather than the
-foot. The fold is the device's and outlives the visit: a warning someone who
-chose Safari can't put away is nagging.
+**The groups list**, from the first visit, empty or not: the offer is to a
+visitor as much as to someone with groups to lose. The fold is the device's and
+outlives the visit: a warning someone who chose Safari can't put away is
+nagging.
 
 **Each group's ledger**, above your balance, this group first in the carry —
 folded on every visit and remembering nothing, since the entries are that
-screen's job. Its fold is its own; the list's is the device's.
-
-**Neither place asks about the demo.** It holds no key, so it is not among what
-an icon would carry and there is nothing here a tab could lose — `/demo` lays
-the story down again ([sync.md](sync.md#the-demo-group-has-no-key)). Its ledger
-draws no card under the mark that says nothing here syncs, and a list holding
-only the demo is still someone looking around, so it counts as no group to
-lose. `pnpm verify homescreen` holds both.
+screen's job. Its fold is its own; the list's is the device's. **The demo's
+too**, under its mark: it has no key, so its Install carries nothing (`/demo`
+lays the story down again, [sync.md](sync.md#the-demo-group-has-no-key)), but
+the visitor is the one to win over. `pnpm verify homescreen` holds the card's
+places.
 
 Android is on the ledger for the same reason iOS is, and it is not about
 eviction: `lib/launch.ts` reopens the group you were last in, and `/join`
@@ -246,7 +242,8 @@ the install nowhere at all. It goes the moment the phone installs, since `offer`
 stops being `ready`.
 
 **Installed, the same card offers notifications** in the same two places
-([notifications.md](notifications.md)) — *Notifications?*, with
+([notifications.md](notifications.md)) — *Notifications? / Only for entries
+that affect you*, with
 **Choose**, since either answer clears it. The installed app is the only place iOS allows push, and its tap is
 the only thing iOS lets ask for the permission. It stands until the prompt is
 answered, since a refusal can't be asked again; the list's fold is its own

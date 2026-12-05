@@ -51,7 +51,7 @@ const tab = await iphone({ permissions: ["clipboard-read", "clipboard-write"] })
 const tabPage = await tab.newPage();
 await tabPage.goto(`${base}/join${fragment}`);
 await joined(tabPage).waitFor({ timeout: PATIENCE });
-report(await tabPage.getByRole("button", { name: "Add bida to home screen" }).count() === 0,
+report(await tabPage.getByRole("button", { name: "Install", exact: true }).count() === 0,
   "an iOS tab joins without being asked to install first");
 
 await tabPage.waitForFunction((hash) => localStorage.getItem("bida.carry") === hash, fragment.slice(1),
@@ -123,7 +123,7 @@ const flat = await inviteTo("Flat", "Cem", "Dita");
 const ski = await inviteTo("Ski", "Eve", "Fen");
 
 await openGroupsList(heldPage, base);
-const banner = heldPage.getByRole("button", { name: "Add bida to home screen" });
+const banner = heldPage.getByRole("button", { name: "Install", exact: true });
 const warned = await banner.first().waitFor({ timeout: PATIENCE }).then(() => true, () => false);
 report(warned, "the groups list warns an iOS tab it may forget its groups");
 await banner.first().click();
@@ -221,11 +221,11 @@ report(onLedger && coldLoads.length === 0 && await coldPage.evaluate(() => !!win
 
 // ---- the ledger's banner --------------------------------------------------
 await heldPage.goto(`${base}/g?id=${flatId}`);
-const fold = heldPage.getByRole("button", { name: "Keep your groups on this phone" });
+const fold = heldPage.getByRole("button", { name: "Install bida" });
 const folded = await fold.waitFor({ timeout: PATIENCE }).then(() => true, () => false)
-  && await heldPage.getByRole("button", { name: "Add bida to home screen" }).count() === 0;
+  && await heldPage.getByRole("button", { name: "Install", exact: true }).count() === 0;
 if (folded) await fold.click();
-report(folded && await heldPage.getByRole("button", { name: "Add bida to home screen" })
+report(folded && await heldPage.getByRole("button", { name: "Install", exact: true })
   .waitFor({ timeout: 2000 }).then(() => true, () => false),
   "a group's ledger asks an iOS tab too, folded");
 
@@ -250,7 +250,7 @@ report(androidManifest.href === "/manifest.webmanifest" && androidManifest.count
   "a browser that installs by itself gets the one static manifest, starting at /");
 
 // ---- ...but it is asked in the same two places ----------------------------
-const androidOffer = (page) => page.getByRole("button", { name: "Keep bida on your home screen" });
+const androidOffer = (page) => page.getByRole("button", { name: "Install bida" });
 async function offerInstall(page) {
   for (let attempt = 0; attempt < 24; attempt++) {
     await page.evaluate(() => window.dispatchEvent(new Event("beforeinstallprompt")));
@@ -265,7 +265,7 @@ await openGroupsList(androidPage, base);
 report(await offerInstall(androidPage), "the groups list offers Chrome's own install prompt");
 
 await androidPage.goto(`${base}/g?id=${androidGroup}`);
-const androidAdd = androidPage.getByRole("button", { name: "Add", exact: true });
+const androidAdd = androidPage.getByRole("button", { name: "Install", exact: true });
 const androidFolded = await offerInstall(androidPage) && await androidAdd.count() === 0;
 if (androidFolded) await androidOffer(androidPage).click();
 report(androidFolded && await androidAdd.waitFor({ timeout: 2000 }).then(() => true, () => false),

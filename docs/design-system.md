@@ -94,7 +94,8 @@ sit centred as one block instead.
 floats an ink "+" with the outlined scan FAB beside it — two equal
 destinations, one of which is still the primary
 ([ADR-0023](decisions/0023-monospace-monochrome.md): the "+" is the screen's
-only figure-ground inversion, and a second would spend that twice). The groups
+one figure-ground inversion besides an install or notification offer, the
+other thing a screen asks to be done, and a second FAB would spend that twice). The groups
 list ends in the same pair grown up (`.starttile`): two squares below the list
 rather than two rows in it — neither is a group — big enough to stack a word under
 the icon, capped so a square doesn’t become a 170px tile, and centred with the

@@ -31,6 +31,11 @@ sentence is the same earnestness, compressed.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-05* — "Make the install banner … inked", then "show me the folded
+  variant too", then "ship it". Each look was a photo of every state it has —
+  both phones, both themes, open and folded — and the owner asked for the one I
+  hadn't sent. Send the whole set first.
+
 - *2026-12-04* — "Remove the 'how are these worked out' text … find
   similarly explanatory copy and propose it". Cut the one named, then a list,
   not a second cut: "propose" waits for the yes on each line.
@@ -73,6 +78,7 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
   then mid-push "also drop the count from who-had-what". Two ways in, one
   shape: trim its twin too. And "rename" meant the word only: I moved the
   history's dates to match and had to put them back.
+
 - *2026-11-21* — "Add a spinner while images load in the expense viewer's
   miniature". The empty frame also stands for a photo not uploaded yet, which
   may wait hours; a spinner there would lie. It spins only while asked for.
@@ -80,8 +86,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
 - *2026-11-21* — "the people at the table … also when entered through the scan
   fab": both doors meet at one grid, so one change covered them. Evenly's
   "Based on" note came along, since an unlit chip nobody pressed needs a why.
-
-- *2026-11-22* — A phone screenshot: "the editable fields have the nasty
-  chevrons though. Do the same thing as for the expense date field". The
-  read-only pair had been fixed last session; the editable ones beside them
-  waited for the owner's thumb. Fix a kind of field, not the one in the photo.

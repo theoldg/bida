@@ -482,6 +482,11 @@ html[data-banner="manual"] .ghost-manual { display: block }
   gap: 10px; width: 100%; text-align: left; font-size: var(--fs-body); font-weight: 600;
   color: var(--ink) }
 .nudgehead .kvchev { margin-right: 4.5px }
+/* The offer card, figure-ground inverted: its button turns back the other way. */
+.card.inked { background: var(--brand); border-color: var(--brand); color: var(--brand-ink) }
+.card.inked .nudgehead, .card.inked .hint { color: var(--brand-ink) }
+.card.inked .hint { opacity: .75 }
+.card.inked .btn-s { background: var(--brand-ink); color: var(--brand); border-color: var(--brand-ink) }
 
 .about { display: flex; flex-direction: column; gap: var(--section-gap);
   max-width: 34em; margin-inline: auto; padding-top: 6px; padding-bottom: 34px }

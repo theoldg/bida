@@ -58,8 +58,8 @@ export default function GroupsPage() {
       {/* undefined is "Dexie hasn't answered yet", not "no groups". */}
       {groups === undefined ? <SkeletonRows count={4} /> : null}
 
-      {/* Only once there is a group to lose. */}
-      {lead ? <InstallOfferCard groupId={lead.group.id} /> : null}
+      {/* Once Dexie answers, so it lands with the list rather than above it. */}
+      {groups ? <InstallOfferCard groupId={lead?.group.id} /> : null}
 
       <LedgerRows opens={false} items={rows} row={(summary: GroupSummary) => <GroupRow summary={summary} />}
         empty={!groups || arriving === undefined ? null : arriving > 0 ? (

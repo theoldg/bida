@@ -263,7 +263,7 @@ const en = {
     /** Worded as a choice, not a pitch: either answer clears the card. */
     offer: {
       title: "Notifications?",
-      body: "Only sent for entries that affect you. Answer yes or no to hide this card.",
+      body: "Only for entries that affect you.",
       act: "Choose",
     },
 
@@ -304,16 +304,13 @@ const en = {
   },
 
   install: {
-    title: "Keep bida on your home screen",
-    body: "Own icon, no browser bar, works offline.",
-    act: "Add bida to home screen",
-    /**
-     * A warning, as Safari really does clear groups, but titled with the gain,
-     * since it stands until installed.
-     */
+    title: "Install bida",
+    body: "Works offline, no browser bar.",
+    act: "Install",
+    /** A warning, as Safari really does clear groups, titled as the act that answers it. */
     banner: {
-      title: "Keep your groups on this phone",
-      body: (browser: string | undefined) => `${upper(browser)} may forget them.`,
+      title: "Install bida",
+      body: (browser: string | undefined) => `${upper(browser)} may forget your groups.`,
     },
     page: {
       title: "Add to home screen",

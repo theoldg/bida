@@ -78,14 +78,17 @@ export function useBrowserName(): string | undefined {
   return useSyncExternalStore(never, () => iosBrowser(navigator.userAgent), () => undefined);
 }
 
-/** They fold, they don't dismiss: an offer stands until it is taken or answered. */
+/**
+ * They fold, they don't dismiss: an offer stands until it is taken or answered.
+ * Inked, so it reads as something to do, not one more row of the screen.
+ */
 function FoldedOffer(
   { title, open, onToggle, children }:
   { title: string; open: boolean; onToggle: () => void; children: ReactNode },
 ) {
   return (
     <div className="padtop">
-      <div className="card">
+      <div className="card inked">
         <button type="button" className="nudgehead" aria-expanded={open} onClick={onToggle}>
           {title}
           <Icon name="chev" size={11} className={`kvchev${open ? " on" : ""}`} />
@@ -130,9 +133,8 @@ function NudgeBody() {
   return (
     <>
       <p className="hint" style={{ marginTop: 4 }}>{copy.install.body}</p>
-      {/* Not the banner's label: that one navigates to a tutorial. */}
       <button className="btn btn-s" style={{ marginTop: 11 }} onClick={() => void promptInstall()}>
-        {copy.act.add}
+        {copy.install.act}
       </button>
     </>
   );
@@ -156,7 +158,7 @@ function NotifyBody() {
 }
 
 /** The iOS tab's warning: this browser will clear its groups (docs/ios.md). */
-function BannerBody({ groupId }: { groupId: string }) {
+function BannerBody({ groupId }: { groupId?: string }) {
   const browser = useBrowserName();
   return (
     <>
@@ -178,7 +180,7 @@ function useDueOffer(): Due | null {
 }
 
 function DueOffer({ due, groupId, open, onToggle }: {
-  due: Due; groupId: string; open: boolean; onToggle: () => void;
+  due: Due; groupId?: string; open: boolean; onToggle: () => void;
 }) {
   const title = due === "notify" ? copy.notify.offer.title
     : due === "manual" ? copy.install.banner.title : copy.install.title;
@@ -190,7 +192,7 @@ function DueOffer({ due, groupId, open, onToggle }: {
 }
 
 /** The fold persists here; the ledger's copy doesn't. */
-export function InstallOfferCard({ groupId }: { groupId: string }) {
+export function InstallOfferCard({ groupId }: { groupId?: string }) {
   const due = useDueOffer();
   const device = useDevice();
   // Drawn before Dexie answers, it would snap shut a frame later on a phone that folded it.
@@ -202,13 +204,13 @@ export function InstallOfferCard({ groupId }: { groupId: string }) {
 
 /**
  * For people who never see the list: launches and joins route around it.
- * Never in the demo, which has no key to carry and re-seeds when cleared.
+ * The demo too: nothing to carry, but the visitor is the one to win over.
  */
 export function LedgerInstall({ groupId }: { groupId: string }) {
   const due = useDueOffer();
   const [open, setOpen] = useState(false);
-  if (isDemo(groupId) || !due) return null;
-  return <DueOffer due={due} groupId={groupId} open={open} onToggle={() => setOpen((was) => !was)} />;
+  if (!due) return null;
+  return <DueOffer due={due} groupId={isDemo(groupId) ? undefined : groupId} open={open} onToggle={() => setOpen((was) => !was)} />;
 }
 
 /** Never a `<Link>`: the router drops the fragment, which is the invites (docs/ios.md#gotchas). */
