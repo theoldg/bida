@@ -31,6 +31,8 @@ sentence is the same earnestness, compressed.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-05* — "Go back to refusing opening the site in an in-app browser". Back meant the wall, not the old wall: the way out it had grown since — intent button, menu chip, the carry — moved onto it whole.
+
 - *2026-12-05* — "Make the install banner … inked", then "show me the folded
   variant too", then "ship it". Each look was a photo of every state it has —
   both phones, both themes, open and folded — and the owner asked for the one I
@@ -82,7 +84,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
 - *2026-11-21* — "Add a spinner while images load in the expense viewer's
   miniature". The empty frame also stands for a photo not uploaded yet, which
   may wait hours; a spinner there would lie. It spins only while asked for.
-
-- *2026-11-21* — "the people at the table … also when entered through the scan
-  fab": both doors meet at one grid, so one change covered them. Evenly's
-  "Based on" note came along, since an unlit chip nobody pressed needs a why.

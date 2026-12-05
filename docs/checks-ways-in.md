@@ -14,10 +14,8 @@ address is gone by the next screen, so this is where that shows
 ([navigation.md](navigation.md#gotchas)). A newcomer's invite lands on "who are
 you" and answering opens the group; the same invite, from a phone last in
 another group, opens that group and not the list, and its back arrow climbs to
-the list; and an in-app browser that answered "who are you", opened in a
-browser by its address or by the link it shows, lands in the group as the same
-member, never asked again. It failed all three ways on the hand-off it
-replaced. That the invite's page comes fresh from the server while online is
+the list; and an in-app browser, refused, hands on the invite — by its address
+or the link it shows — which a browser opens on "who are you". That the invite's page comes fresh from the server while online is
 `pnpm verify offline`'s.
 
 ## `pnpm verify homescreen` — the invite that rides onto the home screen
@@ -74,13 +72,15 @@ first: none may show the tutorial (`/install` is its route too), no screen at
 all, or a pressable control while `/install` stands in; the newcomer and the
 reopen never show the list either.
 
-**The in-app browser**, last: a webview joins under a banner naming the app,
-unfolding to the menu to tap and the link to paste as text (iOS) or an
-`intent:` link (Android), each carrying the screen's group — every group
-from the list — and who it is in each, which a tab opens straight into; a
-quick split's link draws none and keeps its own fragment. Then the half that matters more: the
-home-screen app, Brave and DuckDuckGo each draw *no* banner
-([ios.md](ios.md#the-in-app-browser--a-one-off-visit)).
+**The in-app browser**, last: a webview is refused, by the app's name, and
+joins nothing — the demo neither; it names the menu to tap and hands the
+invite over as text to paste. A quick split's link is let through and keeps
+its own fragment. A webview that joined before the wall (its joins made on a
+page calling itself Chrome) gets an `intent:` link (Android) and the same link
+as text, each carrying the screen's group — every group from the list — and
+who it is in each, which a tab opens straight into. Then the half that
+matters more: the home-screen app, Brave and DuckDuckGo are each *not* refused
+([ios.md](ios.md#the-in-app-browser--a-wall)).
 
 It needs no server beyond the static export: what it asserts is which URL each end reaches.
 

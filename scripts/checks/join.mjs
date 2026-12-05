@@ -77,19 +77,12 @@ report(new URL(guestPage.url()).pathname === "/", "and its back arrow climbs to 
 await guest.close();
 
 // ---- an in-app browser, then Safari -----------------------------------------
+// Refused, so the way out is the invite as it came: the address the host's
+// *Open in browser* opens, and the link it hands over to paste.
 const webview = await newPhone(browser, { userAgent: IN_APP });
 const webviewPage = await webview.newPage();
 await webviewPage.goto(invite);
-await reaches(webviewPage, `/g/claim?id=${groupId}`, QUESTION);
-await onto(webviewPage, `/g/claim?id=${groupId}`, QUESTION);
-await webviewPage.locator("button.row").filter({ hasText: "Cy" }).first().click();
-await webviewPage.getByRole("button", { name: "Continue as Cy" }).click();
-await reaches(webviewPage, `/g?id=${groupId}`, LEDGER);
-const cy = await named(webviewPage, groupId);
-await webviewPage.getByText("One-off visit in").click();
-const copied = (await webviewPage.locator(".webviewlink").textContent({ timeout: PATIENCE }).catch(() => ""))?.trim();
-// The address the host's *Open in browser* opens, carry and all.
-await webviewPage.waitForFunction(() => location.hash.length > 1, null, { timeout: PATIENCE }).catch(() => {});
+const copied = (await webviewPage.locator(".wayoutlink").textContent({ timeout: PATIENCE }).catch(() => ""))?.trim();
 const address = webviewPage.url();
 await webview.close();
 
@@ -98,9 +91,9 @@ for (const [how, url] of [["the address", address], ["the copied link", copied]]
   await everyTapAFullLoad(safari);
   const safariPage = await safari.newPage();
   await safariPage.goto(url);
-  report(!!cy && await reaches(safariPage, `/g?id=${groupId}`, LEDGER) === `/g?id=${groupId}` && await named(safariPage, groupId) === cy,
-    `Safari opening ${how} from the in-app browser lands in the group as the same person, never asked`,
-    `${at(safariPage)} as ${await named(safariPage, groupId)} (was ${cy}) — from ${url}`);
+  report(await reaches(safariPage, `/g/claim?id=${groupId}`, QUESTION) === `/g/claim?id=${groupId}`,
+    `Safari opening ${how} from the refusing in-app browser lands on "who are you"`,
+    `${at(safariPage)} — from ${url}`);
   await safari.close();
 }
 

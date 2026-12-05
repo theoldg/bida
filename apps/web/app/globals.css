@@ -1452,25 +1452,16 @@ dialog.scrim::backdrop { background: transparent }
 
 .banner { display: flex; align-items: center; gap: var(--band-y); padding: var(--band-y) var(--gutter); font-size: var(--fs-small); flex: none;
   background: var(--hl); color: var(--hl-ink); border-bottom: 1px solid var(--hl-edge); font-weight: 500 }
-/* The in-app browser's: a banner that folds open on the way out. */
-.banner.webview { display: block; padding: 0 }
-.webviewhead { display: flex; align-items: center; gap: var(--band-y); width: 100%; padding: var(--band-y) var(--gutter);
-  text-align: left; font: inherit; color: inherit }
-.webviewhead span { flex: 1; min-width: 0 }
-.webviewhead .kvchev { color: inherit; opacity: .7 }
-/* The prose hangs under the title, past the icon; the button is the install banner's, full width. */
-.webviewbody { padding: 0 var(--gutter) 12px }
-.webviewbody p { padding-left: 24px; line-height: 1.45; font-weight: 400 }
-.webviewbody .btn { margin-top: 11px }
-/* The steps are centred over the link they lead to; the prose above stays hung. */
-.webviewbody p.webviewhow { margin-top: 6px; padding-left: 0; text-align: center; font-weight: 600 }
-.webviewbody p.webviewor { margin-top: 2px; font-weight: 400 }
+/* The in-app browser's way out (components/embedded.tsx). */
+.keyless .wayoutbtn { width: 100%; max-width: 30em; margin-top: 18px }
+.keyless p.wayouthow { margin-top: 14px; color: var(--ink); font-weight: 600; text-wrap: balance }
+.keyless p.wayoutor { margin-top: 4px }
 .menuchip { display: inline-flex; align-items: center; justify-content: center; width: 26px;
   height: 20px; margin: 0 2px; vertical-align: -4px; border: 1px solid currentColor;
   border-radius: var(--r-s) }
 /* A hold takes the whole link, as nothing can copy it for the person. */
-.webviewlink { margin-top: 6px }
-.webviewlink > .selectable { -webkit-user-select: all; user-select: all }
+.wayoutlink { width: 100%; max-width: 30em; margin-top: 8px; text-align: left }
+.wayoutlink > .selectable { -webkit-user-select: all; user-select: all }
 .stall { display: flex; align-items: center; gap: var(--band-y); padding: var(--band-y) var(--gutter); flex: none;
   font-size: var(--fs-small); font-weight: 500;
   background: var(--hl); color: var(--hl-ink); border-bottom: 1px solid var(--hl-edge) }

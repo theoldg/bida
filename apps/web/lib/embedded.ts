@@ -1,8 +1,7 @@
-// Doc: docs/ios.md#the-in-app-browser--a-one-off-visit
+// Doc: docs/ios.md#the-in-app-browser--a-wall
 /**
- * The in-app browser — Instagram's, Messenger's — which the app runs in under
- * a banner saying so (`components/embedded.tsx`). The bar is proof, not
- * suspicion.
+ * The in-app browser — Instagram's, Messenger's — which the app refuses to
+ * run in (`components/embedded.tsx`). The bar is proof, not suspicion.
  */
 
 /**

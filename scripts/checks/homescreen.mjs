@@ -394,48 +394,66 @@ report(!oneVisited.some((url) => new URL(url).pathname === "/join")
   "one named group skips the join screen and is already claimed", oneVisited.join(" "));
 
 // ---- the in-app browser --------------------------------------------------
-const BANNER = "One-off visit in";
+const WALL = "Open bida in your browser";
 const IN_APP_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15"
   + " (KHTML, like Gecko) Mobile/15E148 Instagram 339.0.3.12.106";
 const webview = await newPhone(browser, { userAgent: IN_APP_UA });
 const webviewPage = await webview.newPage();
 await webviewPage.goto(`${base}/join${fragment}`);
-report(await joined(webviewPage).waitFor({ timeout: PATIENCE }).then(() => true, () => false)
-  && await webviewPage.getByText(`${BANNER} Instagram’s browser.`).count() === 1,
-  "an in-app browser joins, under a banner naming the app that has them");
-await webviewPage.getByText(BANNER).click();
-report(await webviewPage.getByText("We recommend opening in your main browser.").count() === 1
-  && await webviewPage.getByText("“Open in browser”", { exact: false }).count() === 1,
-  "which unfolds to say where to go, and on iOS which button gets there");
-// Messenger's has no clipboard, so the link is text to hold, carrying what Android's link does.
-const toPaste = await webviewPage.locator(".webviewlink").textContent().catch(() => null);
-report(await webviewPage.locator(".webviewlink button").count() === 0
-  && toPaste?.startsWith(`${base}/handover${fragment}`),
-  "and the link to paste, carrying the key, as text rather than a copy button", toPaste ?? "");
+report(await webviewPage.getByText(WALL).waitFor({ timeout: PATIENCE }).then(() => true, () => false)
+  && await webviewPage.getByText("Instagram opens links in a browser of its own", { exact: false }).count() === 1
+  && (await secretsHeld(webviewPage).catch(() => [])).length === 0,
+  "an in-app browser is refused, by name of the app that has them, and joins nothing");
+report(await webviewPage.getByText("“Open in browser”", { exact: false }).count() === 1,
+  "and says on iOS which button gets out");
+// Messenger's has no clipboard, so the link is text to hold: the invite as it came.
+const toPaste = await webviewPage.locator(".wayoutlink").textContent().catch(() => null);
+report(await webviewPage.locator(".wayoutlink button").count() === 0
+  && toPaste === `${base}/join${fragment}`,
+  "and hands over the invite to paste, key and all, as text rather than a copy button", toPaste ?? "");
 
 await webviewPage.goto(`${base}/demo`);
-await webviewPage.waitForURL(/\/g\/claim\?id=/, { timeout: PATIENCE });
-await webviewPage.locator("button.row").filter({ hasText: "Luke" }).first().click();
-await webviewPage.getByRole("button", { name: "Continue as Luke" }).click();
-await webviewPage.waitForSelector(".rows .row:not(.skelrow)", { timeout: PATIENCE });
-report(await webviewPage.getByText(BANNER).count() === 1
-  && await webviewPage.locator(".demomark").count() === 0,
-  "the demo runs there too, its own card standing down for the banner");
-// A quick split's link holds nothing on the phone, and its fragment is its key:
-// no banner, and the carry kept in the address must not write over it.
+await webviewPage.getByText(WALL).waitFor({ timeout: PATIENCE }).catch(() => {});
+report(new URL(webviewPage.url()).pathname === "/demo" && await webviewPage.getByText(WALL).count() === 1,
+  "the demo is refused there too", webviewPage.url());
+// A quick split's link holds nothing on the phone, and its fragment is its key.
 await webviewPage.goto(`${base}/split#7f2kq9x0m3v8n1zc`);
 await webviewPage.waitForSelector(".keyless", { timeout: PATIENCE });
-report(await webviewPage.getByText(BANNER).count() === 0
+report(await webviewPage.getByText(WALL).count() === 0
   && await webviewPage.evaluate(() => location.hash) === "#7f2kq9x0m3v8n1zc",
-  "a quick split's link wears no banner, and keeps its own fragment for Open in browser");
+  "but not a quick split's link, which keeps its own fragment for Open in browser");
 await webview.close();
 
-// Android's way out is a link, carrying the screen's group and who the webview
-// is in it, as an icon launch carries it: the address holds only the id.
+// A webview that joined before it was refused, on Android: its way out is a
+// link carrying the screen's group and who the webview is in it, as an icon
+// launch carries it — the address holds only the id.
 const ANDROID_IN_APP_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A; wv) AppleWebKit/537.36"
   + " (KHTML, like Gecko) Version/4.0 Chrome/126.0.0.0 Mobile Safari/537.36"
   + " [FB_IAB/Orca-Android;FBAV/460.0.0.48.109;]";
 const droid = await newPhone(browser, { userAgent: ANDROID_IN_APP_UA });
+// The joins, made where the app still ran: a page that calls itself Chrome, same storage.
+const before = await droid.newPage();
+await before.addInitScript(() => {
+  const ua = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko)"
+    + " Chrome/126.0.0.0 Mobile Safari/537.36";
+  Object.defineProperty(navigator, "userAgent", { get: () => ua, configurable: true });
+});
+await before.goto(`${base}/join${fragment}`);
+await joined(before).waitFor({ timeout: PATIENCE }).catch(() => {});
+// The join saves the key before it waits on a sync, which nothing here answers.
+for (let i = 0; i < 40 && (await secretsHeld(before).catch(() => [])).length === 0; i++) {
+  await before.waitForTimeout(100);
+}
+// A second group, which a group's screen leaves behind and the list carries.
+await before.goto(`${base}/join#${flat}`);
+for (let i = 0; i < 40 && (await secretsHeld(before).catch(() => [])).length < 2; i++) {
+  await before.waitForTimeout(100);
+}
+// Who this phone is, as a claim would have left it; the sync it needs isn't here.
+await putDevice(before, {
+  ...(await readDevice(before)), meByGroup: { [groupId]: "m-bo", [flatId]: "m-cem" },
+});
+await before.close();
 const droidPage = await droid.newPage();
 const crashes = [];
 droidPage.on("pageerror", (e) => crashes.push(e.message.split("\n")[0]));
@@ -443,33 +461,17 @@ droidPage.on("pageerror", (e) => crashes.push(e.message.split("\n")[0]));
 await droidPage.addInitScript(() => {
   Object.defineProperty(navigator, "clipboard", { get: () => undefined, configurable: true });
 });
-await droidPage.goto(`${base}/join${fragment}`);
-await joined(droidPage).waitFor({ timeout: PATIENCE }).catch(() => {});
-// The join saves the key before it waits on a sync, which nothing here answers.
-for (let i = 0; i < 40 && (await secretsHeld(droidPage).catch(() => [])).length === 0; i++) {
-  await droidPage.waitForTimeout(100);
-}
-// A second group, which a group's screen leaves behind and the list carries.
-await droidPage.goto(`${base}/join#${flat}`);
-for (let i = 0; i < 40 && (await secretsHeld(droidPage).catch(() => [])).length < 2; i++) {
-  await droidPage.waitForTimeout(100);
-}
-// Who this phone is, as a claim would have left it; the sync it needs isn't here.
-await putDevice(droidPage, {
-  ...(await readDevice(droidPage)), meByGroup: { [groupId]: "m-bo", [flatId]: "m-cem" },
-});
 await droidPage.goto(`${base}/g/members?id=${groupId}`);
-await droidPage.getByText(`${BANNER} Messenger’s browser.`).click()
-  .catch(() => crashes.push("no Messenger banner"));
+await droidPage.getByText(WALL).waitFor({ timeout: PATIENCE }).catch(() => crashes.push("no wall"));
 const intentOf = () => droidPage.getByRole("link", { name: "Open in browser" }).getAttribute("href")
   .catch(() => null);
 const host_ = new URL(base).host;
 const carriedOut = `/handover${fragment}.m-bo`;
 report(await intentOf() === `intent://${host_}${carriedOut}#Intent;scheme=http;end`,
-  "on Android it unfolds to a link out, carrying that group's key alone and who this phone is in it,"
+  "on Android the way out is a link, carrying that group's key alone and who this phone is in it,"
   + " in front of the intent", await intentOf());
 // A host may drop the intent (Reddit's does), so its own menu and the link follow.
-const droidPaste = await droidPage.locator(".webviewlink").textContent().catch(() => null);
+const droidPaste = await droidPage.locator(".wayoutlink").textContent().catch(() => null);
 report(await droidPage.getByText("“Open in browser”", { exact: false }).count() === 1
   && droidPaste === `${base}${carriedOut}`,
   "and under it, for a host that drops the intent, its own menu and the same link to paste", droidPaste ?? "");
@@ -478,8 +480,7 @@ const kept = await droidPage.waitForFunction((hash) => location.hash === hash, `
   { timeout: PATIENCE }).then(() => true, () => false);
 report(kept && new URL(droidPage.url()).pathname === "/g/members",
   "and the address keeps the same carry, for the host's own Open in Safari", droidPage.url());
-await openGroupsList(droidPage, base);
-await droidPage.getByText(`${BANNER} Messenger’s browser.`).waitFor({ timeout: PATIENCE }).catch(() => {});
+await droidPage.goto(`${base}/`);
 await droidPage.waitForFunction(() => location.hash.includes("~"), null, { timeout: PATIENCE }).catch(() => {});
 const listCarry = new URL(droidPage.url()).hash.slice(1);
 report(sameGroups(listCarry, `${fragment.slice(1)}.m-bo~${flat}.m-cem`),
@@ -543,7 +544,7 @@ report(new URL(forgotPage.url()).pathname === "/g"
   forgotPage.url());
 await forgot.close();
 
-// A false positive tells a real browser nothing is kept, so prove the lookalikes.
+// A false positive refuses a real browser, so prove the lookalikes.
 const NEAR_MISSES = [
   ["the home-screen app", `${IPHONE.replace(" Version/17.5", "").replace(" Safari/604.1", "")}`, true],
   ["Brave", `${IPHONE} Brave/1.67`, false],
@@ -555,7 +556,7 @@ for (const [name, ua, installed] of NEAR_MISSES) {
   if (installed) await asInstalledApp(nearPage);
   await nearPage.goto(`${base}/`);
   await nearPage.waitForTimeout(600);
-  report(await nearPage.getByText(BANNER).count() === 0,
+  report(await nearPage.getByText(WALL).count() === 0,
     `${name} is not mistaken for one`);
   await near.close();
 }

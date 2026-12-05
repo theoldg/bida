@@ -52,7 +52,7 @@ holds, and why it is built the way it is, is in the doc for its area:
 | Check | Holds | Doc |
 |---|---|---|
 | `join` | Every way into a group lands on its screen, with every tap a full load | [the ways in](checks-ways-in.md#pnpm-verify-join--every-way-in-across-a-full-load) |
-| `homescreen` | The invite that rides onto the iOS home screen; the in-app browser's banner | [the ways in](checks-ways-in.md#pnpm-verify-homescreen--the-invite-that-rides-onto-the-home-screen) |
+| `homescreen` | The invite that rides onto the iOS home screen; the in-app browser's wall | [the ways in](checks-ways-in.md#pnpm-verify-homescreen--the-invite-that-rides-onto-the-home-screen) |
 | `demo` | The demo group, and the key it must not have | [the ways in](checks-ways-in.md#pnpm-verify-demo--the-demo-group-and-the-key-it-must-not-have) |
 | `nav` | Where the back arrow goes, and the history it leaves behind | [moving around](checks-moving.md#pnpm-verify-nav--where-the-back-arrow-goes-and-what-it-leaves-behind) |
 | `search` | The ledger's search bar in every state, frame by frame | [moving around](checks-moving.md#pnpm-verify-search--where-the-search-bar-is-and-the-list-under-it) |

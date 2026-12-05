@@ -2,7 +2,7 @@
 
 *For: anyone touching joining, installing or storage on iPhone. **Status:
 [the design](#the-design) is built and [A](#a-in-detail) works on a real
-iPhone.** Not yet tried on a phone: the in-app browser's banner and its way out —
+iPhone.** Not yet tried on a phone: the in-app browser's wall and its way out —
 [the phone checklist](on-a-phone.md) is how to spend
 one.*
 
@@ -30,8 +30,8 @@ that holds, and every iOS browser is WebKit, so none of it is Safari's alone:
    share sheet to install from, storage nothing can reach back into, and a
    claim made there is made again the moment the link is opened properly. It
    is the commonest way an invite is tapped, and the setting that turns it off
-   goes back on at the app's next update — so the app runs there as a one-off
-   visit, under a banner saying so ([below](#the-in-app-browser--a-one-off-visit)).
+   goes back on at the app's next update — so the app refuses to run there,
+   and says how to leave ([below](#the-in-app-browser--a-wall)).
    Android's WebView is the same dead end, which is the one part of this doc
    that is not iOS's alone.
 5. **A home-screen app cannot download a file.** As of iOS 18.4 an
@@ -267,26 +267,28 @@ It is for the regular, whom the tab cannot tell apart from a newcomer (H), so
 it shows to everyone in a tab. A regular who picks a name in the tab anyway
 has claimed twice.
 
-### The in-app browser — a one-off visit
+### The in-app browser — a wall
 
-The app runs in a webview, under a banner atop every screen (`EmbeddedBanner`,
-drawn by `Screen`): *One-off visit in Messenger's browser.*, folding open on
-*We recommend opening in your main browser.* and the way there. What is done
-there syncs like anywhere else; what is lost is the key on that webview, which
-the invite in the chat still holds, and a second claim when the link is opened
-properly — one more "started editing from a new device" in history. The
-install and notification offers stand down there (`offerFrom` → `none`, since
-a webview cannot install), so does the demo's card, which the banner already
-covers, and so does the service worker, which would precache the app into a
-storage nothing comes back to. Wording is in `copy.embedded`. **A quick split's
-link (`/split`) wears none**: it holds nothing on the phone, and its fragment —
-its own, so never written over by the carry below — is already the whole way
-out, which any *Open in browser* opens as it stands.
+The app refuses to run in a webview (`EmbeddedGate`, in the layout): every
+screen is the way out instead — *Open bida in your browser*, naming the host
+(*Messenger opens links in a browser of its own, where nothing you do is
+kept.*). Sync, the carry and the screens sit behind it; so does the service
+worker, which would precache the app into a storage nothing comes back to.
+Why a wall and not a banner: a group joined in a webview
+is a key nobody comes back for, and a claim made twice when the link is opened
+properly. Wording is in `copy.embedded`. **A quick split's link (`/split`) is
+let through**: it holds nothing on the phone, and its fragment — its own, so
+never written over by the carry below — is already the whole way out.
+
+The link is the address as it stands, which on an invite holds its key, so a
+webview that never ran the app hands the invite straight on. What follows is
+for one that did, before the wall came back — groups joined there, carried out
+as an icon launch carries them.
 
 **The way out differs by platform.** Android takes **Open in browser**, an
 `intent:` link the system hands to the default browser (`intentLink`): Android
 reads the intent from the last `#`, so the page's own fragment rides in front
-of it, never reaching a server. What rides there is an icon launch's carry,
+of it, never reaching a server. What rides there, for a webview holding groups, is an icon launch's carry,
 `/handover#…` (`route.handover`): the screen's group and who the webview is
 in it — every group it holds from a screen of no group, the list's. The tab it opens takes them as an icon would
 (`useCarryIn`) and opens that group, nobody asked "Which one are you?" twice —
@@ -297,10 +299,10 @@ That group alone un-forgets, its invite having just been tapped: a browser
 that once forgot it would otherwise open it keyless, on the same screen.
 The button is a request the host may drop — Reddit's webview does nothing
 with an `intent:` — so under it, *Nothing?* names the host's ⋮ menu and hands
-over the link, as iOS's fold below does.
+over the link, as iOS's screen does.
 
 iOS has no such link — no page can open Safari, and `x-safari-https:` is
-ignored by Meta's webviews — so the fold names the button instead: tap ⋯
+ignored by Meta's webviews — so the screen names the button instead: tap ⋯
 (drawn as a button), then *Open in browser*, which opens the address as it
 stands. Under it, *Or copy and paste the link*: the same `/handover#…` as
 Android's, as text a hold selects whole, since Messenger's webview has no
@@ -314,8 +316,8 @@ and who this phone is, and whoever opens it is claimed as that person — one
 group's on a group's screens, every group's on the list.
 
 **Detection is built to be wrong in one direction.** Catching a real browser
-costs it the install offer and a banner that is wrong about it; letting a
-webview through costs one confusing join. So a browser that names itself is
+shuts a real browser out of the app; letting a webview through costs one
+confusing join. So a browser that names itself is
 believed before anything else is read — which is what keeps Brave and
 DuckDuckGo, whose agents are Safari's but for a token, out of it. Past that: a
 named app (`Instagram`, `FBAN`…), Android's `; wv)`, or an iOS page with no

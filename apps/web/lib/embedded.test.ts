@@ -9,9 +9,8 @@ const droid = (ua: string) => looksEmbedded({ ua, ios: false, standalone: false 
 
 /**
  * The half that matters. A webview let through costs one person a group their
- * browser never sees; a real browser caught takes away its install offer and
- * tells it, wrongly, that nothing is kept — so these are the cases to break
- * the detector on first.
+ * browser never sees; a real browser caught is shut out of the app entirely —
+ * so these are the cases to break the detector on first.
  */
 describe("browsers it must never mistake for one", () => {
   it("lets iOS Safari through", () => {
@@ -42,8 +41,8 @@ describe("browsers it must never mistake for one", () => {
 
   /**
    * The one that would be self-inflicted: an iOS home-screen web app drops the
-   * `Safari/` token exactly as a webview does, so the app would call itself a one-off
-   * visit in the place the whole install flow exists to get people to.
+   * `Safari/` token exactly as a webview does, so the app would refuse to run
+   * in the place the whole install flow exists to get people to.
    */
   it("lets the home-screen app through, which has no Safari token either", () => {
     expect(looksEmbedded({ ua: `${IOS} Mobile/15E148`, ios: true, standalone: true })).toBe(false);

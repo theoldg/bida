@@ -1,5 +1,5 @@
 "use client";
-// Doc: docs/ios.md#the-in-app-browser--a-one-off-visit
+// Doc: docs/ios.md#the-in-app-browser--a-wall
 
 import { useEffect, useState } from "react";
 import { useCarryIn } from "@/components/carry-in";

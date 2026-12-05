@@ -61,12 +61,12 @@ screen` block says which manifest each load got and which URL the icon opened.
   *Nothing to paste* over a copied invite is the bug.
 - **Export from the installed app must reach the share sheet.** A download
   there replaces the app with a screen that has no way back.
-- **An invite opened in Instagram or Messenger** joins under a banner naming
-  the app — and Chrome, Brave and DuckDuckGo on iOS get *no* banner, their
-  agents being Safari's but for a token. Pick a name, move to another screen,
-  then leave: Android's **Open in browser**, iOS's ⋯ → *Open in browser*,
-  and the link pasted into Safari must each land on that group as that name, never asked again — what the host
-  app does with the link is the one claim here no engine can test.
+- **An invite opened in Instagram or Messenger** is refused, naming the app —
+  and Chrome, Brave and DuckDuckGo on iOS are *not*, their agents being
+  Safari's but for a token. Leave: Android's **Open in browser**, iOS's ⋯ →
+  *Open in browser*, and the link pasted into Safari must each land on "who
+  are you" for that group — what the host app does with the link is the one
+  claim here no engine can test.
 
 **Notifications** ([notifications.md](notifications.md)) — headless Chromium
 refuses push registration outright, permission granted or not.

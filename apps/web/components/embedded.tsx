@@ -1,7 +1,9 @@
 "use client";
-// Doc: docs/ios.md#the-in-app-browser--a-one-off-visit
+// Doc: docs/ios.md#the-in-app-browser--a-wall
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { Body, Screen, Scroll, TopBar } from "./chrome";
 import { Icon } from "./icons";
 import { copy } from "../lib/copy";
 import { heldInvites } from "../lib/db/commands";
@@ -31,46 +33,25 @@ export function useEmbedded(): boolean {
 
 /**
  * Its children only outside an in-app browser: the service worker, which
- * would precache the whole app into a storage nothing comes back to.
+ * would precache the whole app into a storage nothing comes back to — even
+ * on the quick split's link, which `EmbeddedGate` lets through.
  */
 export function NotEmbedded({ children }: { children: ReactNode }) {
   return useEmbedded() ? null : <>{children}</>;
 }
 
-/** Across screens, so moving on doesn't fold it back. */
-let unfolded = false;
-
 /**
- * Atop every screen in an in-app browser (`Screen`): the app runs, its edits
- * sync, but nothing outside this webview can see the groups it holds — so it
- * says so, and folds open on the way out.
- *
- * **The way out differs by platform.** Android takes an `intent:` link, which
- * the system hands to the default browser, when the host lets it; on iOS no
- * page can open Safari. Both name the host's button that does, and hand over
- * the link to copy by hand.
- * The demo, the install and notification offers stand down while this shows
- * (`DemoCard`, `offerFrom`).
+ * The app, or the way out of the in-app browser it was opened in — never both
+ * (`lib/embedded.ts`). **Everything is behind this**, sync included: a
+ * webview's storage is one nothing comes back to, so a group joined there is a
+ * key that dies and a claim made twice.
  *
  * **Not on a quick split's link** (`/split`): it holds nothing on the phone,
- * so there is nothing to lose here, and its address is already the whole
- * way out — any *Open in browser* opens the split as it stands.
+ * so there is nothing to lose here.
  */
-export function EmbeddedBanner() {
-  const [open, setOpen] = useState(unfolded);
-  if (!useEmbedded() || NOTHING_HELD.test(location.pathname)) return null;
-  const toggle = () => { unfolded = !unfolded; setOpen(unfolded); };
-  return (
-    <div className="banner webview">
-      <KeepInAddress />
-      <button type="button" className="webviewhead" aria-expanded={open} onClick={toggle}>
-        <Icon name="info" size={15} style={{ flex: "none" }} />
-        <span>{copy.embedded.title(embeddedApp(navigator.userAgent))}</span>
-        <Icon name="chev" size={11} className={`kvchev${open ? " on" : ""}`} />
-      </button>
-      {open ? <WayOut /> : null}
-    </div>
-  );
+export function EmbeddedGate({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  return useEmbedded() && !NOTHING_HELD.test(path) ? <WayOut /> : <>{children}</>;
 }
 
 /**
@@ -106,33 +87,52 @@ const OWN_FRAGMENT = /^\/(join|install|handover|split)(\.html)?$/;
 const NOTHING_HELD = /^\/split(\.html)?$/;
 
 /**
- * The carry (`useCarry`), and who this webview is in each group, as an icon
- * launch carries them (`route.handover`): the address holds only the id past
- * the join, so it would land on "missing its password". No link until the
- * keys are read, for the same reason.
+ * Set like `BadLinkNotice`: the app can't run here, here's the way out. No
+ * back arrow — there is nowhere back to.
  *
- * Android's button is a request the host may drop — Reddit's webview does
- * nothing with an `intent:` — so the host's own menu and the link follow it
- * there too, the address keeping the same carry (`KeepInAddress`).
+ * **The way out differs by platform.** Android takes an `intent:` link, which
+ * the system hands to the default browser, when the host lets it — Reddit's
+ * webview does nothing with one — so the host's own menu and the link follow
+ * it there too; on iOS no page can open Safari, so only those two.
+ *
+ * The link is the address as it stands, which on an invite holds its key. A
+ * webview that ran the app when it didn't refuse carries what it holds instead
+ * (`useCarry`, `route.handover`), as an icon launch does, and the address
+ * keeps the same for the host's own *Open in browser* (`KeepInAddress`). No
+ * link until that read is done.
  *
  * The link is text, not a copy button: Messenger's webview has no clipboard
  * (`lib/clipboard.ts`), so it is selected whole by a hold.
  */
 function WayOut() {
+  const page = copy.embedded;
   const groups = useCarry();
   const ios = onIos();
   const href = !groups ? undefined
-    : groups.length ? `${location.origin}${route.handover(groups)}` : location.href;
+    : groups.length && !OWN_FRAGMENT.test(location.pathname)
+      ? `${location.origin}${route.handover(groups)}` : location.href;
   return (
-    <div className="webviewbody">
-      <p>{copy.embedded.detail}</p>
-      {!ios && href ? <a className="btn btn-s" href={intentLink(href)}>{copy.embedded.open}</a> : null}
-      <p className="webviewhow">{withMenu(ios ? copy.embedded.how : copy.embedded.howElse, ios)}</p>
-      {href ? <>
-        <p className="webviewhow webviewor">{copy.embedded.orCopy}</p>
-        <div className="linkbox webviewlink"><span className="selectable">{href}</span></div>
-      </> : null}
-    </div>
+    <Screen>
+      <KeepInAddress />
+      <Body>
+        <TopBar title={<span className="brand">{copy.app.name}</span>} />
+        <Scroll>
+          <div className="pad keyless">
+            <div className="keyless-badge">
+              <Icon name="more" size={20} style={ios ? { transform: "rotate(90deg)" } : undefined} />
+            </div>
+            <h2>{page.title}</h2>
+            <p>{page.why(embeddedApp(navigator.userAgent))}</p>
+            {!ios && href ? <a className="btn btn-p wayoutbtn" href={intentLink(href)}>{page.open}</a> : null}
+            <p className="wayouthow">{withMenu(ios ? page.how : page.howElse, ios)}</p>
+            {href ? <>
+              <p className="wayoutor">{page.orCopy}</p>
+              <div className="linkbox wayoutlink"><span className="selectable">{href}</span></div>
+            </> : null}
+          </div>
+        </Scroll>
+      </Body>
+    </Screen>
   );
 }
 

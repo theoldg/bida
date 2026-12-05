@@ -70,7 +70,7 @@ the difference is the strip at the foot of every screen that gets reported as
 
 Above it, `in-app:` is the detector's verdict, then the `agent:` and
 `referrer:` it had to go on: a host app's browser no engine here can run, so a
-miss there is read off a phone ([ios.md](ios.md#the-in-app-browser--a-one-off-visit)).
+miss there is read off a phone ([ios.md](ios.md#the-in-app-browser--a-wall)).
 
 A **`menus and dialogs`** block sits in the head, not down in the timeline
 where its lines are written: one per overlay that has closed, from every page
