@@ -1960,3 +1960,54 @@ dialog.photoview::backdrop { background: var(--view-bg) }
 /* The glyph hangs off the figure's right, so the figure stays centred. */
 .copyamt { position: relative }
 .copyamt .flipcheck { position: absolute; left: 100%; top: 50%; margin: -8px 0 0 8px; color: var(--muted) }
+
+
+/* ============================================================
+   THE ROUNDED LOOK — an experiment behind /diag/secret's Look
+   (`lib/look.ts`), off unless `<html data-look="rounded">`. Nunito for words,
+   the mono kept for money, rounder corners, eyebrows in sentence case. Every
+   rule is under the attribute, so the classic look is untouched.
+   ============================================================ */
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 200 1000; font-display: swap;
+  src: url(/fonts/nunito-latin-ext-wght-normal.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF }
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 200 1000; font-display: swap;
+  src: url(/fonts/nunito-latin-wght-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD }
+/* The same files 7% smaller: the scale below grows 7% for the sans, and money
+   stays the size it was. */
+@font-face { font-family: "JetBrains Mono Money"; font-style: normal; font-weight: 400 700; font-display: swap; size-adjust: 93%;
+  src: url(/fonts/jetbrains-mono-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF }
+@font-face { font-family: "JetBrains Mono Money"; font-style: normal; font-weight: 400 700; font-display: swap; size-adjust: 93%;
+  src: url(/fonts/jetbrains-mono-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD }
+@font-face { font-family: "JetBrains Mono Money"; font-style: normal; font-weight: 400 700; font-display: swap; size-adjust: 93%;
+  src: url(/fonts/jetbrains-mono-arrows.woff2) format("woff2");
+  unicode-range: U+2192 }
+@font-face { font-family: "JetBrains Mono Money Fallback"; src: local("Arial");
+  ascent-override: 75.79%; descent-override: 22.29%; line-gap-override: 0%; size-adjust: 125.17% }
+
+:root[data-look="rounded"] {
+  --f-sans: "Nunito", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono Money", "JetBrains Mono Money Fallback", ui-monospace, "SF Mono", Menlo, monospace;
+  --f-display: var(--f-sans);
+  --f-body: var(--f-sans);
+  --r-s:10px; --r-m:16px; --r-l:20px;
+  --fs-caption: 12px; --fs-small: 13.5px; --fs-body: 15px; --fs-lead: 16.5px;
+  --fs-title: 18px; --fs-heading: 21px; --fs-display: 28px;
+}
+:root[data-look="rounded"] :is(h1, h2, h3, h4) { font-weight: 800; letter-spacing: -.01em }
+:root[data-look="rounded"] :is(.paidby .incometag, .amtnote, .bar) { border-radius: 999px }
+:root[data-look="rounded"] .dot:not(.itemcell .dot) { border-radius: 50% }
+:root[data-look="rounded"] .seg button { border-radius: 8px }
+:root[data-look="rounded"] .skel { border-radius: 8px }
+/* Eyebrows: sentence case, no tracking, a step up and bold. */
+:root[data-look="rounded"] :is(.eyebrow, .topbar .sub, .daylabel, .aboutsect h4, .torn span,
+  .staytable thead th.stayrowhead, .alsoi .lbl) {
+  font-family: var(--f-sans); text-transform: none; letter-spacing: 0; font-size: var(--fs-small); font-weight: 700;
+}
+:root[data-look="rounded"] .daylabel { line-height: 16px }
+/* The mono is for money: labels, initials and times are words. */
+:root[data-look="rounded"] :is(.avatar, .avatar.receipt .rinit, .topbarver, .tle .when, .hmore summary,
+  .alsoi, .installsteps li::before, .ramt .sm.words) { font-family: var(--f-sans) }

@@ -8,6 +8,7 @@ import { Icon } from "@/components/icons";
 import { copy, lang } from "@/lib/copy";
 import { route } from "@/lib/group-link";
 import { setLang, type Lang } from "@/lib/lang";
+import { chosenLook, setLook, type Look } from "@/lib/look";
 import { setStasMode, stasMode } from "@/lib/scan/stas";
 
 /**
@@ -18,7 +19,8 @@ export default function SecretPage() {
   const { secret } = copy.diag;
   // After mount: the static export's first render has no localStorage.
   const [stas, setStas] = useState(false);
-  useEffect(() => { setStas(stasMode()); }, []);
+  const [look, setLookShown] = useState<Look>("classic");
+  useEffect(() => { setStas(stasMode()); setLookShown(chosenLook()); }, []);
 
   return (
     <Screen>
@@ -50,6 +52,20 @@ export default function SecretPage() {
                     aria-pressed={l === lang}
                     onClick={() => { if (l !== lang) { setLang(l); location.reload(); } }}>
                     {copy.languages[l]}
+                  </button>
+                ))}
+              </div>
+            </section>
+            {/* An experiment the owner is trying: no reload, the attribute
+                on <html> is the whole switch. */}
+            <section className="aboutsect">
+              <h3>{secret.look}</h3>
+              <div className="seg" role="group" aria-label={secret.look}>
+                {(["classic", "rounded"] as const satisfies readonly Look[]).map((l) => (
+                  <button key={l} type="button" className={l === look ? "on" : ""}
+                    aria-pressed={l === look}
+                    onClick={() => { if (l !== look) { setLook(l); setLookShown(l); } }}>
+                    {secret[l]}
                   </button>
                 ))}
               </div>

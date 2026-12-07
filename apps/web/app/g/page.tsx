@@ -280,7 +280,7 @@ const ExpenseRow = memo(function ExpenseRow({ expense, gid, base, me, memberById
           {foreign ? (
             <div className="sm">{money(income ? -expense.amountMinor : expense.amountMinor, expense.currency)}</div>
           ) : null}
-          <div className={`sm share ${signClass(myNet)}`}>
+          <div className={`sm share ${signClass(myNet)}${mine ? "" : " words"}`}>
             {mine ? money(myNet, base, myNet !== 0) : copy.group.notYours}
           </div>
         </div>
@@ -356,7 +356,7 @@ const SettlementRow = memo(function SettlementRow({ settlement, gid, base, me, m
           {settlement.currency !== base ? (
             <div className="sm">{money(settlement.amountMinor, settlement.currency)}</div>
           ) : null}
-          <div className={`sm share ${signClass(myNet)}`}>
+          <div className={`sm share ${signClass(myNet)}${myNet !== 0 ? "" : " words"}`}>
             {myNet !== 0 ? money(myNet, base, true) : copy.group.notYours}
           </div>
         </div>

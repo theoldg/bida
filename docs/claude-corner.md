@@ -31,6 +31,8 @@ sentence is the same earnestness, compressed.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-07* — "Mock up … a more friendly look … don't commit", then "add a hidden setting … classic by default". A mock is edits to the real CSS and photos, not a page; the setting was the same edits put under one attribute, diffed against dev's photos to prove classic unmoved.
+
 - *2026-12-05* — "Go back to refusing opening the site in an in-app browser". Back meant the wall, not the old wall: the way out it had grown since — intent button, menu chip, the carry — moved onto it whole.
 
 - *2026-12-05* — "Make the install banner … inked", then "show me the folded
@@ -80,7 +82,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
   then mid-push "also drop the count from who-had-what". Two ways in, one
   shape: trim its twin too. And "rename" meant the word only: I moved the
   history's dates to match and had to put them back.
-
-- *2026-11-21* — "Add a spinner while images load in the expense viewer's
-  miniature". The empty frame also stands for a photo not uploaded yet, which
-  may wait hours; a spinner there would lie. It spins only while asked for.

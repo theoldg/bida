@@ -17,6 +17,7 @@ import { route } from "@/lib/group-link";
 import { useFlash } from "@/lib/hooks";
 import { ownKey } from "@/lib/scan/key";
 import { readingsReport } from "@/lib/scan/log";
+import { chosenLook } from "@/lib/look";
 import { stasMode } from "@/lib/scan/stas";
 import { VERSION } from "@/lib/version";
 
@@ -245,6 +246,7 @@ async function collect(): Promise<string> {
   say("storage", await storageLine);
   say("stas", stasMode() ? "on" : "off");
   say("lang", lang);
+  say("look", chosenLook());
   say("scan key", await scanKeyLine);
   say("display", matchMedia("(display-mode: standalone)").matches ? "installed" : "browser");
   // What the in-app detector read and made of it — no engine to hand runs the

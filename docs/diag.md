@@ -137,7 +137,9 @@ app's hidden settings, laid out as Advanced is: **Staś mode**, the switch that
 makes a scan insult whoever sent it a photo that isn't a receipt
 ([scan-worker.md](scan-worker.md#staś-mode)), and **Language**, the only way to
 Polish until it is finished ([frontend.md](frontend.md#every-word-in-libcopyts)),
-its two buttons each named in its own language. They are off `/diag` rather
+its two buttons each named in its own language, and **Look** — classic or
+rounded, an experiment the owner is trying before choosing
+([design-system.md](design-system.md#type)). They are off `/diag` rather
 than Settings because finding them should cost a long-press; the report still
 prints their state beside everything else this phone is doing.
 

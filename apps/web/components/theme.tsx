@@ -13,9 +13,10 @@
  * promotes it: dropping it would silently put every phone back on system.
  *
  * It also says `lang` on <html> for a phone `/diag` switched to Polish
- * (lib/lang.ts), so a screen reader reads the words in the right voice.
+ * (lib/lang.ts), so a screen reader reads the words in the right voice, and
+ * `data-look` for one switched to the rounded look (lib/look.ts).
  */
-const script = `try{var t=localStorage.getItem("bida.theme")||localStorage.getItem("hajsik.theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;localStorage.setItem("bida.theme",t)}if(localStorage.getItem("bida.lang")==="pl")document.documentElement.lang="pl"}catch(e){}`;
+const script = `try{var t=localStorage.getItem("bida.theme")||localStorage.getItem("hajsik.theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;localStorage.setItem("bida.theme",t)}if(localStorage.getItem("bida.lang")==="pl")document.documentElement.lang="pl";if(localStorage.getItem("bida.look")==="rounded")document.documentElement.dataset.look="rounded"}catch(e){}`;
 
 export function ThemeScript() {
   return <script dangerouslySetInnerHTML={{ __html: script }} />;

@@ -119,7 +119,7 @@ function GroupRow({ summary }: { summary: GroupSummary }) {
                   style={netMinor === 0 ? { color: "var(--muted)" } : undefined}>
                   {money(netMinor, group.baseCurrency, netMinor !== 0)}
                 </div>
-                <div className="sm">
+                <div className="sm words">
                   {netMinor < 0 ? copy.groups.youOwe
                     : netMinor > 0 ? copy.groups.youreOwed : copy.groups.settled}
                 </div>
