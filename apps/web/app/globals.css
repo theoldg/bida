@@ -1966,7 +1966,8 @@ dialog.photoview::backdrop { background: var(--view-bg) }
    THE ROUNDED LOOK — an experiment behind /diag/secret's Look
    (`lib/look.ts`), off unless `<html data-look="rounded">`. Nunito for words,
    the mono kept for money, rounder corners, eyebrows in sentence case. Every
-   rule is under the attribute, so the classic look is untouched.
+   rule is under the attribute, so the classic look is untouched. Nunito is
+   committed beside the mono, licensed in public/fonts/OFL-Nunito.txt.
    ============================================================ */
 @font-face { font-family: "Nunito"; font-style: normal; font-weight: 200 1000; font-display: swap;
   src: url(/fonts/nunito-latin-ext-wght-normal.woff2) format("woff2");
