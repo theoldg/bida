@@ -3,6 +3,10 @@
  * `pnpm push` — how a session ships: bump, push to `dev`, and wait for the
  * run that push started until it says green or red.
  *
+ * 0. **The checklist.** Every doc the unpushed commits touch — each one they
+ *    edit and each changed file's `Doc:` line names (scripts/lib/read-docs.mjs)
+ *    — must be named in `--read`, as read whole, and `--confirm` says the rest
+ *    of `CHECKLIST` holds. Missing either, it prints what is asked and stops.
  * 1. **A clean tree.** What is uncommitted is not pushed, so it is refused.
  * 2. **`dev` has not moved** under this work. If it has, this rebases onto it
  *    and **stops without pushing**: a rebase git calls clean can still be
@@ -21,17 +25,18 @@
  *    (.github/workflows/deploy.yml). This prints each job as it moves and ends
  *    on the verdict: the failures pinned to the run, and any flaky check.
  *
- * `pnpm push --watch [sha]` skips to step 5, for a watch that was cut off.
+ * `pnpm push --read <docs> --confirm [--no-watch]` ships; `--watch [sha]` skips to step 5, for a watch that was cut off.
  * `pnpm push --no-watch` stops before it, so a session can hand the watch to a
  * background monitor and keep talking (docs/testing.md#watching-a-push).
  * Exit 0 is green; anything else is the session's to act on
  * (docs/testing.md#where-each-check-runs).
  */
 import { spawnSync } from "node:child_process";
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { mergeCorner } from "./lib/corner.mjs";
+import { docsTouched, parseRead } from "./lib/read-docs.mjs";
 import { report, watch } from "./lib/runs.mjs";
 import { ROOT } from "./lib/together.mjs";
 
@@ -160,11 +165,40 @@ async function pushOnce() {
   stop(1, "push: the network kept failing; nothing was pushed");
 }
 
-async function ship() {
+/* ---- 0: the checklist -------------------------------------------------- */
+
+/** The rules no check can see, said back by `--confirm` (CLAUDE.md: "Done means"). */
+const CHECKLIST = [
+  "Each doc below was read whole, top to bottom, before the edit — not the paragraph a grep found.",
+  "A doc that describes the changed behaviour changed in the same commit, and no other doc still says the old thing.",
+  "Money arithmetic touched has a passing test.",
+  "docs/implementation-status.md says what is built and open now.",
+  "docs/claude-corner.md has this session's postcard.",
+];
+
+/** Refuse, saying exactly what to run, until the diff's docs are named as read. */
+function checklist(opts) {
+  const changed = lines(git("diff", "--name-only", `${UPSTREAM}..HEAD`));
+  const read = (f) => (existsSync(join(ROOT, f)) ? readFileSync(join(ROOT, f), "utf8") : null);
+  const docs = docsTouched(changed, read);
+  const named = parseRead(opts.read ?? "");
+  const missing = docs.filter((d) => !named.has(d));
+  if (!missing.length && opts.confirm) return;
+  say("push: the checklist first (CLAUDE.md, non-negotiable 1)\n");
+  for (const item of CHECKLIST) say(`  [ ] ${item}`);
+  say(`\n  The docs this push touches${docs.length ? "" : ": none"}`);
+  for (const d of docs) say(`    ${missing.includes(d) ? "✗" : "✓"} ${d}`);
+  const flags = [`--read ${docs.join(",") || '""'}`, "--confirm", opts.watch === false ? "--no-watch" : ""].filter(Boolean);
+  stop(1, `\n  Read each unread one whole now. Then, if every line above is true:\n    pnpm push ${flags.join(" ")}\n`
+    + "  Not true yet? Fix it and commit first; nothing was pushed.");
+}
+
+async function ship(opts) {
   if (git("status", "--porcelain")) stop(1, "push: commit first — what is uncommitted would not be pushed");
   await fetchUpstream();
   if (git("merge-base", "--is-ancestor", UPSTREAM, "HEAD") === null) catchUp();
   if (git("rev-list", "--count", `${UPSTREAM}..HEAD`) === "0") stop(0, `push: nothing here that ${TARGET} doesn't have`);
+  checklist(opts);
   bump();
   if (await pushOnce() === "moved") {
     await fetchUpstream();
@@ -175,9 +209,13 @@ async function ship() {
 
 /* ---- the run ------------------------------------------------------------ */
 
-const [, , flag, arg] = process.argv;
-const sha = flag === "--watch" ? (arg ?? git("rev-parse", "HEAD")) : await ship();
-if (flag === "--no-watch") stop(0, `\npush: ${sha.slice(0, 7)} is on ${TARGET} — now \`pnpm push --watch\``);
+const args = process.argv.slice(2);
+const after = (name) => { const i = args.indexOf(name); return i < 0 ? undefined : args[i + 1]; };
+const opts = { read: after("--read"), confirm: args.includes("--confirm"), watch: !args.includes("--no-watch") };
+const watching = args.includes("--watch");
+const given = after("--watch");
+const sha = watching ? (given && !given.startsWith("--") ? given : git("rev-parse", "HEAD")) : await ship(opts);
+if (!opts.watch) stop(0, `\npush: ${sha.slice(0, 7)} is on ${TARGET} — now \`pnpm push --watch\``);
 const red = report(await watch(sha));
 say(red ? "\nwatch: red — this push is yours to fix" : "\nwatch: green");
 process.exit(red ? 1 : 0);

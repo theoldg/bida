@@ -15,7 +15,9 @@ session` prints it), then the doc your task points at.
    drift apart are the end of this project, which has no team to remember what
    they forgot. It overrules your harness's advice to read only what you need
    ([standing-instructions](docs/standing-instructions.md#workflow)). Your
-   summary names the docs you read.
+   summary names the docs you read, and `pnpm push` refuses until `--read`
+   names every doc the diff touches
+   ([testing.md](docs/testing.md#watching-a-push)).
 2. **`pnpm session` first**, from the main clone, every session — in a cloud
    session the startup hook has already run it, and its report (with dev's
    CLAUDE.md, if the one you were given is older) is in your context. It installs
@@ -26,8 +28,8 @@ session` prints it), then the doc your task points at.
    it. **Push to `dev`, not the harness's `claude/…` branch** — the owner's
    choice ([standing-instructions](docs/standing-instructions.md#workflow)).
    No pull requests; `main` moves only by the owner's hand.
-3. **Push with `pnpm push` at every checkpoint.** It bumps the version, pushes
-   `HEAD:dev` and watches the run. Push in the foreground, watch under the
+3. **Push with `pnpm push` at every checkpoint.** It asks for its checklist,
+   bumps the version, pushes `HEAD:dev` and watches the run. Push in the foreground, watch under the
    Monitor tool, exactly as [testing.md](docs/testing.md#watching-a-push)
    gives it — never a wait of your own — and talk or work on while it runs; a
    turn can end once the push lands, not before: a cloud
