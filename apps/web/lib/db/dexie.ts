@@ -41,6 +41,8 @@ export interface DeviceRecord {
   theme: "system" | "light" | "dark";
   /** Seeds a new group's currency. */
   lastOpenedGroupId?: string;
+  /** When this phone last opened each group, in ms: the groups list's order. */
+  openedAt?: Record<string, number>;
   /** Launch on the groups list rather than reopening the last group (lib/launch.ts). */
   leftOnList?: boolean;
   /** Folded, not dismissed: only installing ends the offer. */

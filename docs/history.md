@@ -144,8 +144,10 @@ than sitting on the groups list forever. The first pull sets the mark at the
 cursor, so a joined group opens with nothing new, and the mark is device-local,
 never an op.
 
-The groups list is ordered by when each group last changed — its newest op, an
-edit or a delete as much as a new entry — never by its latest entry's date. It
+The groups list is ordered by when this phone last opened each group
+(`openedAt` on the device record); one never opened here stands by when it last
+changed — its newest op, an edit or a delete as much as a new entry — which is
+also the row's "ago". It
 leads a row's meta with the same count, reading the log only for a group whose
 cursor is past its mark.
 

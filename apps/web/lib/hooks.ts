@@ -296,7 +296,11 @@ async function groupSummaries(): Promise<GroupSummary[]> {
     newCount: await newCount(group.id),
     lastActivity: await lastChanged(group),
   })));
-  return out.sort((a, b) => b.lastActivity - a.lastActivity);
+  // Last opened first. A group this phone never opened — arrived with an icon,
+  // or from before the order was kept — stands where its last change puts it.
+  const opened = device?.openedAt ?? {};
+  const rank = (s: GroupSummary) => opened[s.group.id] ?? s.lastActivity;
+  return out.sort((a, b) => rank(b) - rank(a));
 }
 
 /**

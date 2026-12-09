@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "./dexie";
-import { getDevice, setInstallNudgeCollapsed, setLeftOnList, updateDevice } from "./device";
+import { getDevice, setInstallNudgeCollapsed, setLastOpenedGroup, setLeftOnList, updateDevice } from "./device";
 
 /**
  * The device record is the smallest write in the app and the one that can
@@ -71,5 +71,17 @@ describe("updateDevice while the app is in the background", () => {
     show("hidden");
     await setInstallNudgeCollapsed(false);
     expect((await db().device.get("device"))?.installNudgeCollapsed).toBeUndefined();
+  });
+});
+
+describe("setLastOpenedGroup", () => {
+  beforeEach(async () => { await db().device.clear(); });
+
+  it("stamps each group's opening, keeping the others', for the groups list's order", async () => {
+    await setLastOpenedGroup("a", 100);
+    await setLastOpenedGroup("b", 200);
+    await setLeftOnList();
+    await setLastOpenedGroup("a", 300);
+    expect((await db().device.get("device"))?.openedAt).toEqual({ a: 300, b: 200 });
   });
 });

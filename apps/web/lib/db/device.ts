@@ -60,15 +60,21 @@ export async function setMe(groupId: string, memberId: string): Promise<void> {
 
 /**
  * Record the group this device just opened — read back by `/new` to seed its
- * currency, and by a launch to reopen it (lib/launch.ts). Being in a group is
+ * currency, by a launch to reopen it (lib/launch.ts) and by the groups list to
+ * order itself (lib/hooks.ts). Being in a group is
  * also how this device stops being on the list.
  */
-export async function setLastOpenedGroup(groupId: string): Promise<void> {
+export async function setLastOpenedGroup(groupId: string, now = Date.now()): Promise<void> {
   // Ahead of the early return: a phone updated into the hint has none yet.
   hintResume(groupId);
   const device = await getDevice();
-  if (device.lastOpenedGroupId === groupId && !device.leftOnList) return;
-  await updateDevice({ lastOpenedGroupId: groupId, leftOnList: false });
+  // Already the last opened, it already leads the list: no write to make.
+  if (device.lastOpenedGroupId === groupId && !device.leftOnList && device.openedAt?.[groupId]) return;
+  await updateDevice({
+    lastOpenedGroupId: groupId,
+    leftOnList: false,
+    openedAt: { ...device.openedAt, [groupId]: now },
+  });
 }
 
 /**

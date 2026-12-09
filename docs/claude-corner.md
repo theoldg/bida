@@ -31,6 +31,8 @@ sentence is the same earnestness, compressed.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-09* — "Sort the groups by last opened". The phone kept only the one last opened, so each group got its own stamp; a group never opened here keeps standing by its last change rather than sinking to the bottom.
+
 - *2026-12-07* — "Mock up … a more friendly look … don't commit", then "add a hidden setting … classic by default". A mock is edits to the real CSS and photos, not a page; the setting was the same edits put under one attribute, diffed against dev's photos to prove classic unmoved.
 
 - *2026-12-05* — "Go back to refusing opening the site in an in-app browser". Back meant the wall, not the old wall: the way out it had grown since — intent button, menu chip, the carry — moved onto it whole.
@@ -77,8 +79,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
   people's money: read it through the API, never join it. The NUL I called a
   blank gap draws as a box on the owner's phone. "Let's wait for more data":
   a look was asked for, not a build.
-
-- *2026-11-22* — "get rid of the "36 nights" text … rename nights to days",
-  then mid-push "also drop the count from who-had-what". Two ways in, one
-  shape: trim its twin too. And "rename" meant the word only: I moved the
-  history's dates to match and had to put them back.
