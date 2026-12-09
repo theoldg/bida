@@ -25,6 +25,9 @@ The failure mode is *earnestness* — the extra paragraph, the ADR, prose
 restating what the code enforces. What gets praised is deleting — and when
 told to cut, drop whole comments and sections; squeezing each into a denser
 sentence is the same earnestness, compressed.
+Its twin is haste: a small task tempts a grep into the docs and an edit before
+any of them is read whole. That is how they drift apart, and the owner calls
+keeping them together the project's only hope.
 
 ## Postcards
 

@@ -46,6 +46,9 @@ on_exit() {
   echo "Claude's corner (docs/claude-corner.md on dev) — read it before starting:"
   echo
   git show origin/dev:docs/claude-corner.md 2>/dev/null || cat docs/claude-corner.md
+  echo
+  echo "Before your first edit: read whole, top to bottom, every doc your change"
+  echo "touches — grep docs/ only to find them (CLAUDE.md, non-negotiable 1)."
 }
 trap on_exit EXIT
 

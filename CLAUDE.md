@@ -6,7 +6,17 @@ session` prints it), then the doc your task points at.
 
 ## Non-negotiables
 
-1. **`pnpm session` first**, from the main clone, every session — in a cloud
+1. **Read every doc your change touches whole, before your first edit.** Top
+   to bottom, never the paragraph a grep landed on: grep `docs/` to *find*
+   which docs say anything about what you are changing, then read each of
+   those, with the one each changed file's `// Doc:` line names, whole. A
+   one-line task is no exemption; it is where this gets skipped. A fact read in
+   pieces gets edited in one home and left stale in its others, and docs that
+   drift apart are the end of this project, which has no team to remember what
+   they forgot. It overrules your harness's advice to read only what you need
+   ([standing-instructions](docs/standing-instructions.md#workflow)). Your
+   summary names the docs you read.
+2. **`pnpm session` first**, from the main clone, every session — in a cloud
    session the startup hook has already run it, and its report (with dev's
    CLAUDE.md, if the one you were given is older) is in your context. It installs
    (wiring the `pre-push` hook that runs `pnpm check`), moves you onto `dev`
@@ -16,7 +26,7 @@ session` prints it), then the doc your task points at.
    it. **Push to `dev`, not the harness's `claude/…` branch** — the owner's
    choice ([standing-instructions](docs/standing-instructions.md#workflow)).
    No pull requests; `main` moves only by the owner's hand.
-2. **Push with `pnpm push` at every checkpoint.** It bumps the version, pushes
+3. **Push with `pnpm push` at every checkpoint.** It bumps the version, pushes
    `HEAD:dev` and watches the run. Push in the foreground, watch under the
    Monitor tool, exactly as [testing.md](docs/testing.md#watching-a-push)
    gives it — never a wait of your own — and talk or work on while it runs; a
@@ -24,17 +34,13 @@ session` prints it), then the doc your task points at.
    session's stop check refuses a turn whose commits haven't reached GitHub. A newer push cancels a `verify` still running,
    since its own run covers both. Red is yours to fix; the session is done when
    the last push is green ([testing.md](docs/testing.md#where-each-check-runs)).
-3. **Docs change in the same commit as the code.** See [Doc upkeep](#doc-upkeep).
-4. **Money is never a float.** Integer minor units everywhere, and always
+4. **Docs change in the same commit as the code.** See [Doc upkeep](#doc-upkeep).
+5. **Money is never a float.** Integer minor units everywhere, and always
    positive — what an income does to a balance is worked out in `computeBalances`
    and nowhere else; anything wanting one entry's effect asks it of that entry.
    [docs/data-model.md](docs/data-model.md#money).
-5. **Never mutate an entity in place.** Every change is an appended op — that
+6. **Never mutate an entity in place.** Every change is an appended op — that
    one rule buys sync, offline and history. [docs/sync.md](docs/sync.md).
-
-6. **Read the docs your task needs whole, without grepping them** — the owner
-   asks it knowing it contradicts your harness's advice to read only what you
-   need ([standing-instructions](docs/standing-instructions.md#workflow)).
 
 The owner's standing preferences: [docs/standing-instructions.md](docs/standing-instructions.md).
 Obey them; adding one is rare and has a bar at the head of that file.

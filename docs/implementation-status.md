@@ -111,7 +111,7 @@ that a page cannot trap you ([ADR-0007](decisions/0007-a-screen-is-a-route.md)).
 ## What a cold session needs to know
 
 A shared-expense ledger with no accounts: a group is a secret link, every change
-is an appended op, and money is integer minor units. The five non-negotiables in
+is an appended op, and money is integer minor units. The non-negotiables in
 [CLAUDE.md](../CLAUDE.md#non-negotiables) are worth reading twice; past that, go
 to the doc for your task — [docs/README.md](README.md) is the index.
 
