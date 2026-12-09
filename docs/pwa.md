@@ -36,17 +36,13 @@ so the app asks to be installed too. `lib/install.ts` captures
 `beforeinstallprompt` at module load — it fires once, early, and only that
 object can open the install sheet later — and reduces the situation to
 `installed | ready | manual | none`; iOS has no such event, hence `manual`.
-`components/install.tsx` puts one card atop the groups list
-(`InstallOfferCard`), only once there is a group worth coming back to: Chrome's
-prompt on the `ready` branch, the iOS warning linking to `/install` on `manual`
-— the seven days are WebKit's, every iOS browser is one, and a warning that true
-belongs first ([ios.md](ios.md)) — and, once `installed`, the notifications
-offer in its place. **It folds, it does not dismiss** — persisting storage is
-worth the standing ask, and installing is what ends it. The title is its
-disclosure, and `installNudgeCollapsed` (or `notifyNudgeCollapsed`) on the
-device record remembers the fold. The same card sits atop each real group's
-ledger (`LedgerInstall`), folded on every visit and remembering nothing.
-Neither offer is made on a desktop — a mouse for the main pointer (`DESKTOP`,
+`components/install.tsx` draws one card on the groups list and on each
+ledger: Chrome's prompt on the `ready` branch, the iOS warning linking to
+`/install` on `manual`, and, once `installed`, the notifications offer in its
+place. Where it stands and what it says on each platform is
+[ios.md](ios.md#the-card--the-groups-list-and-the-ledger). **It folds, it does
+not dismiss** — persisting storage is worth the standing ask, and installing is
+what ends it. Neither offer is made on a desktop — a mouse for the main pointer (`DESKTOP`,
 `lib/first-frame.ts`), where nobody wants an icon or a buzz.
 
 **A link to this app is nearly always sent in a chat**, so `metadata` in the

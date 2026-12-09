@@ -370,7 +370,7 @@ CREATE TABLE photo_usage (key TEXT PRIMARY KEY, value INTEGER) WITHOUT ROWID;
 | `groups`, `members`, `expenses`, `settlements`, `attachments` | `id` | materialised, rebuildable from `ops`; each row stamped with `rev` ([live-reads.md](live-reads.md#a-save-moves-a-few-entries)) |
 | `rates` | `[groupId+id]` | the retired exchange registry, `id` being the currency code |
 | `identities` | `[groupId+id]` | one row per device per group, `id` being the device's node id |
-| `device` | key | who "you" are, theme, HLC state, whether the install nudge is folded, and the ids of groups known to be deleted |
+| `device` | key | who "you" are, theme, HLC state, whether the install nudge is folded, the last group opened and when each was, and the ids of groups known to be deleted |
 | `groupKeys` | `groupId` | the invite secret and sync cursor. Never an op, and never derived-from on disk — [ADR-0003](decisions/0003-link-only-access.md) |
 | `notices` | `id` | push notifications waiting for their ops to land, device-local like `groupKeys` — [notifications.md](notifications.md#how-it-works) |
 | `photos` | `id` | a kept photo's JPEG and what it owes the server, device-local — [photos.md](photos.md#sync) |

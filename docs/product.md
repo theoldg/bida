@@ -64,8 +64,8 @@ itself: a credit is 21.37 EUR, and a dozen familiar currencies follow from real
 euro rates (`demoRate`), labelled *made up*. Keyed on the demo's id — a real
 group in CRD asks the feed like any other.
 
-**The tip jar.** One screen (`/g/tip`, off a FAB on the balances screen), and the
-only ask in the app: no ads, no tier, nothing locked. It is a figure and two
+**The tip jar.** One screen (`/g/tip`, off a FAB on the balances screen; `/tip`
+off `/about`, with no group to cut by or record in), and the only ask in the app: no ads, no tier, nothing locked. It is a figure and two
 buttons — `$5 ≈ 5,000 receipt scans`
 ([what a scan costs](scan-worker.md#what-the-scan-costs)), cut by the
 group the way the group cuts everything else, then Buy Me a Coffee and an

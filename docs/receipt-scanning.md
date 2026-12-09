@@ -102,7 +102,9 @@ it swaps every name still as it opened. **A typed name is the line's only
 name** from then, in either reading: a correction that vanished on switching
 back to the printed words would be no correction.
 **Not on `/g/scan`** (owner's call): that screen is reached by pressing a camera
-(`typeIn={false}`).
+(`typeIn={false}`). The editor is reached from there only as a scan's
+[Edit items](scan-reading.md#what-a-scan-reads), taking `/g/scan`'s place
+(`from=scan`), so its Done and its Back both land on the form.
 
 - **Every line of the bill is a card** and has a kind — **Item**, **Discount**
   or **Charge** ([who-had-what.md](who-had-what.md#tip-charges-and-discounts)),

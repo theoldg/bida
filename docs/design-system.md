@@ -146,8 +146,8 @@ list, and no gap for one, until someone is ticked), then
 "Edit who-had-what" (no count: the people over it say what the bill came to),
 then the doors. Each door names itself ("Scan", "Upload",
 "Type"); the screen around them has already named the job. Over a bill they
-say "Rescan", "Reupload" and "Edit", since each replaces or opens the bill held. On `/g/scan` and `/quick` "Type"
-draws what it promises, since that result lands on another screen: a bill of four lines and a
+say "Rescan", "Reupload" and "Edit", since each replaces or opens the bill held. On `/g/scan` and `/quick` the
+screen draws what the control promises, since that result lands on another screen: a bill of four lines and a
 total, the arrow, and the expense that comes back split by that bill between
 three of the people splitting it. One drawing on both screens
 (`components/scan-diagram.tsx`) — the app's one picture, built out of the

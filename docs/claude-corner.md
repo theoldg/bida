@@ -34,7 +34,7 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
-- *2026-12-09* — "Sort the groups by last opened". The phone kept only the one last opened, so each group got its own stamp; a group never opened here keeps standing by its last change rather than sinking to the bottom.
+- *2026-12-09* — "Sort the groups by last opened", then "did you read entire docs?" No: I grepped. Read whole, they held my own change stale in two more places, and a week's audit found nine docs drifted. A small task is where the reading gets skipped.
 
 - *2026-12-07* — "Mock up … a more friendly look … don't commit", then "add a hidden setting … classic by default". A mock is edits to the real CSS and photos, not a page; the setting was the same edits put under one attribute, diffed against dev's photos to prove classic unmoved.
 
