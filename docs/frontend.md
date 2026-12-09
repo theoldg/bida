@@ -37,7 +37,8 @@ API is reached with `fetch`.
   (`append.ts`). **Components never write to Dexie directly.** The rule that an
   op carries only what changed is `patch.ts`, once, for both entry editors.
 - Device-local, never-synced state (who "you" are, theme, whether the install
-  nudge is folded, the last group opened, and the scan credential a quick split
+  nudge is folded, the last group opened and when each was (the groups list's
+  order, [history.md](history.md#the-clock-and-its-dot)), and the scan credential a quick split
   photographs with — [ADR-0035](decisions/0035-a-quick-split-is-a-bill-with-no-group.md))
   is in the `device` store. `/new` defaults a fresh group's currency to the
   last-opened group's (the quick split too, and neither takes the demo's
