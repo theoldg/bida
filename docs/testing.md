@@ -83,7 +83,9 @@ tracks or would track, plus the env files it ignores
 (`scripts/lib/check-stamp.mjs`), so `pnpm check` then a push runs the gate
 once — and committing in between does not invalidate it, because the contents
 are what is hashed and they did not move. Anything that did move re-runs it;
-`pnpm check --force` re-runs it regardless.
+`pnpm check --force` re-runs it regardless. Before any of it, outside CI, it
+refuses a checkout that doesn't track `origin/dev`: no `pnpm session` ran there,
+so it is gating code nobody pushes ([CLAUDE.md](../CLAUDE.md#non-negotiables)).
 
 **Its stages run at once** (`scripts/check.mjs`), because none of them reads
 what another writes — so the gate costs the slowest one, not the sum. Each

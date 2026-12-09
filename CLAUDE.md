@@ -24,11 +24,11 @@ session` prints it), then the doc your task points at.
    your context; **a worktree — one you took, or one your harness made for
    you — has had no session**, sits on whatever commit it was cut from (often
    `main`, days behind) and has no `node_modules`: run it there before reading
-   anything, or you read and edit stale code. If `git rev-parse --abbrev-ref
-   @{u}` doesn't answer `origin/dev`, you haven't run it. It installs
-   (wiring the `pre-push` hook that runs `pnpm check`), moves you onto `dev` (a
-   worktree onto `origin/dev` as its base)
-   and claims the clone with a `BUSY` file that your first push releases. If
+   anything, or you read and edit stale code. There it claims nothing and
+   keeps your branch: it installs and puts `origin/dev` under you, and `pnpm
+   check` refuses a checkout that doesn't track `origin/dev`. In the main clone
+   it installs (wiring the `pre-push` hook that runs `pnpm check`), moves you
+   onto `dev` and claims the clone with a `BUSY` file that your first push releases. If
    it says the clone is busy, take a worktree as it prints and run it there; a
    `BUSY` over 30 minutes old with no edits or commits since is dead — delete
    it. **Push to `dev`, not the harness's `claude/…` branch** — the owner's

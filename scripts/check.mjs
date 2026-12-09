@@ -52,6 +52,25 @@ const STAGES = [
 const PUSH = process.argv.includes("--push");
 const VERSION = { name: "version", run: ["node", "scripts/version.mjs", "--check"], rerun: "pnpm bump" };
 
+// A checkout no `pnpm session` has touched — typically a worktree a harness cut
+// from `main`, days behind — passes its own stale gate and is then rebased
+// onto a `dev` it never read. Every session checkout tracks `origin/dev`
+// (scripts/on-dev.sh), so that is the sign one ran. CI's clone tracks nothing.
+if (!CI) {
+  const { execFileSync } = await import("node:child_process");
+  let upstream = "";
+  try {
+    upstream = execFileSync("git", ["rev-parse", "--abbrev-ref", "@{u}"], { stdio: ["ignore", "pipe", "ignore"] })
+      .toString().trim();
+  } catch { /* no upstream at all */ }
+  if (upstream !== "origin/dev") {
+    console.error(`check  this checkout tracks ${upstream || "nothing"}, not origin/dev: no \`pnpm session\` has run here.
+       Run \`pnpm session\` in it first (CLAUDE.md, non-negotiable 2) — in a worktree it only
+       installs and puts origin/dev under you; it claims nothing and keeps your branch.`);
+    process.exit(1);
+  }
+}
+
 // Taken before anything runs, so what gets stamped is the tree that passed.
 // CI starts from a fresh clone every time, so it has nothing to remember.
 const tree = CI ? null : fingerprint();
