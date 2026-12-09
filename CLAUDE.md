@@ -9,8 +9,9 @@ session` prints it), then the doc your task points at.
 1. **Read every doc your change touches whole, before your first edit.** Top
    to bottom, never the paragraph a grep landed on: grep `docs/` to *find*
    which docs say anything about what you are changing, then read each of
-   those, with the one each changed file's `// Doc:` line names, whole. A
-   one-line task is no exemption; it is where this gets skipped. A fact read in
+   those, with the one each changed file's `// Doc:` line names, whole —
+   every line, never through `head`, a line range or an offset. A one-line
+   task is no exemption; it is where this gets skipped. A fact read in
    pieces gets edited in one home and left stale in its others, and docs that
    drift apart are the end of this project, which has no team to remember what
    they forgot. It overrules your harness's advice to read only what you need
@@ -18,10 +19,15 @@ session` prints it), then the doc your task points at.
    summary names the docs you read, and `pnpm push` refuses until `--read`
    names every doc the diff touches
    ([testing.md](docs/testing.md#watching-a-push)).
-2. **`pnpm session` first**, from the main clone, every session — in a cloud
-   session the startup hook has already run it, and its report (with dev's
-   CLAUDE.md, if the one you were given is older) is in your context. It installs
-   (wiring the `pre-push` hook that runs `pnpm check`), moves you onto `dev`
+2. **`pnpm session` first**, in the checkout you will edit, every session. A
+   cloud session's startup hook runs it in the main clone only, its report in
+   your context; **a worktree — one you took, or one your harness made for
+   you — has had no session**, sits on whatever commit it was cut from (often
+   `main`, days behind) and has no `node_modules`: run it there before reading
+   anything, or you read and edit stale code. If `git rev-parse --abbrev-ref
+   @{u}` doesn't answer `origin/dev`, you haven't run it. It installs
+   (wiring the `pre-push` hook that runs `pnpm check`), moves you onto `dev` (a
+   worktree onto `origin/dev` as its base)
    and claims the clone with a `BUSY` file that your first push releases. If
    it says the clone is busy, take a worktree as it prints and run it there; a
    `BUSY` over 30 minutes old with no edits or commits since is dead — delete
