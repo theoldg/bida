@@ -40,8 +40,9 @@ and words survive a change of mind. A chip rather than three buttons because
 nothing opens this form asking for an income, and settling up doesn't open it
 at all — it records the transfer from a card on the balances screen. The kind
 is already right on nearly every entry, so it is worth one tap on the rare one
-and none on the rest. The split editor is inline on it, in three modes —
-Evenly · As parts · As amounts (`equal`, `shares`, `exact`).
+and none on the rest. The split editor is inline on it, in three arithmetic modes —
+Evenly · As parts · As amounts (`equal`, `shares`, `exact`) — and, where a bill
+or a stay is behind it, Items and Days (`receipt`, `days`, [0016](0016-receipts.md)).
 
 **A saved entry never crosses between expense and transfer.** A new entry can
 be any of the three. Once saved, an expense or income offers only those two,
@@ -66,7 +67,7 @@ field, never derived. `percent` is gone: written only on 2026-08-27–28, before
 - **No migration.** An expense written before any of this folds and renders
   identically; ops carry `kind` only on an income.
 - `Expense.split` is still one spec: the tab showing when you press Save is the
-  one written, and the other three are the draft's alone.
+  one written, and the others are the draft's alone.
 - `BalanceReport` gains `totalIncomeMinor`, `receivedMinor` and
   `incomeShareMinor`. Income is **never netted into** `totalSpendMinor` — what a
   trip cost and what it took in are different questions.

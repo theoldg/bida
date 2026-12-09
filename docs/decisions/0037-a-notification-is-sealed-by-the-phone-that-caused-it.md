@@ -33,8 +33,8 @@ share a phone.
   (`404`/`410`) with an ordinary identity op.
 - **How much a phone hears is the phone's setting** — entries its member is in,
   or everything — riding on the subscription as `scope`, so the sender filters.
-  "Nothing" is no subscription. Absent reads as "own", and there is no screen
-  for it yet.
+  "Nothing" is no subscription. Absent reads as "own"; Settings is where it is
+  chosen ([notifications.md](../notifications.md)).
 - **Only a person's own command about an entry notifies**, never a sync by
   itself — heals, imports and re-offered logs go through the same pipe and are
   nobody's news.

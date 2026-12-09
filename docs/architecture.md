@@ -30,11 +30,17 @@ Cloudflare: ONE Worker ── static assets + Hono /api/*
                             POST /groups/:id/notify     relay sealed pushes
                             POST /groups/:id/scan       the one endpoint that
                               └─ D1 (scan_hits)         spends money
+                            PUT|GET|DELETE /groups/:id/photos/:p   a kept photo
+                              └─ R2, sealed             (photos.md)
+                            PUT|GET|DELETE /splits/:id  a quick split's link
+                            GET  /push/key · /health
                             GET  /rates/:from/:to       an entry's rate (?date= its day)
                             POST /tricount             somebody else's ledger
 ```
 
-The group endpoints are [sync.md](sync.md#the-protocol); `notify`
+The group endpoints are [sync.md](sync.md#the-protocol); a photo is
+[photos.md](photos.md) and a split's link
+[ADR-0035](decisions/0035-a-quick-split-is-a-bill-with-no-group.md); `notify`
 forwards what the sending phone already encrypted
 ([notifications.md](notifications.md)); the scan is
 [scan-worker.md](scan-worker.md#minimal-cloudflare-quota-the-worker-still-never-touches-the-bytes), and it is the one route that never

@@ -56,7 +56,8 @@ expenses you'd looked at rather than climbing out.
   fixing an entry you had opened from the history feed lost the feed. The form
   carries the entry's `via` (through who-had-what and back) and `formParent`
   unwinds to it: the entry that was being edited, else whichever screen asked
-  for a new one.
+  for a new one. An edit pressed from a ledger row's long press never saw the
+  entry, so it says `via=ledger` and lands back on the ledger.
 - **The device's back button agrees with the screen's arrow.** Unwinding alone
   left the two disagreeing wherever the arrow skipped a level, and on the entry
   form the arrow asked before throwing a typed draft away while the button just

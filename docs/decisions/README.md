@@ -53,7 +53,7 @@ the decision, or a rejected option nobody would propose, is a line to cut.
 | [0007](0007-a-screen-is-a-route.md) | A screen is a route; back climbs the hierarchy; the chrome is thin |
 | [0008](0008-hand-rolled-interface.md) | Hand-rolled components; the app draws its own dialogs and pickers |
 | [0010](0010-what-an-entry-is.md) | Three kinds of entry, and several people may have paid |
-| [0016](0016-receipts.md) | A scanned receipt reduces to an ordinary split |
+| [0016](0016-receipts.md) | A scanned receipt is a split mode of its own |
 | [0023](0023-monospace-monochrome.md) | One monospace face, colour only on money, a name is enough |
 | [0031](0031-history-reads-it-does-not-rewind-it.md) | History is read, not rewound: no restore-to-version |
 | [0033](0033-every-word-in-one-file.md) | Every word the app says lives in one file |

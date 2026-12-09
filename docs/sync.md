@@ -283,7 +283,7 @@ the "Offline" banner: `groupRows` counts none as waiting, for there is nowhere t
 
 This is load-bearing, not tidiness. `POST /ops` registers any unseen group id
 and has no budget, the D1 log gets no further resets
-([implementation-status.md](implementation-status.md#what-is-open)), and a
+([standing-instructions](standing-instructions.md#product)), and a
 syncing demo would be a one-tap door into it for every tourist. So
 **`saveGroupKey` is the only thing that may create a key row and it refuses the
 demo id**, which `scripts/rules-check.mjs` holds — the one invariant here whose

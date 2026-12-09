@@ -193,7 +193,7 @@ The arithmetic is core's ([data-model.md](data-model.md#splits--the-only-tricky-
 
 - **`receiptItems.length` is not how many items the bill has.** A line of
   several is kept as portions, so "Salad ×2" is two rows; say a count with
-  `printedCount` (or `printedBill`), never the array's length.
+  `printedBill`'s lines, never the array's length.
 - **What a bill is worth is asked of `receiptBill` or, saved, `savedBill`
   (lib/draft.ts), never of `receiptBreakdown` under them.** Dividing a line
   leaves a remainder cent, and only `tiebreakSeed` says whose it is, and a

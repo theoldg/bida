@@ -176,7 +176,7 @@ everywhere else — a gap made for a word stranded one glyph from its number. Th
 puts it. A sum too long for the column shrinks to fit it (a container-query
 size off the whole part's length, never under 28px) rather than wrapping
 mid-number. The sum as spent, when it was spent in another currency, is a
-13px muted line under it, not beside it — beside, it read as a third part of
+small muted line (`--fs-small`) under it, not beside it — beside, it read as a third part of
 the same figure — with the rate chip that made it the figure above at its end — a button, opening
 the entry's rate dialog as the entry form's twin chip does (`RateChip`: a quiet
 "@", the figure at one digit fewer than the dialog edits, a red "?" for no rate).

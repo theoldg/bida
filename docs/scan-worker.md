@@ -194,8 +194,7 @@ each side, and **anything short of a confident answer sends the whole photo**
 This is the one endpoint in the app that spends money, so it is the one with a
 budget. Three buckets, and they answer different questions — `SCAN_LIMITS` in
 `packages/core/src/scan.ts` holds the numbers, because both ends need them. A
-bill typed in spends them exactly as a photographed one does, being the same
-question to the same model:
+bill typed in spends none of them: it never reaches the model:
 
 | bucket | limit | what it is |
 |---|---|---|
@@ -327,8 +326,8 @@ Deliberate, for a group of friends under fifty people:
 - **The bill still leaves the phone readable.** Op bodies are sealed
   ([ADR-0036](decisions/0036-the-server-cannot-read-a-group.md)), so a receipt
   on its way to Google is **the one thing in the app that doesn't** — a place,
-  a date, a card's last four — and that is as true of one typed out as of one
-  photographed. `/about` names it as the exception rather than
+  a date, a card's last four. A bill typed out never leaves the phone.
+  `/about` names it as the exception rather than
   burying it in a clause. It is not training data: Vertex does not train on
   what it reads.
 - **A brought AI Studio key is the exception to that exception.** The free
