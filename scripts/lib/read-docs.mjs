@@ -32,9 +32,10 @@ export function docsTouched(changed, read) {
   return [...docs].filter((d) => !EXEMPT.has(d)).sort();
 }
 
-/** `--read` as typed: commas or spaces, with or without `docs/`, anchors ignored. */
+/** `--read` as typed: commas or spaces, with or without `docs/` and `.md`, anchors ignored. */
 export function parseRead(list) {
   return new Set(list.split(/[\s,]+/).filter(Boolean)
     .map((d) => d.replace(/#.*$/, ""))
-    .map((d) => (d.startsWith("docs/") ? d : `docs/${d}`)));
+    .map((d) => (d.startsWith("docs/") ? d : `docs/${d}`))
+    .map((d) => (d.endsWith(".md") ? d : `${d}.md`)));
 }
