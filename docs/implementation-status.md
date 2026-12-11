@@ -30,12 +30,8 @@ in [product.md](product.md#deliberately-not-in-the-mvp), not work in progress.
 
 ## What is open
 
-Eight things: Next 16, unchecked on a phone; the ledger's windowing experiment, Polish, a quick split's link, a bill's charges on older phones, the add row filing when left, a split by days, and a rounded look on trial. The visual review is closed
+Seven things: Next 16, unchecked on a phone; the ledger's windowing experiment, Polish, a quick split's link, a bill's charges on older phones, the add row filing when left, and a split by days. The visual review is closed
 ([design-review.md](design-review.md)).
-
-- **A rounded look on trial** ([design-system.md](design-system.md#type)), on
-  `dev` behind `/diag/secret`'s Look, classic by default: the owner is trying
-  it before deciding. Kept, it would undo ADR-0023's one face and square corners.
 
 - **A quick split goes out as a link** (ADR-0035), built, driven against a
   local Worker, migrated on both D1s (`0005_splits.sql`) and working on a

@@ -94,9 +94,6 @@ const en = {
       title: "Secret settings",
       stas: "Staś mode",
       stasNote: "Send a bad photo, get insulted.",
-      look: "Look",
-      classic: "Classic",
-      rounded: "Rounded",
       on: "On",
       off: "Off",
       lang: "Language",
@@ -362,6 +359,7 @@ const en = {
   settings: {
     title: "Settings",
     theme: { title: "Theme", light: "Light", dark: "Dark" },
+    look: { title: "Look", classic: "Classic", rounded: "Rounded" },
     version: { title: "Version" },
     notify: {
       title: "Notifications",

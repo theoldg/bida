@@ -1,8 +1,7 @@
-// Doc: docs/diag.md
+// Doc: docs/design-system.md#type
 /**
  * Classic or rounded (globals.css's last block), in `localStorage` like the
- * theme, so the head script can say it before paint. Set only from
- * `/diag/secret` while the owner tries it.
+ * theme, so the head script can say it before paint. Chosen in Settings.
  */
 export type Look = "classic" | "rounded";
 

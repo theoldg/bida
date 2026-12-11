@@ -9,6 +9,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { useInstallOffer, usePushPermission } from "@/components/install";
 import { copy } from "@/lib/copy";
 import { type NotifyLevel } from "@/lib/db/dexie";
+import { chosenLook, setLook, type Look } from "@/lib/look";
 import { route } from "@/lib/group-link";
 import { useDevice } from "@/lib/hooks";
 import { notifyLevel, setNotifyLevel } from "@/lib/push";
@@ -30,6 +31,7 @@ export default function SettingsPage() {
         <Scroll>
           <div className="pad about settings">
             <Theme />
+            <LookChoice />
             <Notifications />
             <Version />
             {/* What nobody needs by default is a screen of its own, one press away. */}
@@ -86,6 +88,22 @@ function Theme() {
         { value: "dark", label: theme.dark, icon: "moon" },
       ]}
       onChoose={(v) => setDark(v === "dark")} />
+  );
+}
+
+/**
+ * Classic or rounded (globals.css's last block). No reload: the attribute on
+ * `<html>` is the whole switch. Read after mount, since the static export's
+ * first render has no localStorage.
+ */
+function LookChoice() {
+  const [look, setShown] = useState<Look>("classic");
+  useEffect(() => setShown(chosenLook()), []);
+  const { look: words } = copy.settings;
+  return (
+    <Choice title={words.title} chosen={look}
+      options={(["classic", "rounded"] as const).map((l) => ({ value: l, label: words[l] }))}
+      onChoose={(l) => { setLook(l); setShown(l); }} />
   );
 }
 
