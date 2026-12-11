@@ -1002,7 +1002,9 @@ a.mysum { transition: background-image .2s ease, color .8s ease }
 .kv .k { color: var(--muted) }
 .kv.who .k { color: var(--ink) }
 .kv .v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-small) }
-.youtag { color: var(--muted); opacity: .7; font-weight: 400; font-size: .85em }
+/* A smaller box on the baseline: at the line's own height Nunito's ascent lifted it
+   past the line, and a row with "(you)" in it stood .19px taller. */
+.youtag { color: var(--muted); opacity: .7; font-weight: 400; font-size: .85em; line-height: 1 }
 .kv.yourbal .v { white-space: nowrap }
 .yourbal > button.kv { width: calc(100% + 30px); margin: 0 -15px; padding: 5px 15px;
   border-radius: var(--r-s) }
