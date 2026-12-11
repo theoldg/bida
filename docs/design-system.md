@@ -256,7 +256,8 @@ size, 10/16/20px corners, eyebrows in sentence case (capitalised by
 `::first-letter`, since a Polish weekday or "by title" can't be in the copy).
 Nunito's J and j hang left of where they start, so every bare field and every
 line cut with an ellipsis gets `.15em` of room inside, taken back by margin:
-a new one joins that list. The groups list sinks into its start tiles through
+a new one joins that list. The split tabs are pills on a 16% ink wash, not
+the underlined cell. The groups list sinks into its start tiles through
 a blur rather than at a cut. Classic is every rule
 above, untouched; the rounded block is all of the change, so dropping the
 trial is deleting it.

@@ -2002,6 +2002,11 @@ dialog.photoview::backdrop { background: var(--view-bg) }
 :root[data-look="rounded"] :is(.paidby .incometag, .amtnote, .bar) { border-radius: 999px }
 :root[data-look="rounded"] .dot:not(.itemcell .dot) { border-radius: 50% }
 :root[data-look="rounded"] .seg button { border-radius: 8px }
+/* The split tabs as pills inside their strip: an underline under a rounded
+   cell bent at its corners. A wash strong enough to find at a glance. */
+:root[data-look="rounded"] .splitbox .seg { padding: 5px; gap: 4px }
+:root[data-look="rounded"] .splitbox .seg button { border-radius: 7px; padding-block: 7px 8px; box-shadow: none }
+:root[data-look="rounded"] .splitbox .seg button.on { background: color-mix(in srgb, var(--ink) 16%, transparent) }
 :root[data-look="rounded"] .skel { border-radius: 8px }
 /* Eyebrows: sentence case, no tracking, a step up and bold. */
 :root[data-look="rounded"] :is(.eyebrow, .topbar .sub, .daylabel, .aboutsect h4, .torn span,
