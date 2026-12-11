@@ -334,7 +334,7 @@ never blurs the field it came from.
    six actions read as six rather than as a block. The row says it can be
    held: under a touch its wash deepens over the hold's 500ms, and while its
    menu is open — and the question an item asks, a delete's — it rises 1.5% on
-   a `--hl` fill and a `--rule-soft` ring while the rest of its list fades — no
+   a `--hl` fill and a `--rule-soft` ring, square and edge to edge, while the rest of its list fades — no
    shadow, no scrim.
    Inputs exempt from both. Zoom needs all
    three of `userScalable: false`, `touch-action: pan-x pan-y` on `html, body`

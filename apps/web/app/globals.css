@@ -486,6 +486,11 @@ html[data-banner="manual"] .ghost-manual { display: block }
 .card.inked { background: var(--brand); border-color: var(--brand); color: var(--brand-ink) }
 .card.inked .nudgehead, .card.inked .hint { color: var(--brand-ink) }
 .card.inked .hint { opacity: .75 }
+/* Open, the title's leading sits over its letters and the button's edge is
+   the foot: 13px each side read as a card riding high. And the line under the
+   title starts where the title does. */
+.card.inked:has(> .nudgehead[aria-expanded="true"]) { padding-bottom: 19px }
+.card.inked .hint { margin-inline: 0 }
 .card.inked .btn-s { background: var(--brand-ink); color: var(--brand); border-color: var(--brand-ink) }
 
 .about { display: flex; flex-direction: column; gap: var(--section-gap);
@@ -1355,9 +1360,10 @@ dialog.scrim::backdrop { background: transparent }
 .rows .row, .rows .daylabel {
   transition: background-image .2s ease, opacity .18s ease-out, transform .18s cubic-bezier(.2, .8, .2, 1) }
 .rows:has(.row[data-held]) :is(.row, .daylabel):not([data-held]) { opacity: .42 }
-/* `:active` too: the hold's finger is still down when the menu opens. */
+/* `:active` too: the hold's finger is still down when the menu opens. Square:
+   risen past the clip, it is a band across the screen, not a card on it. */
 .rows .row[data-held], .rows .row[data-held]:active {
-  z-index: 1; opacity: 1; transform: scale(1.015); border-radius: var(--r-m);
+  z-index: 1; opacity: 1; transform: scale(1.015); border-radius: 0;
   background: linear-gradient(var(--hl), var(--hl)) var(--card);
   box-shadow: 0 0 0 1px var(--rule-soft); border-bottom-color: transparent;
   transition: opacity .18s ease-out, transform .18s cubic-bezier(.2, .8, .2, 1) }
