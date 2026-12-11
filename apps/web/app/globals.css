@@ -2012,3 +2012,25 @@ dialog.photoview::backdrop { background: var(--view-bg) }
 /* The mono is for money: labels, initials and times are words. */
 :root[data-look="rounded"] :is(.avatar, .avatar.receipt .rinit, .topbarver, .tle .when, .hmore summary,
   .alsoi, .installsteps li::before, .ramt .sm.words) { font-family: var(--f-sans) }
+/* Sentence case is a capital the copy can't always give: a day band is a
+   weekday Polish writes lower-case, a search's tier reads "by title" in a
+   sentence elsewhere. Classic's caps hid it. */
+:root[data-look="rounded"] :is(.eyebrow, .daylabel, .aboutsect h4, .staytable thead th.stayrowhead)::first-letter {
+  text-transform: uppercase }
+/* Nunito's J and j reach left of where they start (the mono's never do), and a
+   field or a cut-off line clips at its own edge: a J read as an I. Room inside,
+   taken back outside, so the text stays where it was. */
+:root[data-look="rounded"] :is(.field input:not([type="date"]), .addname, .dsearchrow input, .biname input, .rateinput,
+  .topbar h3, .topbar .sub, .rtitle, .rmeta, .paidby .name, .tot .who, .tside .whoname,
+  .gridway .wayname, .scanform .who, .seatedby > span, .field .pick .ptext, .payersfield .payerline > :first-child,
+  .balname, .suggestname, .settlename) {
+  padding-inline: .15em; margin-inline: -.15em }
+/* The groups list goes under the start tiles through a blur rather than at a
+   cut: the list keeps going, the tiles are what stays. Laid over the
+   scroller's foot, so the last row scrolls clear of it. */
+:root[data-look="rounded"] .homepair { position: relative; z-index: 1; padding-top: 8px }
+:root[data-look="rounded"] .homepair::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%;
+  height: 36px; pointer-events: none; background: linear-gradient(transparent, var(--card));
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(transparent, #000 70%); mask-image: linear-gradient(transparent, #000 70%) }
+:root[data-look="rounded"] .appbody:has(> .homepair) > .scroll { padding-bottom: 36px }
