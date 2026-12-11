@@ -249,8 +249,9 @@ rather than set — an avatar's letter, the scan diagram, the amount field and
 `.bignum`'s figures. A size in `em` is a part of its parent (the faded cents)
 and follows it.
 
-**A second look, chosen in Settings** under Theme: Look sets `data-look="rounded"`
-on `<html>` (`lib/look.ts`, before paint like the theme), and the last block of
+**Rounded is the default look**, Classic the other choice under Theme in
+Settings: `data-look="rounded"` sits on `<html>` unless `bida.look` says
+`classic` (`lib/look.ts`, before paint like the theme), and the last block of
 `globals.css` reads it — Nunito for words, the mono kept for money at its old
 size, 10/16/20px corners, eyebrows in sentence case (capitalised by
 `::first-letter`, since a Polish weekday or "by title" can't be in the copy).
@@ -258,7 +259,7 @@ Nunito's J and j hang left of where they start, so every bare field and every
 line cut with an ellipsis gets `.15em` of room inside, taken back by margin:
 a new one joins that list. The split tabs are pills on a 16% ink wash, not
 the underlined cell. The groups list sinks into its start tiles through
-a blur rather than at a cut. Classic, the default, is every rule
+a blur rather than at a cut. Classic is every rule
 above, untouched; the rounded block is all of the change
 ([ADR-0023](decisions/0023-monospace-monochrome.md)).
 

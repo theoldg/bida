@@ -97,7 +97,7 @@ function Theme() {
  * first render has no localStorage.
  */
 function LookChoice() {
-  const [look, setShown] = useState<Look>("classic");
+  const [look, setShown] = useState<Look>("rounded");
   useEffect(() => setShown(chosenLook()), []);
   const { look: words } = copy.settings;
   return (

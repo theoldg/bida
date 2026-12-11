@@ -1,6 +1,6 @@
 # 0023 — One monospace face, colour only on money, a name is enough
 
-**Status:** Accepted · 2026-08-29 · names 2026-08-30 · a second look 2026-12-11
+**Status:** Accepted · 2026-08-29 · names 2026-08-30 · a second look, then the default, 2026-12-11
 
 **Context.** The original direction was a paper accounting ledger: warm
 green-biased grounds, three typefaces, an amber highlighter, six per-member
@@ -20,10 +20,10 @@ The tokens and their roles are
 - **One typeface — JetBrains Mono** — for headings, prose and figures alike.
   Hierarchy is weight and tracking, never family. Grounds are plain near-neutral
   greys in both themes.
-- **Except in the rounded look, chosen in Settings** (*"move it to settings and
-  update the ADR"*, 2026-12-11): Nunito for words, the mono kept for money,
-  rounder corners. Classic stays the default. The hues, names and squares
-  below bind both looks alike.
+- **Except in the rounded look, the default** (*"enable round look by
+  default"*, 2026-12-11): Nunito for words, the mono kept for money, rounder
+  corners. Classic is the other choice in Settings. The hues, names and
+  squares below bind both looks alike.
 - **Exactly two hues exist**: `--credit` and `--debit`, spent only on money.
   Everything else — the primary button, the active tab, the focus ring, the
   personal-lens highlighter — is ink, a ground, or a rule. **A third hue is a
