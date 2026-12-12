@@ -1,7 +1,7 @@
 // Doc: docs/hosting.md
 import { Hono, type Context } from "hono";
 import {
-  MAX_PHOTO_SEALED, VERTEX_URL, isCurrencyCode, rateFromNumber, validateSealedOp, SealError, type SealedOp,
+  MAX_PHOTO_SEALED, AI_STUDIO_URL, VERTEX_URL, isCurrencyCode, rateFromNumber, validateSealedOp, SealError, type SealedOp,
 } from "@bida/core";
 import { bearerToken, sha256Hex } from "./auth";
 import {
@@ -29,6 +29,8 @@ type Env = {
     ASSETS: Fetcher;
     DB: D1Database;
     GEMINI_API_KEY: string;
+    /** `"ai-studio"` when `GEMINI_API_KEY` is an AI Studio key; absent is Vertex. */
+    SCAN_HOST?: string;
     TURNSTILE_SECRET_KEY?: string;
     SCAN_IP_SALT?: string;
     BIDA_ENV?: string;
@@ -171,7 +173,7 @@ app.post("/api/groups/:id/scan", async (c) => {
   const refusal: { err: NotBase64Error | null } = { err: null };
   let upstream: Response;
   try {
-    upstream = await fetch(VERTEX_URL, {
+    upstream = await fetch(c.env.SCAN_HOST === "ai-studio" ? AI_STUDIO_URL : VERTEX_URL, {
       method: "POST",
       headers: { "x-goog-api-key": c.env.GEMINI_API_KEY, "content-type": "application/json" },
       body: wrapPayload(

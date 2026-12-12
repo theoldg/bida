@@ -104,7 +104,9 @@ pnpm --filter @bida/api exec wrangler secret put TURNSTILE_SECRET_KEY
 ```
 
 `GEMINI_API_KEY` is an **Agent Platform key from the Cloud project**, not an AI
-Studio one: the shared path calls Vertex, and only the Vertex side can spend
+Studio one — except on dev, whose `SCAN_HOST = "ai-studio"` var takes a free
+AI Studio key ([scan-worker.md](scan-worker.md#why-the-shared-key-sits-on-the-worker)).
+The shared path otherwise calls Vertex, and only the Vertex side can spend
 Google Cloud credit ([scan-worker.md](scan-worker.md#why-the-shared-key-sits-on-the-worker)).
 The two are not interchangeable and fail in opposite directions — an AI Studio
 key on Vertex is `PERMISSION_DENIED`, ours on AI Studio is *blocked*.
@@ -243,7 +245,8 @@ serves both: its domain list names each hostname, which is why the same site key
 can ship in both builds. **Dev's scan budget is counted in dev's own database**,
 so the global daily cap — the one number bounding the Gemini bill
 ([scan-worker.md](scan-worker.md#what-the-scan-costs)) — now exists
-twice, and the worst case is two of them.
+twice — though dev's key is free-tier AI Studio, so only production's spends
+the Cloud credit.
 
 ### A schema change, from here on
 

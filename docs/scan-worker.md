@@ -18,6 +18,13 @@ refuses with *"prepayment credits are depleted"* however much is in the Cloud
 account. Vertex also requires `role` on a `contents` entry, which AI Studio
 defaults silently; core states it so one envelope satisfies both.
 
+**Dev is the exception**: its key is a free-tier AI Studio one (2026-12-12),
+which Vertex refuses for want of billing, so `[env.dev.vars]` sets
+`SCAN_HOST = "ai-studio"` and dev's Worker reads with Flash-Lite there.
+Production, and any Worker without the var, calls Vertex. The free tier is
+used to improve Google's products ([Trust](#trust-and-what-were-accepting)) —
+fine for dev's test bills, not for strangers'.
+
 Not because the browser can't call Google: it can. Both hosts answer a
 preflight from any origin and allow `x-goog-api-key`. That is what makes the section below possible — and it
 changes nothing about *our* key, which is shared and therefore never leaves the

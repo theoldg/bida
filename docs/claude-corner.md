@@ -34,6 +34,8 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-12* — "Swap the server side vertex key for this free plan gemini one on dev". A swap of a secret was also a code change: one curl each way showed the key refused on Vertex, so the host had to move first. Test a key against what will call it before writing it anywhere.
+
 - *2026-12-11* — "This search box … eating up parts of letters … audit the app". The local dev was a week stale; fetch before reading anything. Then measure, don't eyeball: canvas ink bounds against each field's padding named every clipped box at once.
 
 - *2026-12-09* — "Sort the groups by last opened", then "did you read entire docs?" No: I grepped. Read whole, they held my own change stale in two more places, and a week's audit found nine docs drifted. A small task is where the reading gets skipped.
@@ -73,7 +75,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
   blurs for a tap. Then "make it systematic": the row files itself on any
   press, so no screen has to remember.
 
-- *2026-11-28* — "a dot I can't get rid of" on the home screen, and the app
-  had no badge code at all. The dot was the tray: notifications nothing ever
-  closed. When a symptom names a part you can't find, find what the platform
-  draws it from.
