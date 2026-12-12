@@ -113,7 +113,7 @@ export function RevisionEntry({ rev, first, context, linked = true }: {
   const d = describe(rev, who, context.memberById, context.currency, context.source);
   const subject = linked ? subjectOf(rev, context) : undefined;
   return (
-    <div className={`tle${first ? " now" : ""}`}>
+    <div className={`tle${first ? " now" : ""}`} data-rev={rev.op.id}>
       <div className="when">{stamp(rev.op.createdAt)}</div>
       {subject ? (
         <Link className="tlink" href={subject.href}>

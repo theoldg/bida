@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { activityFeed, entityHistory, type Revision } from "@bida/core";
 import { BadLink, Blank, Body, Empty, QueryBoundary, Screen, Scroll, TopBar } from "@/components/chrome";
 import { Icon } from "@/components/icons";
@@ -14,6 +14,7 @@ import { copy } from "@/lib/copy";
 import { plural } from "@/lib/format";
 import { parseEntrySource, route } from "@/lib/group-link";
 import { historyOps, useClaimGate, useGroupData } from "@/lib/hooks";
+import { useScrollPosition } from "@/lib/ledger-position";
 
 /** How much of a long feed is drawn at a time: each tap brings the next page,
  *  never the rest at once, which in a 10,000-entry group is a freeze. */
@@ -25,6 +26,9 @@ const PAGE = 200;
  * half a second to work out again on every visit.
  */
 const feeds = new WeakMap<object, Revision[]>();
+
+/** How many pages each feed had open, so a way back can reach the row it left. */
+const pagesShown = new Map<string, number>();
 
 function feedOf(ops: Parameters<typeof activityFeed>[0]): Revision[] {
   let feed = feeds.get(ops);
@@ -45,7 +49,14 @@ function HistoryScreen() {
   const via = parseEntrySource(params.get("via"));
   const data = useGroupData(groupId);
   const unclaimed = useClaimGate(groupId, data);
-  const [shown, setShown] = useState(PAGE);
+  const address = groupId ? route.history(groupId, entryId, via) : "";
+  const [shown, setShownState] = useState(() => pagesShown.get(address) ?? PAGE);
+  const setShown = (next: (n: number) => number) => setShownState((n) => {
+    const now = next(n);
+    pagesShown.set(address, now);
+    return now;
+  });
+  const scroll = useRef<HTMLDivElement>(null);
 
   // Removed members and deleted entries included: a deleted entry is half the
   // reason to open history, and a member who left is still in their own past.
@@ -79,6 +90,10 @@ function HistoryScreen() {
   const visible = revisions.slice(0, shown);
   const rest = revisions.length - visible.length;
 
+  // Comes back where it was left, on a way back only — as the ledger does.
+  useScrollPosition(scroll, address, "rev",
+    !!groupId && !data.loading && !unclaimed && loaded !== undefined && !!data.group);
+
   if (!groupId) return <BadLink />;
   // Until the log answers, its count would read "0 revisions".
   if (data.loading || unclaimed || loaded === undefined) {
@@ -104,7 +119,7 @@ function HistoryScreen() {
           back={back}
         />
 
-        <Scroll>
+        <Scroll ref={scroll}>
           <div className="pad">
             {revisions.length === 0 ? (
               <Empty title={copy.history.empty} />

@@ -46,8 +46,8 @@ export function Body({ children }: { children: ReactNode }) {
 }
 
 /**
- * A div, so the browser won't restore its position; only the ledger's comes
- * back (`lib/ledger-position.ts` takes the `ref`). Also the scope the confirm
+ * A div, so the browser won't restore its position; only the ledger's and
+ * history's come back (`lib/ledger-position.ts` takes the `ref`). Also the scope the confirm
  * key walks; a dialog's Enter submits the card instead.
  */
 export function Scroll({ children, ref }: { children: ReactNode; ref?: Ref<HTMLDivElement> }) {

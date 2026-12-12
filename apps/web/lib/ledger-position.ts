@@ -1,5 +1,5 @@
 "use client";
-// Doc: docs/navigation.md#the-ledger-comes-back-where-you-left-it--on-the-way-back-only
+// Doc: docs/navigation.md#the-ledger-and-history-come-back-where-you-left-them--on-the-way-back-only
 
 import { useLayoutEffect, type RefObject } from "react";
 import { route } from "./group-link";
@@ -50,6 +50,7 @@ export function aimFor(pos: LedgerPosition, scrollTop: number, edge: number, row
   return rowTop === undefined ? pos.top : scrollTop + (rowTop - edge) - pos.offset;
 }
 
+/** By the screen's address: the ledger's, and history's. */
 const positions = new Map<string, LedgerPosition>();
 /** Ends the restore in flight, if one is: see `yieldPosition`. */
 let restoring: (() => void) | null = null;
@@ -75,38 +76,46 @@ const RESTORE_WINDOW_MS = 1200;
 export function restoreAnchor(groupId: string): string | null {
   const arrival = returnTo(route.group(groupId));
   if (arrival === null || arrival === spent) return null;
-  return positions.get(groupId)?.entry ?? null;
+  return positions.get(route.group(groupId))?.entry ?? null;
 }
 
-function rowsOf(box: HTMLElement): RowBox[] {
-  return [...box.querySelectorAll<HTMLElement>("[data-entry]")].map((el) => {
+/** A row is anything wearing `data-<anchor>`: an entry on the ledger, a revision in history. */
+function rowsOf(box: HTMLElement, anchor: string): RowBox[] {
+  return [...box.querySelectorAll<HTMLElement>(`[data-${anchor}]`)].map((el) => {
     const r = el.getBoundingClientRect();
-    return { entry: el.dataset.entry!, top: r.top, bottom: r.bottom };
+    return { entry: el.dataset[anchor]!, top: r.top, bottom: r.bottom };
   });
 }
 
-/**
- * Record this ledger's position as it scrolls, and put the recorded one back
- * when the screen was reached by going back. A layout effect, so the first
- * frame painted is already in place — under the veil, if one is up.
- */
 export function useLedgerPosition(ref: RefObject<HTMLDivElement | null>, groupId: string): void {
+  useScrollPosition(ref, route.group(groupId), "entry");
+}
+
+/**
+ * Record this screen's position as it scrolls, and put the recorded one back
+ * when the screen was reached by going back. A layout effect, so the first
+ * frame painted is already in place — under the veil, if one is up. `address`
+ * is the screen's own, never `location`'s: see `returning`
+ * (components/ledger-search.tsx).
+ */
+export function useScrollPosition(
+  ref: RefObject<HTMLDivElement | null>, address: string, anchor: string, ready = true,
+): void {
   useLayoutEffect(() => {
     const box = ref.current;
-    if (!box) return;
-    // Its own address: see `returning` (components/ledger-search.tsx).
-    const arrival = returnTo(route.group(groupId));
-    const saved = positions.get(groupId);
+    if (!box || !ready) return;
+    const arrival = returnTo(address);
+    const saved = positions.get(address);
     // The same arrival seen twice is the effect run again (StrictMode, or the
     // group's id settling), with the scroller already where the first put it.
     const again = arrival !== null && arrival === spent;
     const restore = arrival !== null && !again && saved !== undefined && saved.top > 0;
     if (arrival !== null) spent = arrival;
-    if (!restore && !again) positions.delete(groupId);
+    if (!restore && !again) positions.delete(address);
 
     const record = () => {
       const edge = box.getBoundingClientRect().top;
-      positions.set(groupId, placeOf(box.scrollTop, edge, rowsOf(box)));
+      positions.set(address, placeOf(box.scrollTop, edge, rowsOf(box, anchor)));
     };
 
     // Nothing is recorded while a restore is in flight: its scrolls are ours.
@@ -124,7 +133,7 @@ export function useLedgerPosition(ref: RefObject<HTMLDivElement | null>, groupId
       const apply = () => {
         const edge = box.getBoundingClientRect().top;
         const row = saved.entry
-          ? box.querySelector<HTMLElement>(`[data-entry="${CSS.escape(saved.entry)}"]`) : null;
+          ? box.querySelector<HTMLElement>(`[data-${anchor}="${CSS.escape(saved.entry)}"]`) : null;
         box.scrollTop = aimFor(saved, box.scrollTop, edge, row?.getBoundingClientRect().top);
       };
       apply();
@@ -157,5 +166,5 @@ export function useLedgerPosition(ref: RefObject<HTMLDivElement | null>, groupId
       box.removeEventListener("scroll", onScroll);
       for (const h of hands) box.removeEventListener(h, settle);
     };
-  }, [ref, groupId]);
+  }, [ref, address, anchor, ready]);
 }
