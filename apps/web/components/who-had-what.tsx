@@ -77,7 +77,10 @@ export function WhoHadWhat({
   // The cell a finger is on, and the last one a tap answered: a tag over it
   // names whose tick it is, above the thumb rather than under it.
   const [pressed, setPressed] = useState<{ member: string; row: number } | null>(null);
-  const [tapped, setTapped] = useState<{ member: string; row: number; n: number } | null>(null);
+  // Every tap leaves its own tag fading out, so quick taps overlap rather
+  // than cut each other off; numbered so the newest is on top.
+  const [tapped, setTapped] = useState<{ member: string; row: number; n: number }[]>([]);
+  const taps = useRef(0);
   // Older bills are split into portions as the grid opens: **keep what was found
   // and put it back on the way out.**
   const opened = useRef<Pick<EntryDraft,
@@ -520,19 +523,24 @@ export function WhoHadWhat({
                       const held = inColumn(pending, line.start, m.id);
                       const aimed = inColumn(point, line.start, m.id);
                       const holding = pressed?.member === m.id && pressed.row === line.start;
-                      const told = !holding && tapped?.member === m.id && tapped.row === line.start;
+                      const edge = m.id === involvedMembers[involvedMembers.length - 1]?.id ? " end" : "";
                       return (
                         <td key={m.id} className="itemwho">
-                          {holding || told ? (
-                            // Keyed by the tap, so a second one replays the fade.
-                            <span key={told ? tapped.n : "held"} aria-hidden="true"
+                          {holding ? (
+                            <span aria-hidden="true" className={`whotag${edge}`}
+                              style={{ zIndex: 4 + taps.current + 1 }}>{m.name}</span>
+                          ) : null}
+                          {tapped.filter((t) => t.member === m.id && t.row === line.start).map((t) => (
+                            <span key={t.n} aria-hidden="true" className={`whotag told${edge}`}
+                              style={{ zIndex: 4 + t.n }}
                               // Stopped: the row would read it as its refusal's flash ending.
-                              onAnimationEnd={(e) => { e.stopPropagation(); setTapped(null); }}
-                              className={`whotag${told ? " told" : ""}${
-                                m.id === involvedMembers[involvedMembers.length - 1]?.id ? " end" : ""}`}>
+                              onAnimationEnd={(e) => {
+                                e.stopPropagation();
+                                setTapped((was) => was.filter((w) => w.n !== t.n));
+                              }}>
                               {m.name}
                             </span>
-                          ) : null}
+                          ))}
                           <button className={`itemcell${held ? " point-hold" : aimed ? pointClass : ""}`}
                             // Stopped here, or the refusal would read a pointer
                             // settling as its flash ending.
@@ -542,7 +550,8 @@ export function WhoHadWhat({
                             onPointerCancel={() => setPressed(null)}
                             onPointerLeave={() => setPressed(null)}
                             onClick={() => {
-                              setTapped((was) => ({ member: m.id, row: line.start, n: (was?.n ?? 0) + 1 }));
+                              const n = ++taps.current;
+                              setTapped((was) => [...was, { member: m.id, row: line.start, n }]);
                               if (run?.detailed) openForEditing(line.start, line.count, m.id);
                               else if (folded) toggleRun(line.start, line.count, m.id, mark === "all");
                               else toggleCell(line.start, m.id);
