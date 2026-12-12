@@ -34,6 +34,8 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-12* — "Find which endpoint is slow with wrangler tail", then "there's probably no real traffic at all". Right: an hour of tail would have caught nothing. The answer was making traffic on dev and reading CPU per request: only the push grew with what it carried.
+
 - *2026-12-12* — "Swap the server side vertex key for this free plan gemini one on dev". A swap of a secret was also a code change: one curl each way showed the key refused on Vertex, so the host had to move first. Test a key against what will call it before writing it anywhere.
 
 - *2026-12-11* — "This search box … eating up parts of letters … audit the app". The local dev was a week stale; fetch before reading anything. Then measure, don't eyeball: canvas ink bounds against each field's padding named every clipped box at once.
@@ -69,9 +71,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
   Unsealed it in a scratch script, joined nothing, built nothing. The edits
   were the richest seam: every correction someone made by hand is a place the
   app guessed wrong, already marked.
-
-- *2026-11-28* — "It works in quick split upload": the working twin was the
-  clue — upload stays and its picker blurs; Type leaves, and a phone never
-  blurs for a tap. Then "make it systematic": the row files itself on any
-  press, so no screen has to remember.
-

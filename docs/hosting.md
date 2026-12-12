@@ -49,7 +49,7 @@ expenses, or thousands of trip-sized groups.
 Nothing else comes close first. Pulls are incremental (`seq > ?`), so the 5M
 daily row reads are unreachable. A write is a row touched, indexes included, and
 a push is one row plus the group's counter whatever it carries, so even an
-import of ten thousand entries is about a hundred of the day's 100k.
+import of ten thousand entries, fifty a push, is about four hundred of the day's 100k.
 
 **What the log spends its bytes on is receipts.** Whole-entity ops
 ([ADR-0002](decisions/0002-append-only-op-log.md)) repeat every field on every
@@ -298,6 +298,8 @@ Recognise these if you ever propose one:
   refuses a body past `MAX_IMAGE_BYTES`.
 - Folding the op log server-side per request (10 ms CPU → paid plan).
 - Polling every few seconds instead of on focus/reconnect (100k req/day).
+- Raising `PUSH_CHUNK`: a push's CPU grows with its ops
+  ([sync.md](sync.md#the-protocol)).
 - Durable Objects for real-time — cheap, but not free-tier-free.
 - Raising `SCAN_LIMITS.global` without doing the arithmetic, on a paid key:
   it is the only number that bounds the Gemini bill, at roughly $0.001 a scan

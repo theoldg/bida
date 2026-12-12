@@ -7,7 +7,7 @@ import { getDevice, updateDevice } from "./device";
 import {
   IDLE_MS, SWEEP_MS, TICK_MS, byRecency, flushOnHide, groupOnScreen, planTick, pullWholeGroup, scheduleSync,
   startSyncLoop, syncAll,
-  pullProgress, syncGroup, watchPullProgress, type PullProgress,
+  PUSH_CHUNK, pullProgress, syncGroup, watchPullProgress, type PullProgress,
 } from "./sync";
 import { VERSION } from "../version";
 import { stubPage } from "./page.test-helper";
@@ -54,7 +54,7 @@ describe("syncGroup", () => {
       });
     }
     const queued = await db().ops.where("groupId").equals(groupId).toArray();
-    expect(queued.length).toBeGreaterThan(200);
+    expect(queued.length).toBeGreaterThan(PUSH_CHUNK);
 
     const rounds: { ops: number; since: number }[] = [];
     const sent: string[] = [];
@@ -70,8 +70,8 @@ describe("syncGroup", () => {
     const outcome = await syncGroup(groupId);
 
     expect(outcome?.pushed).toBe(queued.length);
-    expect(rounds.length).toBe(Math.ceil(queued.length / 200));
-    expect(Math.max(...rounds.map((r) => r.ops))).toBeLessThanOrEqual(200);
+    expect(rounds.length).toBe(Math.ceil(queued.length / PUSH_CHUNK));
+    expect(Math.max(...rounds.map((r) => r.ops))).toBeLessThanOrEqual(PUSH_CHUNK);
     // Each round carries the cursor the one before it earned, so the second
     // request is not answered with everything the first already stored.
     expect(rounds[1]!.since).toBe(rounds[0]!.ops);
@@ -81,7 +81,7 @@ describe("syncGroup", () => {
     const order = sent.map((id) => hlcOf.get(id)!);
     expect(order).toEqual([...order].sort());
     const create = queued.find((op) => op.entity === "group" && op.kind === "create")!;
-    expect(sent.indexOf(create.id)).toBeLessThan(200);
+    expect(sent.indexOf(create.id)).toBeLessThan(PUSH_CHUNK);
     // And the whole queue is through: nothing was dropped between rounds.
     const left = await db().ops.where("groupId").equals(groupId)
       .and((op) => op.pending === 1).toArray();
@@ -972,7 +972,7 @@ describe("a pull in pages", () => {
       name: "Marrakech", baseCurrency: "EUR", myName: "Theo",
     });
     const me = (await db().members.where("groupId").equals(groupId).toArray())[0]!;
-    for (let i = 0; i < 210; i++) {
+    for (let i = 0; i < PUSH_CHUNK + 10; i++) {
       await addExpense(groupId, me.id, {
         description: `tagine ${i}`, occurredAt: 1, amountMinor: 1200, currency: "EUR",
         rateToBase: "1", paidBy: me.id, split: { mode: "equal", members: [me.id] },

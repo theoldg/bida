@@ -242,11 +242,12 @@ async function storePulled(pulled: readonly Op[]): Promise<void> {
 const inFlight = new Map<string, Promise<SyncOutcome | undefined>>();
 
 /**
- * Not the server's ceiling: a phone back from a fortnight offline shouldn't bet
- * everything on one request. A round is one row on the server (`BATCH_OPS`), so
- * an import costs a write per two hundred entries.
+ * Not the server's ceiling: the Worker's CPU grows with the ops a push carries,
+ * and the free plan allows 10 ms — two hundred took 6–14 ms, fifty about 5. A
+ * round is one row on the server (`BATCH_OPS`), so an import costs a couple of
+ * writes per fifty entries.
  */
-const PUSH_CHUNK = 200;
+export const PUSH_CHUNK = 50;
 
 /**
  * Single-flight per group, or opening a group races `syncAll`: every op twice.

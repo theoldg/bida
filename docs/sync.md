@@ -139,9 +139,9 @@ and all it gets.
 // ← { "assigned": { "<opId>": 913 }, "ops": [ /* 412 < seq ≤ 912, unseen */ ],
 //     "latestSeq": 912, "more": true, "head": 2400 }
 ```
-A push carries up to two hundred queued ops, oldest HLC first — a group's
+A push carries up to fifty queued ops (`PUSH_CHUNK`), oldest HLC first — a group's
 `create` leads, or a joiner holds its entries and no group — and a phone with
-more sends rounds until its queue is empty: what got through stays through. **A pull is a page** (`pullPage`):
+more sends rounds until its queue is empty: what got through stays through. Fifty because the Worker's CPU grows with what a push carries — measured on dev, two hundred cost 6–14 ms against the free plan's 10, fifty about 5. **A pull is a page** (`pullPage`):
 500 seqs or ~512 KB, `latestSeq` its end, `more` while the log goes on and `head`
 where it ends — what `/join`'s bar counts — and the phone asks again, its next
 round riding along, storing each page as it lands. A ten-thousand-op log in one answer was past the free plan's 10 ms of
@@ -171,7 +171,7 @@ isn't a push service is skipped, not refused.
 numbered up to `last_seq`, cut at 200 ops or ~1 MB (D1 caps a row at 2 MB). D1
 bills a write per row a statement touches, indexes included: an op in the old
 `ops` table cost three, a row here one (`WITHOUT ROWID`, no second index), so a
-ten-thousand-entry import costs a hundred writes, not thirty thousand of the
+ten-thousand-entry import costs about four hundred writes, not thirty thousand of the
 day's hundred thousand. `ops` keeps what came before and is never written again;
 a pull reads both. **Nothing repacks old rows**: a delete is a write too, spent
 from the budget that runs out to save reads that never do.
@@ -194,7 +194,7 @@ body**, **5 000 ops**, and **256 KB of ciphertext per op**, each a `413`.
 
 Every number sits deliberately far above honest traffic — the largest op anyone
 can produce is an expense repeating a scanned bill's item array, about 30 KiB
-sealed before deflating, and the client pushes two hundred at a time. They are **abuse ceilings, not
+sealed before deflating, and the client pushes fifty at a time. They are **abuse ceilings, not
 protocol limits**: a tight one is worse than the flood it prevents, because a
 phone refused a `413` retries the identical body forever and the server cannot
 make an old build chunk differently. That is the same reasoning that keeps D1
