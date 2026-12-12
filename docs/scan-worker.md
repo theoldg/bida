@@ -218,8 +218,8 @@ a price.
 
 **The shared key reads with 3 Flash while the Cloud credit lasts** (to
 2026-12-18), with thinking at `minimal`: its default thinks for ~25s a bill.
-On the bench it accepts 124/150 reads against Flash-Lite's 118 at a median
-2.7s ([LOG.md](../scripts/scan-bench/LOG.md)). Once the credit is gone,
+On today's prompt the bench ties them at 121/150, Flash-Lite at 1.6s median
+to Flash's 2.4s ([LOG.md](../scripts/scan-bench/LOG.md), 2026-12-12). Once the credit is gone,
 `VERTEX_MODEL` goes back to `gemini-3.1-flash-lite`. **Never further down to save money:** Flash-Lite 2.5 is too weak on
 real receipts, and on the feature whose whole job is reading numbers off paper
 a wrong total costs more than the model does.

@@ -7,6 +7,26 @@ right refusal from a wrong one, nor the model's mistake from the labels'.
 Receipt ids are the default sample's (`--seed 20261022`); the images are in
 `data/sample/imgs/` once `fetch.mjs` has run.*
 
+## 2026-12-12 — 3 Flash against Flash-Lite again, receipts r00–r49, three reads each
+
+The prompt of `dacfb988`, both on Vertex with thinking `minimal`; `lite` and
+`flash3`. Asked before the shared key goes back to Flash-Lite with the credit.
+
+| | lite | flash3 |
+|---|---|---|
+| accepted by checkScan | 121/150 | 121/150 |
+| accepted but wrong | 6 — the labels' dates (r29, r40) | 7 — the same, and r49's date once (2009-08-09 for 09/06/2009) |
+| mismatch · unreadable-line · rejected | 25 · 0 · 4 | 22 · 1 · 6 |
+| line amounts right · found | 96% · 98% | 97% · 96% |
+| median · p90 latency | 1.6s · 2.1s | 2.4s · 3.5s |
+
+A tie, where 2026-11-03 had Flash six ahead: the prompt since has closed most
+of the gap. Flash still takes r01 (discounts already taken off) every time and
+r00, r42 on the read Lite drops. Lite takes r33 every time — Singapore, a 10%
+service charge and 7% GST to 125.94, which Flash mismatches — and r45, a card
+slip with no items and a handwritten tip, which Flash refuses as cropped. Both
+refuse r17, r22, r25, r26, r38, r46, r48 and all but one read of r49, as before.
+
 ## 2026-12-03 — `taxes` with `included`, the total deciding; r00–r249, two reads each
 
 `before` is dev at `949c84dc`, `after` the change: every tax in its own list
