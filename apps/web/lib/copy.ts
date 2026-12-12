@@ -421,7 +421,7 @@ const en = {
       ],
       key: "The key that decodes the contents is part of the secret link, and it never reaches the server. I can see how many groups there are, how many edits each one has had, and how many quick splits were sent as links. That’s it.",
       scanTitle: "Receipt scanning leaves your phone.",
-      scan: "Receipt photos are sent to Google’s Vertex AI to be read. Google doesn’t use them to train its models. For a day afterwards, the server remembers that this group scanned something, and a salted hash of your IP address: never the photo, never the raw address, only enough to keep the rate limits fair.",
+      scan: "Receipt photos are sent to Google and may be used for model training. For a day afterwards, the server remembers that this group scanned something, and a salted hash of your IP address: never the photo, never the raw address, only enough to keep the rate limits fair.",
       ownKeyPointer: "If you want to send your own requests to Google directly, see",
       importTitle: "Importing a Tricount leaves your phone.",
       import: "Your browser can’t fetch a tricount, so bida’s server does it for you. It’s not encrypted, but nothing is stored.",
