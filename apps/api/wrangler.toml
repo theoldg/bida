@@ -49,9 +49,6 @@ run_worker_first = ["/*", "!/_next/static/*", "!/*.txt"]
 
 [env.dev.vars]
 BIDA_ENV = "dev"
-# Dev's GEMINI_API_KEY is a free-tier AI Studio key, which Vertex refuses.
-# docs/scan-worker.md#why-the-shared-key-sits-on-the-worker.
-SCAN_HOST = "ai-studio"
 VAPID_PUBLIC_KEY = "BMU7v98iYPZXWTlYT0LV6ncbLuWa1Nd4cTKCfIqhNkcngTgHhDGF9Py7MJwV0K6JFKJlDmMy9E3orKu7leTaqVc"
 
 # Disposable, unlike production — try schema changes here.

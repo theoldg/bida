@@ -2,8 +2,7 @@
 
 Everything runs on one Cloudflare Worker: the static app, the sync API, and a
 D1 database holding the op log. On the free tier this costs nothing and needs
-no card. Receipt scanning is the one part that spends money, and it is
-optional.
+no card. Receipt scanning is optional, and free on a free-tier key.
 
 You need a Cloudflare account, Node 22+, and pnpm.
 
@@ -79,14 +78,14 @@ in the same window as the push that needs them.
 
 ## Receipt scanning
 
-`POST /api/groups/:id/scan` proxies to Gemini on Vertex AI using a Worker secret:
+`POST /api/groups/:id/scan` proxies to Gemini on AI Studio using a Worker secret:
 
 ```bash
 pnpm --filter @bida/api exec wrangler secret put GEMINI_API_KEY
 ```
 
-That is an API key from a Google Cloud project with Vertex AI enabled — **not**
-an AI Studio key, which Vertex refuses with `PERMISSION_DENIED`
+That is an AI Studio key — free at <https://aistudio.google.com/apikey>, where
+Google may train on what it reads; a Vertex key is refused
 ([docs/hosting.md](docs/hosting.md#deploying)). Set it once, not per deploy.
 Without it the scan button fails and the rest of the app is unaffected.
 
@@ -97,7 +96,7 @@ Worker to scan anything
 deployment for a handful of people who each bring a key needs no `GEMINI_API_KEY`,
 no Turnstile and no budget at all.
 
-Scanning is the one thing here that costs money, so it has a budget — the
+Scanning is the one thing here that can cost money, on a paid key, so it has a budget — the
 numbers, and the reasoning, are in
 [docs/scan-worker.md](docs/scan-worker.md#what-the-scan-costs). Two
 more secrets turn its two halves on, and **both are optional: without them the

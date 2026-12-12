@@ -10,20 +10,17 @@ secrets are set per [hosting.md](hosting.md#deploying).*
 One key everybody shares means no per-user signup, and it cannot be shipped to
 a phone, so it lives on the Worker and **Trust** below is what that costs.
 
-It is an **Agent Platform key, and it goes to Vertex** (`VERTEX_URL`), not to
-the AI Studio API (`AI_STUDIO_URL`). That is not a
-preference: the two have separate billing, and Google's Cloud credit can only
-be spent on the Vertex side — the AI Studio API has its own prepay balance and
-refuses with *"prepayment credits are depleted"* however much is in the Cloud
-account. Vertex also requires `role` on a `contents` entry, which AI Studio
-defaults silently; core states it so one envelope satisfies both.
-
-**Dev is the exception**: its key is a free-tier AI Studio one (2026-12-12),
-which Vertex refuses for want of billing, so `[env.dev.vars]` sets
-`SCAN_HOST = "ai-studio"` and dev's Worker reads with Flash-Lite there.
-Production, and any Worker without the var, calls Vertex. The free tier is
-used to improve Google's products ([Trust](#trust-and-what-were-accepting)) —
-fine for dev's test bills, not for strangers'.
+It is a **free-tier AI Studio key, and it goes to AI Studio** (`AI_STUDIO_URL`,
+Flash-Lite) — the owner's call of 2026-12-12, when the Cloud credit that paid
+for a Vertex key ran out. Free costs two things. Google may train on what it
+reads ([Trust](#trust-and-what-were-accepting)), and the key has a daily quota
+far under the global cap below: past it Google answers 429 with no `scope`,
+which the phone shows as busy. The owner's answer is that nobody reaches it
+while the app is unadvertised; the first day somebody does is the day to
+revisit. A Vertex key, the way back, is refused by AI Studio and vice versa.
+Vertex requires `role` on a `contents` entry, which AI Studio defaults
+silently; core states it so one envelope satisfies both, as a brought key of
+either kind needs.
 
 Not because the browser can't call Google: it can. Both hosts answer a
 preflight from any origin and allow `x-goog-api-key`. That is what makes the section below possible — and it
@@ -198,8 +195,8 @@ each side, and **anything short of a confident answer sends the whole photo**
 
 ## What the scan costs
 
-This is the one endpoint in the app that spends money, so it is the one with a
-budget. Three buckets, and they answer different questions — `SCAN_LIMITS` in
+This is the one endpoint in the app that can spend money — on a free key it
+spends a quota instead — so it is the one with a budget. Three buckets, and they answer different questions — `SCAN_LIMITS` in
 `packages/core/src/scan.ts` holds the numbers, because both ends need them. A
 bill typed in spends none of them: it never reaches the model:
 
@@ -207,26 +204,22 @@ bill typed in spends none of them: it never reaches the model:
 |---|---|---|
 | **caller** | 10/hour, 30/day | the `:id` a scan is billed to — a group, shared by everyone in it, or one phone's own credential, which is what a quick split and the demo group both scan under |
 | **client** | 20/hour, 50/day | the address, HMAC'd. Loose enough for a table of friends behind one restaurant wifi |
-| **global** | 700/hour, 4300/day | the bill — sized to spend the Cloud credit over two months, against real use of tens of scans a day |
+| **global** | 700/hour, 4300/day | the bill — sized when the key was paid; on the free key Google's own quota refuses first |
 
-**Measured, not estimated** (real calls through this envelope): a scan is
+**On a paid key**, measured (real calls through this envelope): a scan is
 ~3,100 input tokens — ~2,000 of prompt and schema, the rest the image — and a
 few hundred out. At `gemini-3-flash-preview`'s $0.50/$3.00 per million that is
-**about $25 per 10,000 scans** (Flash-Lite's $0.25/$1.50, about $12), and the
-day cap above is what spends the Cloud credit rather than anything derived from
-a price.
+**about $25 per 10,000 scans** (Flash-Lite's $0.25/$1.50, about $12).
 
-**The shared key reads with 3 Flash while the Cloud credit lasts** (to
-2026-12-18), with thinking at `minimal`: its default thinks for ~25s a bill.
-On today's prompt the bench ties them at 121/150, Flash-Lite at 1.6s median
-to Flash's 2.4s ([LOG.md](../scripts/scan-bench/LOG.md), 2026-12-12). Once the credit is gone,
-`VERTEX_MODEL` goes back to `gemini-3.1-flash-lite`. **Never further down to save money:** Flash-Lite 2.5 is too weak on
+**The shared key reads with Flash-Lite**, thinking at `minimal` (3 Flash's
+default thinks for ~25s a bill). On today's prompt the bench ties the two at
+121/150, Flash-Lite at 1.6s median to Flash's 2.4s
+([LOG.md](../scripts/scan-bench/LOG.md), 2026-12-12). **Never further down:** Flash-Lite 2.5 is too weak on
 real receipts, and on the feature whose whole job is reading numbers off paper
 a wrong total costs more than the model does.
 
 The tip jar's **$5 ≈ 5,000 scans** (`TIP_USD_MINOR`, `web/lib/tip.ts`) is
-the owner's round figure for Flash-Lite, the model a tip pays for once the
-credit is gone: measured, $5 buys about 4,000 there (2,000 on 3 Flash). The
+the owner's round figure for Flash-Lite on a paid key: measured, $5 buys about 4,000 there (2,000 on 3 Flash). The
 rounding is up, for the appeal, and stays the owner's call. The day cap does
 not derive from it.
 
@@ -335,19 +328,15 @@ Deliberate, for a group of friends under fifty people:
   on its way to Google is **the one thing in the app that doesn't** — a place,
   a date, a card's last four. A bill typed out never leaves the phone.
   `/about` names it as the exception rather than
-  burying it in a clause. It is not training data: Vertex does not train on
-  what it reads.
-- **A brought AI Studio key is the exception to that exception.** The free
-  tier of that API *is* used to improve Google's products; a brought Vertex
-  key is not. So the path that keeps the photo away from our server is the one
-  where Google may train on it, and `/advanced` says so in as many words —
-  `/about` only points there, rather than repeating it. The inversion is worth
-  re-reading before editing either sentence.
+  burying it in a clause. **It may be training data**: the shared key is
+  free tier, which Google uses to improve its products, and `/about` says so.
+- **A brought Vertex key is the one path Google doesn't train on.** A brought
+  AI Studio key is free tier like ours, and `/advanced` says so in as many
+  words.
 - **Terms can change overnight.** If they do, scanning 404s and the button
   hides. The app is unaffected.
 
-Training survives only on a brought free-tier AI Studio key, where the person
-chose the payer. The scan stores nothing of the photo; the
+The scan stores nothing of the photo; the
 one an entry keeps is sealed on the phone first ([photos.md](photos.md)).
 
 ## Gotchas

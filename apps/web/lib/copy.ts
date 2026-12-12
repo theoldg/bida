@@ -1009,8 +1009,8 @@ const en = {
     assignWhoHadWhat: "Assign who-had-what",
     editWhoHadWhat: "Edit who-had-what",
     /**
-     * True of both paths: only a brought free-tier key trains on the image, and
-     * `/about` draws the difference. Images, not the bill: one typed in goes
+     * True of both paths: Google may train on the image unless a brought Vertex
+     * key pays for it, and `/about` says so. Images, not the bill: one typed in goes
      * nowhere.
      */
     terms: "Images are scanned by Google",

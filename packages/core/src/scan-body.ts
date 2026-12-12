@@ -5,16 +5,16 @@
  */
 
 /**
- * Ours to move, never a caller's. Vertex reads with Flash while the Cloud
- * credit lasts (docs/scan-worker.md#what-the-scan-costs); AI Studio stays on
- * Flash-Lite, whose free tier a brought key lives on.
+ * Ours to move, never a caller's. AI Studio reads with Flash-Lite, the free
+ * tier our shared key lives on (docs/scan-worker.md#what-the-scan-costs); a
+ * brought Vertex key pays for Flash.
  */
 const VERTEX_MODEL = "gemini-3-flash-preview";
 const AI_STUDIO_MODEL = "gemini-3.1-flash-lite";
 
 /**
- * Two hosts, billed differently: Vertex takes our shared key and the Cloud
- * credit; a person's own key goes to whichever of the two it belongs to.
+ * Two hosts, billed differently: AI Studio takes our shared key; a person's
+ * own key goes to whichever of the two it belongs to.
  */
 export const VERTEX_URL =
   `https://aiplatform.googleapis.com/v1/publishers/google/models/${VERTEX_MODEL}:generateContent`;

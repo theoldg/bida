@@ -17,7 +17,7 @@ We expect a few hundred requests/day and thousands of rows, ever. (Limits
 verified 2026-08-30; re-check, free tiers move.) Nothing but kept photos is stored outside D1
 ([ADR-0001](decisions/0001-cloudflare-workers-and-d1.md)).
 
-The one endpoint that spends actual money is the scan, and its budget is
+The one endpoint that could spend actual money is the scan — on a paid key; ours is free — and its budget is
 [scan-worker.md](scan-worker.md#what-the-scan-costs).
 
 **Treat this deployment as public.** The repo is public, bida.bid is being
@@ -103,19 +103,15 @@ pnpm --filter @bida/api exec wrangler secret put SCAN_IP_SALT        # any long 
 pnpm --filter @bida/api exec wrangler secret put TURNSTILE_SECRET_KEY
 ```
 
-`GEMINI_API_KEY` is an **Agent Platform key from the Cloud project**, not an AI
-Studio one — except on dev, whose `SCAN_HOST = "ai-studio"` var takes a free
-AI Studio key ([scan-worker.md](scan-worker.md#why-the-shared-key-sits-on-the-worker)).
-The shared path otherwise calls Vertex, and only the Vertex side can spend
-Google Cloud credit ([scan-worker.md](scan-worker.md#why-the-shared-key-sits-on-the-worker)).
-The two are not interchangeable and fail in opposite directions — an AI Studio
-key on Vertex is `PERMISSION_DENIED`, ours on AI Studio is *blocked*.
+`GEMINI_API_KEY` is a **free-tier AI Studio key**, the same one on both
+Workers ([scan-worker.md](scan-worker.md#why-the-shared-key-sits-on-the-worker)).
+An AI Studio key and a Vertex one are not interchangeable: each host refuses
+the other's.
 
-**Set it on an environment only once that environment is running code that
-calls Vertex.** The secret and the URL ship separately — the secret by hand,
-the URL by deploy — so writing the new key to a Worker still serving the old
-build breaks scanning there until the build catches up. Dev first, production
-when `main` moves.
+**Change a key's kind only once the Worker is running code that calls its
+host.** The secret and the URL ship separately — the secret by hand, the URL
+by deploy — so writing the new key to a Worker still serving the old build
+breaks scanning there until the build catches up.
 
 The last two are the scan budget
 ([scan-worker.md](scan-worker.md#what-the-scan-costs)) and both are
@@ -245,8 +241,7 @@ serves both: its domain list names each hostname, which is why the same site key
 can ship in both builds. **Dev's scan budget is counted in dev's own database**,
 so the global daily cap — the one number bounding the Gemini bill
 ([scan-worker.md](scan-worker.md#what-the-scan-costs)) — now exists
-twice — though dev's key is free-tier AI Studio, so only production's spends
-the Cloud credit.
+twice; both spend the one free key's daily quota.
 
 ### A schema change, from here on
 
@@ -304,8 +299,8 @@ Recognise these if you ever propose one:
 - Folding the op log server-side per request (10 ms CPU → paid plan).
 - Polling every few seconds instead of on focus/reconnect (100k req/day).
 - Durable Objects for real-time — cheap, but not free-tier-free.
-- Raising `SCAN_LIMITS.global` without doing the arithmetic: it is the only
-  number that bounds the Gemini bill, at roughly $0.001 a scan
+- Raising `SCAN_LIMITS.global` without doing the arithmetic, on a paid key:
+  it is the only number that bounds the Gemini bill, at roughly $0.001 a scan
   ([scan-worker.md](scan-worker.md#what-the-scan-costs)). A hard
   project quota under it was declined — the owner watches the spend with
   billing alerts of their own, so the counter is the brake and they are the
