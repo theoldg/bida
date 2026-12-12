@@ -1,7 +1,7 @@
 "use client";
 // Doc: docs/who-had-what.md#the-grid
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type AnimationEvent, type CSSProperties } from "react";
 import { parseMinor, receiptExtras, type ExtraKind } from "@bida/core";
 import { AmountInput } from "./amount-input";
 import { Body, Screen, TopBar } from "./chrome";
@@ -23,6 +23,34 @@ import {
  * view doesn't open and resolve in one frame.
  */
 const HOLD_MS = 280;
+
+/** How long a finger rests before its tag shows: a scroll starting sooner never raises one. */
+const TAG_DELAY_MS = 100;
+
+/**
+ * A name over the cell being ticked. Centred on the cell unless that would run
+ * it off the scroller's edge; pulled in, its tooth still points at the cell.
+ * Measured before paint, so it never shows in the wrong place.
+ */
+function WhoTag({ name, told, z, onDone }: {
+  name: string; told: boolean; z: number; onDone?: (e: AnimationEvent<HTMLSpanElement>) => void;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const view = el?.closest(".itemscroll")?.getBoundingClientRect();
+    if (!el || !view) return;
+    const box = el.getBoundingClientRect();
+    const shift = Math.max(0, box.right - (view.right - 4)) - Math.max(0, view.left + 4 - box.left);
+    if (shift === 0) return;
+    el.style.translate = `calc(-50% - ${shift}px) 0`;
+    el.style.setProperty("--tooth", `calc(50% + ${shift}px)`);
+  }, []);
+  return (
+    <span ref={ref} aria-hidden="true" className={`whotag${told ? " told" : ""}`}
+      style={{ zIndex: z }} onAnimationEnd={onDone}>{name}</span>
+  );
+}
 
 const inColumn = (
   at: { start: number; count: number; member: string } | null,
@@ -81,6 +109,15 @@ export function WhoHadWhat({
   // than cut each other off; numbered so the newest is on top.
   const [tapped, setTapped] = useState<{ member: string; row: number; n: number }[]>([]);
   const taps = useRef(0);
+  // A finger that starts a scroll within `TAG_DELAY_MS` is cancelled before
+  // its tag shows; a tap shows one on the click anyway.
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const press = (at: { member: string; row: number } | null) => {
+    clearTimeout(pressTimer.current);
+    if (at) pressTimer.current = setTimeout(() => setPressed(at), TAG_DELAY_MS);
+    else setPressed(null);
+  };
+  useEffect(() => () => clearTimeout(pressTimer.current), []);
   // Older bills are split into portions as the grid opens: **keep what was found
   // and put it back on the way out.**
   const opened = useRef<Pick<EntryDraft,
@@ -523,32 +560,25 @@ export function WhoHadWhat({
                       const held = inColumn(pending, line.start, m.id);
                       const aimed = inColumn(point, line.start, m.id);
                       const holding = pressed?.member === m.id && pressed.row === line.start;
-                      const edge = m.id === involvedMembers[involvedMembers.length - 1]?.id ? " end" : "";
                       return (
                         <td key={m.id} className="itemwho">
-                          {holding ? (
-                            <span aria-hidden="true" className={`whotag${edge}`}
-                              style={{ zIndex: 4 + taps.current + 1 }}>{m.name}</span>
-                          ) : null}
+                          {holding ? <WhoTag name={m.name} told={false} z={4 + taps.current + 1} /> : null}
                           {tapped.filter((t) => t.member === m.id && t.row === line.start).map((t) => (
-                            <span key={t.n} aria-hidden="true" className={`whotag told${edge}`}
-                              style={{ zIndex: 4 + t.n }}
+                            <WhoTag key={t.n} name={m.name} told={true} z={4 + t.n}
                               // Stopped: the row would read it as its refusal's flash ending.
-                              onAnimationEnd={(e) => {
+                              onDone={(e) => {
                                 e.stopPropagation();
                                 setTapped((was) => was.filter((w) => w.n !== t.n));
-                              }}>
-                              {m.name}
-                            </span>
+                              }} />
                           ))}
                           <button className={`itemcell${held ? " point-hold" : aimed ? pointClass : ""}`}
                             // Stopped here, or the refusal would read a pointer
                             // settling as its flash ending.
                             onAnimationEnd={(e) => { e.stopPropagation(); setPoint(null); }}
-                            onPointerDown={() => setPressed({ member: m.id, row: line.start })}
-                            onPointerUp={() => setPressed(null)}
-                            onPointerCancel={() => setPressed(null)}
-                            onPointerLeave={() => setPressed(null)}
+                            onPointerDown={() => press({ member: m.id, row: line.start })}
+                            onPointerUp={() => press(null)}
+                            onPointerCancel={() => press(null)}
+                            onPointerLeave={() => press(null)}
                             onClick={() => {
                               const n = ++taps.current;
                               setTapped((was) => [...was, { member: m.id, row: line.start, n }]);

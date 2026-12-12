@@ -32,8 +32,10 @@ the scroller is `width: 100%` plus `position: sticky; left: 0` — inside a
 scroller that is the *visible* width, so it is one screenful, pinned; a sentence
 in a `colSpan` cell would wrap at the table's width instead.
 The last chip still lit is disabled: somebody is always there. A finger
-on a cell raises the person's name over it (`.whotag`), held for a beat after
-the tap and then faded, each tap's its own so quick ones overlap — the press tile is under the thumb, so *whose tick
+resting 100ms on a cell raises the person's name over it (`WhoTag`), so a
+scroll starting sooner raises none; a tap raises one anyway, held for a beat
+and then faded, each tap's its own so quick ones overlap. One that would run
+off the edge is pulled in, its tooth still over the cell — the press tile is under the thumb, so *whose tick
 was that* is said above it. Inking the column's initial was tried and
 dropped: it answered where the eye wasn't. A member removed since the bill was saved has no chip, and leaves it.
 A quick split's chips press nothing and have no eyebrow (`fixedTable`): its

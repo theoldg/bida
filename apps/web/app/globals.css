@@ -931,9 +931,8 @@ a.mysum { transition: background-image .2s ease, color .8s ease }
 .whotag { position: absolute; left: 50%; bottom: calc(100% - 6px); translate: -50% 0; z-index: 4;
   background: var(--ink); color: var(--paper); font-size: var(--fs-caption); font-weight: 600;
   padding: 4px 8px; border-radius: var(--r-s); white-space: nowrap; pointer-events: none }
-.whotag::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -4px;
+.whotag::after { content: ""; position: absolute; left: var(--tooth, 50%); top: 100%; margin-left: -4px;
   border: 4px solid transparent; border-top-color: var(--ink) }
-.whotag.end { left: auto; right: 4px; translate: none }
 @keyframes whotag { 0%, 45% { opacity: 1 } 100% { opacity: 0 } }
 .whotag.told { animation: whotag .7s ease-in forwards }
 
