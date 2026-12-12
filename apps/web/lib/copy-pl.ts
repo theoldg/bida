@@ -803,8 +803,18 @@ export const pl: Copy = {
     showPortions: (n) => `Pokaż ${n} ${byCount(n, "porcję", "porcje", "porcji")} po kolei`,
     openItem: (label, n) => `${label}: pokaż ${n} ${byCount(n, "porcję", "porcje", "porcji")} po kolei`,
     mergeBack: "Pokaż jako jedną pozycję",
-    splitDiscounts: (n) => `Pokaż ${n} ${byCount(n, "zniżkę", "zniżki", "zniżek")} po kolei`,
-    mergeDiscounts: (n) => `Pokaż ${n} ${byCount(n, "zniżkę", "zniżki", "zniżek")} jako jedną kwotę`,
+    fold: {
+      discount: {
+        name: "Zniżki",
+        split: (n) => `Pokaż ${n} ${byCount(n, "zniżkę", "zniżki", "zniżek")} po kolei`,
+        merge: (n) => `Pokaż ${n} ${byCount(n, "zniżkę", "zniżki", "zniżek")} jako jedną kwotę`,
+      },
+      charge: {
+        name: "Opłaty",
+        split: (n) => `Pokaż ${n} ${byCount(n, "opłatę", "opłaty", "opłat")} po kolei`,
+        merge: (n) => `Pokaż ${n} ${byCount(n, "opłatę", "opłaty", "opłat")} jako jedną kwotę`,
+      },
+    },
     mergeItem: (label, n) =>
       `${label}: pokaż ${n} ${byCount(n, "porcję", "porcje", "porcji")} jako jedną pozycję`,
     // Who had a line is said with a colon, so no past tense agrees with a name.

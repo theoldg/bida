@@ -34,6 +34,8 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-12* — "Gentle wash on hold", then "more inked", then "maybe wash is the wrong term … fully inked". Three corrections while the shots were still building: send the first photo early, and take the owner's later word over the earlier one.
+
 - *2026-12-12* — "Find which endpoint is slow with wrangler tail", then "there's probably no real traffic at all". Right: an hour of tail would have caught nothing. The answer was making traffic on dev and reading CPU per request: only the push grew with what it carried.
 
 - *2026-12-12* — "Swap the server side vertex key for this free plan gemini one on dev". A swap of a secret was also a code change: one curl each way showed the key refused on Vertex, so the host had to move first. Test a key against what will call it before writing it anywhere.
@@ -66,8 +68,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
   pushed", then "btw this is for android". The first fix was real but on dev;
   the platform pointed at the notification tap. Ask which phone before
   theorising — I'd spent a turn on iOS's habits.
-
-- *2026-11-30* — "Analyze this group … see what usage patterns you find".
-  Unsealed it in a scratch script, joined nothing, built nothing. The edits
-  were the richest seam: every correction someone made by hand is a place the
-  app guessed wrong, already marked.

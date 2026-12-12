@@ -31,7 +31,10 @@ opaque background restated wherever a row state sets one (`tr.part td` outranks
 the scroller is `width: 100%` plus `position: sticky; left: 0` — inside a
 scroller that is the *visible* width, so it is one screenful, pinned; a sentence
 in a `colSpan` cell would wrap at the table's width instead.
-The last chip still lit is disabled: somebody is always there. A member removed since the bill was saved has no chip, and leaves it.
+The last chip still lit is disabled: somebody is always there. A finger
+landing in a column inks that column's initial up top at once, and it fades
+back slowly once let go (`.whohead`) — the press tile is under the thumb, so
+the answer to *whose tick was that* is said where the thumb isn't. A member removed since the bill was saved has no chip, and leaves it.
 A quick split's chips press nothing and have no eyebrow (`fixedTable`): its
 people are changed on `/quick` behind, so they are only the key to the
 initials, drawn flat. Back there keeps the ticks; somebody taken off the list
@@ -101,11 +104,12 @@ sits in the table rather than in the footer below it, because it explains
 those rows and the footer's line is what to do next. Neither is edited here:
 the typed bill is where a misread one is fixed, or an item read as one.
 
-**The deductions are kept apart, not summed.** They divide identically either
-way, so this is for the reader: "Discounts −9.25" cannot tell a two-for-one
-from a loyalty card. Several of them collapse into one row wearing the same
-`×N` the repeated items wear, and open into the names the bill printed —
-display only, since the rows aren't assignable either way. Each person's own copy of the bill names
+**Deductions and charges are kept apart, not summed.** They divide identically
+either way, so this is for the reader: "Discounts −9.25" cannot tell a
+two-for-one from a loyalty card. Several of a kind collapse into one row
+("Discounts", "Charges") wearing the same `×N` the repeated items wear, and
+open into the names the bill printed — display only, since the rows aren't
+assignable either way. Each person's own copy of the bill names
 them one by one too (`billCharges`, `receiptBreakdown`).
 
 Proportional is the reading [ADR-0016](decisions/0016-receipts.md) settles on,

@@ -1059,8 +1059,19 @@ const en = {
     showPortions: (n: number) => `Show the ${n} portions one by one`,
     openItem: (label: string, n: number) => `Show the ${n} ${label} portions one by one`,
     mergeBack: "Show as one line",
-    splitDiscounts: (n: number) => `Show the ${n} discounts one by one`,
-    mergeDiscounts: (n: number) => `Show the ${n} discounts as one figure`,
+    /** Several of one kind of extra, folded into one row. */
+    fold: {
+      discount: {
+        name: "Discounts",
+        split: (n: number) => `Show the ${n} discounts one by one`,
+        merge: (n: number) => `Show the ${n} discounts as one figure`,
+      },
+      charge: {
+        name: "Charges",
+        split: (n: number) => `Show the ${n} charges one by one`,
+        merge: (n: number) => `Show the ${n} charges as one figure`,
+      },
+    },
     mergeItem: (label: string, n: number) => `Show the ${n} ${label} portions as one line`,
     had: (name: string, label: string) => `${name} had ${label}`,
     hadAll: (name: string, label: string, n: number) => `${name} had all ${n} ${label}`,

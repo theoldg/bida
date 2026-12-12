@@ -923,6 +923,19 @@ a.mysum { transition: background-image .2s ease, color .8s ease }
 .staydates .hint { flex-basis: 100% }
 .staydates { flex-wrap: wrap }
 
+/* Whose column a finger is in, said by its initial up top where the thumb
+   isn't: the chip inks the moment a finger lands in its column and takes its
+   time coming back, so a quick tap is still seen — the press tile is under the
+   thumb, the answer isn't. */
+.itemtable th .whohead { display: block }
+.itemtable th .whohead > .avatar { transition: background-color .8s ease-out, border-color .8s ease-out, color .8s ease-out }
+.itemtable th .whohead.held > .avatar { background-color: var(--ink); border-color: var(--ink); color: var(--paper);
+  transition-duration: 0s }
+@keyframes whotap-a { 0%, 25% { background-color: var(--ink); border-color: var(--ink); color: var(--paper) } }
+@keyframes whotap-b { 0%, 25% { background-color: var(--ink); border-color: var(--ink); color: var(--paper) } }
+.itemtable th .whohead.tap-a > .avatar { animation: whotap-a 1s ease-out }
+.itemtable th .whohead.tap-b > .avatar { animation: whotap-b 1s ease-out }
+
 /* Pointing at where an answer could go in a run just opened. A state, not an
    animation: dimming freshly painted rows a beat later flickers. */
 .itemcell.point-hold .dot { opacity: .35 }
@@ -940,6 +953,7 @@ a.mysum { transition: background-image .2s ease, color .8s ease }
 /* No motion, only ink settling; clamped, the tap would answer with nothing. */
 @media (prefers-reduced-motion: reduce) {
   .itemcell.point-a .dot, .itemcell.point-b .dot { animation-duration: .5s !important }
+  .itemtable th :is(.whohead.tap-a, .whohead.tap-b) > .avatar { animation-duration: 1s !important }
 }
 
 /* ---- cards ---- */
@@ -1839,7 +1853,7 @@ dialog.photoview::backdrop { background: var(--view-bg) }
   .itemtable tr.flash-a .itemqty, .itemtable tr.flash-b .itemqty,
   .itemtable tr.flash-a td, .itemtable tr.flash-b td,
   .itemtable tr.flash-a .itemcell .dot.off, .itemtable tr.flash-b .itemcell .dot.off {
-    animation-duration: .6s !important }
+    animation-duration: 1s !important }
 }
 
 /* ---- balance bars ---- */

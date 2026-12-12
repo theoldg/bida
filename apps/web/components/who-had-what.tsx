@@ -73,7 +73,11 @@ export function WhoHadWhat({
   const seeded = useRef(false);
   const [seatedBy, setSeatedBy] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
-  const [openDiscounts, setOpenDiscounts] = useState(false);
+  const [openExtras, setOpenExtras] = useState<Set<"discount" | "charge">>(new Set());
+  // Which column a finger is on, and the last one a tap answered: the column's
+  // initial says whose tick it was, out where the thumb isn't covering it.
+  const [heldCol, setHeldCol] = useState<string | null>(null);
+  const [tapped, setTapped] = useState<{ member: string; n: number } | null>(null);
   // Older bills are split into portions as the grid opens: **keep what was found
   // and put it back on the way out.**
   const opened = useRef<Pick<EntryDraft,
@@ -290,11 +294,18 @@ export function WhoHadWhat({
     const minor = minorOf(c.amount);
     return minor === null || minor <= 0 ? [] : [{ label: said(c) || copy.items.extra.charge, minor }];
   });
-  // Display only — never written to the draft.
-  const discountTotal = discounts.reduce((sum, d) => sum + d.minor, 0);
-  const discountRows = discounts.length > 1 && !openDiscounts
-    ? [{ label: "", minor: discountTotal, of: discounts.length }]
-    : discounts.map((d) => ({ ...d, of: discounts.length > 1 ? discounts.length : 0 }));
+  // Display only — never written to the draft. Several of a kind fold into one
+  // row wearing ×N, as a repeated item does.
+  const folding = (kind: "discount" | "charge", list: { label: string; minor: number }[]) =>
+    list.length > 1 && !openExtras.has(kind)
+      ? [{ kind, label: "", minor: list.reduce((sum, d) => sum + d.minor, 0), of: list.length, first: true }]
+      : list.map((d, i) => ({ ...d, kind, of: list.length > 1 ? list.length : 0, first: i === 0 }));
+  const extraRows = [...folding("discount", discounts), ...folding("charge", charges)];
+  const toggleExtras = (kind: "discount" | "charge") => setOpenExtras((was) => {
+    const now = new Set(was);
+    if (now.has(kind)) now.delete(kind); else now.add(kind);
+    return now;
+  });
 
   const tipMinor = draft.receiptTip ? minorOf(draft.receiptTip) : null;
   const extraKinds: ExtraKind[] = [
@@ -444,8 +455,12 @@ export function WhoHadWhat({
                 <th />
                 {involvedMembers.map((m) => (
                   <th key={m.id}>
-                    <span className="avatar" style={{ width: 24, height: 24, fontSize: 10 }}>
-                      {labels.get(m.id)}
+                    <span onAnimationEnd={() => setTapped(null)}
+                      className={`whohead${heldCol === m.id ? " held" : ""}${
+                        tapped?.member === m.id ? (tapped.n % 2 ? " tap-a" : " tap-b") : ""}`}>
+                      <span className="avatar" style={{ width: 24, height: 24, fontSize: 10 }}>
+                        {labels.get(m.id)}
+                      </span>
                     </span>
                   </th>
                 ))}
@@ -514,11 +529,16 @@ export function WhoHadWhat({
                             // Stopped here, or the refusal would read a pointer
                             // settling as its flash ending.
                             onAnimationEnd={(e) => { e.stopPropagation(); setPoint(null); }}
-                            onClick={() => (run?.detailed
-                              ? openForEditing(line.start, line.count, m.id)
-                              : folded
-                                ? toggleRun(line.start, line.count, m.id, mark === "all")
-                                : toggleCell(line.start, m.id))}
+                            onPointerDown={() => setHeldCol(m.id)}
+                            onPointerUp={() => setHeldCol(null)}
+                            onPointerCancel={() => setHeldCol(null)}
+                            onPointerLeave={() => setHeldCol(null)}
+                            onClick={() => {
+                              setTapped((was) => ({ member: m.id, n: (was?.n ?? 0) + 1 }));
+                              if (run?.detailed) openForEditing(line.start, line.count, m.id);
+                              else if (folded) toggleRun(line.start, line.count, m.id, mark === "all");
+                              else toggleCell(line.start, m.id);
+                            }}
                             aria-pressed={mark === "some" ? "mixed" : mark === "all"}
                             aria-label={folded
                               ? (run?.detailed
@@ -539,49 +559,34 @@ export function WhoHadWhat({
                   </tr>
                 );
               })}
-              {discountRows.map((row, i) => (
-                <tr key={`off${i}`} className={discountRows.length > 1 ? "part" : undefined}>
-                  <td className="itemlabel">
-                    <div className="itemrow">
-                      <span className="itemtext">
-                        <span className="itemname">
-                          {row.label || copy.items.extra.discount}
+              {extraRows.map((row, i) => {
+                const opened = openExtras.has(row.kind);
+                const fold = copy.items.fold[row.kind];
+                return (
+                  <tr key={`${row.kind}${i}`} className={row.of > 1 && opened ? "part" : undefined}>
+                    <td className="itemlabel">
+                      <div className="itemrow">
+                        <span className="itemtext">
+                          <span className="itemname">{row.label || fold.name}</span>
+                          <span className="itemamount">{bare(row.minor, draft.currency)}</span>
                         </span>
-                        <span className="itemamount">{bare(row.minor, draft.currency)}</span>
-                      </span>
-                      {row.of > 1 && (openDiscounts ? i === 0 : true) ? (
-                        <button className={`itemfold${openDiscounts ? " on" : ""}`}
-                          onClick={() => setOpenDiscounts((was) => !was)}
-                          title={openDiscounts
-                            ? copy.items.mergeDiscounts(row.of) : copy.items.splitDiscounts(row.of)}
-                          aria-label={openDiscounts
-                            ? copy.items.mergeDiscounts(row.of) : copy.items.splitDiscounts(row.of)}
-                          aria-expanded={openDiscounts}>
-                          ×{row.of}<Icon name={openDiscounts ? "merge" : "split"} size={12} />
-                        </button>
-                      ) : null}
-                    </div>
-                  </td>
-                  {involvedMembers.map((m) => (
-                    <td key={m.id}><span className="itemcell ghost"><span className="dot" /></span></td>
-                  ))}
-                </tr>
-              ))}
-              {charges.map((row, i) => (
-                <tr key={`on${i}`}>
-                  <td className="itemlabel">
-                    <div className="itemrow">
-                      <span className="itemtext">
-                        <span className="itemname">{row.label}</span>
-                        <span className="itemamount">{bare(row.minor, draft.currency)}</span>
-                      </span>
-                    </div>
-                  </td>
-                  {involvedMembers.map((m) => (
-                    <td key={m.id}><span className="itemcell ghost"><span className="dot" /></span></td>
-                  ))}
-                </tr>
-              ))}
+                        {row.of > 1 && row.first ? (
+                          <button className={`itemfold${opened ? " on" : ""}`}
+                            onClick={() => toggleExtras(row.kind)}
+                            title={opened ? fold.merge(row.of) : fold.split(row.of)}
+                            aria-label={opened ? fold.merge(row.of) : fold.split(row.of)}
+                            aria-expanded={opened}>
+                            ×{row.of}<Icon name={opened ? "merge" : "split"} size={12} />
+                          </button>
+                        ) : null}
+                      </div>
+                    </td>
+                    {involvedMembers.map((m) => (
+                      <td key={m.id}><span className="itemcell ghost"><span className="dot" /></span></td>
+                    ))}
+                  </tr>
+                );
+              })}
               <tr>
                 <td className="itemlabel">
                   <span className="itemname">
