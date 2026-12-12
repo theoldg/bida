@@ -45,8 +45,9 @@ describe("syncGroup", () => {
       name: "Marrakech", baseCurrency: "EUR", myName: "Theo",
     });
     const me = (await db().members.where("groupId").equals(groupId).toArray())[0]!;
-    // A fortnight offline: more ops queued than one push is allowed to carry.
-    for (let i = 0; i < 210; i++) {
+    // A fortnight offline: two full rounds and a partial one. Tied to the
+    // chunk, not a figure: 210 inserts outlasted vitest's 5s on a busy runner.
+    for (let i = 0; i < 2 * PUSH_CHUNK + 10; i++) {
       await addExpense(groupId, me.id, {
         description: `tagine ${i}`, occurredAt: 1, amountMinor: 1200, currency: "EUR",
         rateToBase: "1", paidBy: me.id,
