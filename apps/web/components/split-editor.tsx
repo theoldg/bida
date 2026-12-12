@@ -230,7 +230,7 @@ export function SplitEditor({ members, me, title, amountMinor, amountCurrency, s
                 <span className="rtitle" style={{ display: "block", fontSize: "var(--fs-body)" }}>
                   {m.name}{m.id === me ? <You /> : null}
                 </span>
-                <span className="rmeta" style={{ display: "block" }}>{meta}</span>
+                <span className={`rmeta${on && !typing ? " num" : ""}`} style={{ display: "block" }}>{meta}</span>
               </span>
             );
             const lead = { display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: 0 } as const;

@@ -32,6 +32,8 @@ export interface Described {
 
 export interface Detail {
   label: string;
+  /** Its values are figures, set in the money face where words are not. */
+  figure?: boolean;
   was?: string;
   now?: string;
   rows?: Row[];
@@ -42,6 +44,7 @@ type Values = { was?: string; now: string };
 interface Part {
   what: string;
   label: string;
+  figure?: boolean;
   diff?: Values;
   /** Where it reads differently on the labelled line. */
   line?: Values;
@@ -54,7 +57,9 @@ function assemble(parts: Part[], edited: string): Described {
   if (parts.length === 1) return { what: first.what, diff: first.diff, rows: first.rows };
   return {
     what: edited,
-    also: parts.map((p) => ({ label: p.label, ...(p.line ?? p.diff), ...(p.rows ? { rows: p.rows } : {}) })),
+    also: parts.map((p) => ({
+      label: p.label, ...(p.line ?? p.diff), ...(p.rows ? { rows: p.rows } : {}), ...(p.figure ? { figure: true } : {}),
+    })),
   };
 }
 
@@ -366,7 +371,7 @@ export function describe(
     if (amount) {
       const code = inBase ? currency : ownCurrency(rev.after);
       parts.push({
-        what: said.changedAmount(who), label: named.amount,
+        what: said.changedAmount(who), label: named.amount, figure: true,
         diff: { was: cash(amount.before, code), now: cash(amount.after, code) ?? "" },
       });
     }
@@ -383,7 +388,7 @@ export function describe(
     const intoBase = currencyChange && ownCurrency(rev.after) === currency;
     if (rate && !intoBase) {
       parts.push({
-        what: said.changedRate(who), label: named.rate,
+        what: said.changedRate(who), label: named.rate, figure: true,
         diff: { was: currencyChange ? undefined : text(rate.before), now: text(rate.after) ?? "" },
       });
     }

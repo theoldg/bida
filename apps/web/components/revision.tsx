@@ -134,8 +134,8 @@ export function RevisionEntry({ rev, first, context, linked = true }: {
           {d.also.map((a) => (
             <div key={a.label} className="alsoi">
               <span className="lbl">{a.label}</span>
-              {a.was !== undefined ? <span className="was">{a.was}</span> : null}
-              {a.now !== undefined ? <span className="now2">{a.now}</span> : null}
+              {a.was !== undefined ? <span className={`was${a.figure ? " num" : ""}`}>{a.was}</span> : null}
+              {a.now !== undefined ? <span className={`now2${a.figure ? " num" : ""}`}>{a.now}</span> : null}
               {a.rows?.length ? <Rows rows={a.rows} /> : null}
             </div>
           ))}

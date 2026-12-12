@@ -525,7 +525,7 @@ export function WhoHadWhat({
                           <span className="itemname">
                             {said(shown)}
                             {!folded && !part && item.quantity && item.quantity > 1 ? (
-                              <span className="itemqty"> ×{item.quantity}</span>
+                              <span className="itemqty num"> ×{item.quantity}</span>
                             ) : null}
                           </span>
                           {/* On the amount line: the label's line has a button and a name of any length. */}
@@ -638,7 +638,7 @@ export function WhoHadWhat({
                 <td className="itemlabel">
                   <span className="itemname">
                     {copy.items.extra.tip}
-                    {tipPercent !== null ? <span className="itemqty"> {copy.items.tipPercent(tipPercent)}</span> : null}
+                    {tipPercent !== null ? <span className="itemqty num"> {copy.items.tipPercent(tipPercent)}</span> : null}
                   </span>
                   <span className="tipfield">
                     {/* A bare input took "5.5.5" and kept showing it while the total dropped it. */}

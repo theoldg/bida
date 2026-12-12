@@ -379,7 +379,7 @@ suite("describe", () => {
       ],
     });
     expect(rest).toEqual([
-      { label: "Amount", was: "€100.00", now: "€120.00" },
+      { label: "Amount", was: "€100.00", now: "€120.00", figure: true },
       { label: "Description", was: "Beers", now: "Beers and chips" },
     ]);
   });
@@ -396,7 +396,7 @@ suite("describe", () => {
     });
 
     const [latest] = await described(groupId);
-    expect(latest!.also).toContainEqual({ label: "Amount", was: "€120.00", now: "€100.00" });
+    expect(latest!.also).toContainEqual({ label: "Amount", was: "€120.00", now: "€100.00", figure: true });
   });
 
   it("leaves a revision that changed one field with its own sentence", async () => {
@@ -419,7 +419,7 @@ suite("describe", () => {
     expect(latest!.said).toBe("Theo edited this income");
     expect(latest!.also).toEqual([
       { label: "Kind", was: "Expense", now: "Income" },
-      { label: "Amount", was: "€100.00", now: "€125.00" },
+      { label: "Amount", was: "€100.00", now: "€125.00", figure: true },
     ]);
   });
 
@@ -452,7 +452,7 @@ suite("describe", () => {
     const { groupId, theo, expenseId } = await expenseIn("EUR", "PLN");
     await editExpense(groupId, theo, expenseId, { currency: "USD", rateToBase: "0.92", amountMinor: 2_500 });
     let [latest] = await described(groupId);
-    expect(latest!.also!.find((a) => a.label === "Rate")).toEqual({ label: "Rate", now: "0.92" });
+    expect(latest!.also!.find((a) => a.label === "Rate")).toEqual({ label: "Rate", now: "0.92", figure: true });
 
     await editExpense(groupId, theo, expenseId, { currency: "EUR", rateToBase: "1" });
     [latest] = await described(groupId);

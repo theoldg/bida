@@ -227,7 +227,7 @@ export function RateChip({ rate, looking, className, ...rest }: {
   return (
     <button type="button" className={`chip ratechip${className ?? ""}`} {...rest}>
       <span className="at">{copy.rates.at}</span>{" "}
-      {rate !== undefined ? rateText(rate, RATE_CHIP_DIGITS)
+      {rate !== undefined ? <span className="num">{rateText(rate, RATE_CHIP_DIGITS)}</span>
         : looking ? <span className="spinner" aria-label={copy.rates.from.loading} />
           : <span className="bad">?</span>}
     </button>
