@@ -74,10 +74,10 @@ export function WhoHadWhat({
   const [seatedBy, setSeatedBy] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [openExtras, setOpenExtras] = useState<Set<"discount" | "charge">>(new Set());
-  // Which column a finger is on, and the last one a tap answered: the column's
-  // initial says whose tick it was, out where the thumb isn't covering it.
-  const [heldCol, setHeldCol] = useState<string | null>(null);
-  const [tapped, setTapped] = useState<{ member: string; n: number } | null>(null);
+  // The cell a finger is on, and the last one a tap answered: a tag over it
+  // names whose tick it is, above the thumb rather than under it.
+  const [pressed, setPressed] = useState<{ member: string; row: number } | null>(null);
+  const [tapped, setTapped] = useState<{ member: string; row: number; n: number } | null>(null);
   // Older bills are split into portions as the grid opens: **keep what was found
   // and put it back on the way out.**
   const opened = useRef<Pick<EntryDraft,
@@ -455,12 +455,8 @@ export function WhoHadWhat({
                 <th />
                 {involvedMembers.map((m) => (
                   <th key={m.id}>
-                    <span onAnimationEnd={() => setTapped(null)}
-                      className={`whohead${heldCol === m.id ? " held" : ""}${
-                        tapped?.member === m.id ? (tapped.n % 2 ? " tap-a" : " tap-b") : ""}`}>
-                      <span className="avatar" style={{ width: 24, height: 24, fontSize: 10 }}>
-                        {labels.get(m.id)}
-                      </span>
+                    <span className="avatar" style={{ width: 24, height: 24, fontSize: 10 }}>
+                      {labels.get(m.id)}
                     </span>
                   </th>
                 ))}
@@ -523,18 +519,30 @@ export function WhoHadWhat({
                       // stop: dimmed a beat later, it flickers.
                       const held = inColumn(pending, line.start, m.id);
                       const aimed = inColumn(point, line.start, m.id);
+                      const holding = pressed?.member === m.id && pressed.row === line.start;
+                      const told = !holding && tapped?.member === m.id && tapped.row === line.start;
                       return (
                         <td key={m.id} className="itemwho">
+                          {holding || told ? (
+                            // Keyed by the tap, so a second one replays the fade.
+                            <span key={told ? tapped.n : "held"} aria-hidden="true"
+                              // Stopped: the row would read it as its refusal's flash ending.
+                              onAnimationEnd={(e) => { e.stopPropagation(); setTapped(null); }}
+                              className={`whotag${told ? " told" : ""}${
+                                m.id === involvedMembers[involvedMembers.length - 1]?.id ? " end" : ""}`}>
+                              {m.name}
+                            </span>
+                          ) : null}
                           <button className={`itemcell${held ? " point-hold" : aimed ? pointClass : ""}`}
                             // Stopped here, or the refusal would read a pointer
                             // settling as its flash ending.
                             onAnimationEnd={(e) => { e.stopPropagation(); setPoint(null); }}
-                            onPointerDown={() => setHeldCol(m.id)}
-                            onPointerUp={() => setHeldCol(null)}
-                            onPointerCancel={() => setHeldCol(null)}
-                            onPointerLeave={() => setHeldCol(null)}
+                            onPointerDown={() => setPressed({ member: m.id, row: line.start })}
+                            onPointerUp={() => setPressed(null)}
+                            onPointerCancel={() => setPressed(null)}
+                            onPointerLeave={() => setPressed(null)}
                             onClick={() => {
-                              setTapped((was) => ({ member: m.id, n: (was?.n ?? 0) + 1 }));
+                              setTapped((was) => ({ member: m.id, row: line.start, n: (was?.n ?? 0) + 1 }));
                               if (run?.detailed) openForEditing(line.start, line.count, m.id);
                               else if (folded) toggleRun(line.start, line.count, m.id, mark === "all");
                               else toggleCell(line.start, m.id);

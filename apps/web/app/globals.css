@@ -923,18 +923,19 @@ a.mysum { transition: background-image .2s ease, color .8s ease }
 .staydates .hint { flex-basis: 100% }
 .staydates { flex-wrap: wrap }
 
-/* Whose column a finger is in, said by its initial up top where the thumb
-   isn't: the chip inks the moment a finger lands in its column and takes its
-   time coming back, so a quick tap is still seen — the press tile is under the
-   thumb, the answer isn't. */
-.itemtable th .whohead { display: block }
-.itemtable th .whohead > .avatar { transition: background-color .8s ease-out, border-color .8s ease-out, color .8s ease-out }
-.itemtable th .whohead.held > .avatar { background-color: var(--ink); border-color: var(--ink); color: var(--paper);
-  transition-duration: 0s }
-@keyframes whotap-a { 0%, 25% { background-color: var(--ink); border-color: var(--ink); color: var(--paper) } }
-@keyframes whotap-b { 0%, 25% { background-color: var(--ink); border-color: var(--ink); color: var(--paper) } }
-.itemtable th .whohead.tap-a > .avatar { animation: whotap-a 1s ease-out }
-.itemtable th .whohead.tap-b > .avatar { animation: whotap-b 1s ease-out }
+/* Whose tick a finger is making, named above the thumb rather than under it:
+   up at once while held, kept a beat after the tap, then gone. Over the
+   sticky head and the name column; the last column's is held inside the
+   screen's edge. */
+.whotag { position: absolute; left: 50%; bottom: calc(100% - 6px); translate: -50% 0; z-index: 4;
+  background: var(--ink); color: var(--paper); font-size: var(--fs-caption); font-weight: 600;
+  padding: 4px 8px; border-radius: var(--r-s); white-space: nowrap; pointer-events: none }
+.whotag::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -4px;
+  border: 4px solid transparent; border-top-color: var(--ink) }
+.whotag.end { left: auto; right: 4px; translate: none }
+.whotag.end::after { left: auto; right: 14px; margin-left: 0 }
+@keyframes whotag { 0%, 60% { opacity: 1 } 100% { opacity: 0 } }
+.whotag.told { animation: whotag 1.2s ease-in forwards }
 
 /* Pointing at where an answer could go in a run just opened. A state, not an
    animation: dimming freshly painted rows a beat later flickers. */
@@ -953,7 +954,7 @@ a.mysum { transition: background-image .2s ease, color .8s ease }
 /* No motion, only ink settling; clamped, the tap would answer with nothing. */
 @media (prefers-reduced-motion: reduce) {
   .itemcell.point-a .dot, .itemcell.point-b .dot { animation-duration: .5s !important }
-  .itemtable th :is(.whohead.tap-a, .whohead.tap-b) > .avatar { animation-duration: 1s !important }
+  .whotag.told { animation-duration: 1.2s !important }
 }
 
 /* ---- cards ---- */

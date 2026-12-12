@@ -32,9 +32,10 @@ the scroller is `width: 100%` plus `position: sticky; left: 0` — inside a
 scroller that is the *visible* width, so it is one screenful, pinned; a sentence
 in a `colSpan` cell would wrap at the table's width instead.
 The last chip still lit is disabled: somebody is always there. A finger
-landing in a column inks that column's initial up top at once, and it fades
-back slowly once let go (`.whohead`) — the press tile is under the thumb, so
-the answer to *whose tick was that* is said where the thumb isn't. A member removed since the bill was saved has no chip, and leaves it.
+on a cell raises the person's name over it (`.whotag`), held for a beat after
+the tap and then faded — the press tile is under the thumb, so *whose tick
+was that* is said above it. Inking the column's initial was tried and
+dropped: it answered where the eye wasn't. A member removed since the bill was saved has no chip, and leaves it.
 A quick split's chips press nothing and have no eyebrow (`fixedTable`): its
 people are changed on `/quick` behind, so they are only the key to the
 initials, drawn flat. Back there keeps the ticks; somebody taken off the list
