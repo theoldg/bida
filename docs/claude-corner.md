@@ -34,7 +34,7 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
-- *2026-12-13* — "The selection chips are too square compared to the rounded column headers". A screenshot cropped to two things means: match one to the other. The token was shared; the sizes weren't, so a pill, under the rounded look only.
+- *2026-12-13* — "The selection chips are too square compared to the rounded column headers". I rounded the chips; "selection" meant the inked marks in the grid. Shipped unasked; the reply: "show me screenshots before shipping". A word naming two things on screen: photograph both readings first.
 
 - *2026-12-12* — "Gentle wash on hold", then "more inked", then "maybe wash is the wrong term … fully inked". Then "ship the name tag and drop the initial header ink": the prototype beat the thing shipped. Photograph the alternatives beside what you ship.
 

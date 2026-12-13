@@ -2021,8 +2021,13 @@ dialog.photoview::backdrop { background: var(--view-bg) }
   --fs-title: 18px; --fs-heading: 21px; --fs-display: 28px;
 }
 :root[data-look="rounded"] :is(h1, h2, h3, h4) { font-weight: 800; letter-spacing: -.01em }
-:root[data-look="rounded"] :is(.paidby .incometag, .amtnote, .bar, .itemchip) { border-radius: 999px }
+:root[data-look="rounded"] :is(.paidby .incometag, .amtnote, .bar) { border-radius: 999px }
 :root[data-look="rounded"] .dot:not(.itemcell .dot) { border-radius: 50% }
+/* Who-had-what's marks round off like the avatars heading their columns. */
+:root[data-look="rounded"] .itemcell .dot { border-radius: 3px }
+:root[data-look="rounded"] .itemcell .dot.some::before,
+:root[data-look="rounded"] .itemcell .dot.some::after { border-radius: 2px }
+:root[data-look="rounded"] .itemcell.ghost .dot { border-radius: 50% }
 :root[data-look="rounded"] .seg button { border-radius: 8px }
 /* The split tabs as pills inside their strip: an underline under a rounded
    cell bent at its corners. A wash strong enough to find at a glance. */
