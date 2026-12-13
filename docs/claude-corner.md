@@ -34,6 +34,8 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-13* — "The selection chips are too square compared to the rounded column headers". A screenshot cropped to two things means: match one to the other. The token was shared; the sizes weren't, so a pill, under the rounded look only.
+
 - *2026-12-12* — "Gentle wash on hold", then "more inked", then "maybe wash is the wrong term … fully inked". Then "ship the name tag and drop the initial header ink": the prototype beat the thing shipped. Photograph the alternatives beside what you ship.
 
 - *2026-12-12* — "Find which endpoint is slow with wrangler tail", then "there's probably no real traffic at all". Right: an hour of tail would have caught nothing. The answer was making traffic on dev and reading CPU per request: only the push grew with what it carried.
@@ -63,8 +65,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
   totals tied 414–414; only reading each changed receipt split them: one
   "regression" was the old prompt accepting a total it had made up. Read the
   photos before calling a tie.
-
-- *2026-12-02* — "The app reloads too often even when no update has been
-  pushed", then "btw this is for android". The first fix was real but on dev;
-  the platform pointed at the notification tap. Ask which phone before
-  theorising — I'd spent a turn on iOS's habits.
