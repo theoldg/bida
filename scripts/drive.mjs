@@ -335,7 +335,9 @@ async function start() {
 
   const phone = async (who) => {
     if (!phones.has(who)) {
-      const ctx = await newPhone(browser, { permissions: ["clipboard-read", "clipboard-write"] });
+      // `DRIVE_SCALE` sharpens a `shot` for a person; the reader is the same at any scale.
+      const scale = Number(process.env.DRIVE_SCALE) || 1;
+      const ctx = await newPhone(browser, { permissions: ["clipboard-read", "clipboard-write"], deviceScaleFactor: scale });
       const page = await ctx.newPage();
       const noise = [];
       const offlineChatter = (text) => text.includes("ERR_INTERNET_DISCONNECTED");

@@ -46,7 +46,7 @@ through `/new` costs a command per person ([below](#looking-at-one-screen)).
 | `receipt <name> [photo]` · `receipt list` · `receipt off` | hand this phone a canned bill, so the next reading answers with it — a photograph or one typed in; a photo path rides it in place of a 1×1 blank, for looking at the crop and the photo kept |
 | `clipboard` | read what the page copied — how the invite link travels |
 | `file <path>` | answer the next file chooser with a file from disk, once — how an export from Splitwise or anywhere else reaches **Import a group** |
-| `shot [name]` | save a screenshot to `.drive/shots/` — for what words can't settle: colour, crowding, where the eye lands |
+| `shot [name]` | save a screenshot to `.drive/shots/` — for what words can't settle: colour, crowding, where the eye lands. At 1×; start with `DRIVE_SCALE=3` for one a person will look at |
 | `screen` · `wait <ms>` | look again, or give something time to settle |
 | `forget` | throw this phone away and start it factory-fresh |
 | `html [n]` | markup and computed style, for calibrating the reader |
