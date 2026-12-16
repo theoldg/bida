@@ -206,6 +206,10 @@ export function WhoHadWhat({
     // An animation removed mid-flight reports nothing: drop the point rather than
     // replay it on whatever opens next.
     setPoint(null);
+    // Same for a tag still fading over a portion: folded away, its cell never
+    // reports the end, and it would rise again when the run reopens.
+    const of = runs[start]?.of ?? 1;
+    setTapped((was) => was.filter((t) => start > t.row || t.row >= start + of));
     setOpen((was) => { const now = new Set(was); now.delete(start); return now; });
   };
   const showPortions = (start: number) =>
