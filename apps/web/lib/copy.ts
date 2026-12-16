@@ -1076,8 +1076,8 @@ const en = {
     had: (name: string, label: string) => `${name} had ${label}`,
     hadAll: (name: string, label: string, n: number) => `${name} had all ${n} ${label}`,
     sharedAll: (name: string, label: string, n: number) => `${name} shared the ${n} ${label}`,
-    hadSome: (name: string, label: string, n: number) =>
-      `${name} had some of the ${n} ${label}. Open the line to see which`,
+    hadSome: (name: string, label: string, on: number, n: number) =>
+      `${name} is on ${on} of the ${n} ${label}. Open the line to see which`,
     hadPortion: (name: string, label: string, index: number, of: number) =>
       `${name} had ${label}, portion ${index} of ${of}`,
     everyone: (label: string) => `${label}: everyone, or no one`,

@@ -75,7 +75,9 @@ items". So folding
 never throws away which portion was whose, and cannot move a cent
 either: three portions of 5.67/5.67/5.66 shared two ways do not round like one
 17.00 line. A folded run whose portions went to different people wears the
-split mark on everyone who had any of it, and a tap on one of those cells opens
+split mark on everyone who had any of it — counted, a pip a portion they are on
+(`SplitMark`): one whole, a pair, a triangle, a diamond for four and over, each
+smaller than the last — and a tap on one of those cells opens
 the line rather than guessing which portion it meant — the run is scrolled into
 view whole and the tapped column is pointed at
 ([design-system.md](design-system.md)). A run nobody is split across is the

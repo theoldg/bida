@@ -821,8 +821,8 @@ export const pl: Copy = {
     had: (name, label) => `${label} dla: ${name}`,
     hadAll: (name, label, n) => `Wszystkie ${n} × ${label} dla: ${name}`,
     sharedAll: (name, label, n) => `${n} × ${label} wspólnie, w tym: ${name}`,
-    hadSome: (name, label, n) =>
-      `Część z ${n} × ${label} dla: ${name}. Otwórz pozycję, żeby zobaczyć które`,
+    hadSome: (name, label, on, n) =>
+      `${on} z ${n} × ${label} dla: ${name}. Otwórz pozycję, żeby zobaczyć które`,
     hadPortion: (name, label, index, of) => `${label}, porcja ${index} z ${of}, dla: ${name}`,
     everyone: (label) => `${label}: wszyscy albo nikt`,
     share: (name) => `Udział: ${name}`,

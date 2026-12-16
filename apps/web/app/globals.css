@@ -851,12 +851,25 @@ a.mysum { transition: background-image .2s ease, color .8s ease }
 .itemwho > .itemcell .dot { position: relative }
 .itemcell .dot { width: 10px; height: 10px; border-radius: 0 }
 .itemcell.ghost .dot { width: 4px; height: 4px; background: var(--rule) }
-.itemcell .dot.some { background: none; position: relative }
-.itemcell .dot.some::before, .itemcell .dot.some::after {
-  content: ""; position: absolute; width: 6.5px; height: 6.5px;
-  background: var(--ink-2) }
-.itemcell .dot.some::before { top: 0; left: 0 }
-.itemcell .dot.some::after { bottom: 0; right: 0; box-shadow: -1px -1px 0 var(--card) }
+/* The split mark (`SplitMark`): a pip a portion, each smaller than the last
+   and cut out of the one under it — a square, a pair, a point-down triangle,
+   a diamond for four and over. It outgrows the cell's 10px rather than
+   cramming four pips into it. */
+.itemcell .dot.some { background: none; position: relative; width: var(--w); height: var(--h) }
+/* Pinned to the corner first: left to their static place, pips sit on the text line. */
+.itemcell .dot.some > i { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); background: var(--ink-2) }
+.itemcell .dot.some > i + i { box-shadow: 0 0 0 1px var(--card) }
+.itemcell .dot.some[data-n="1"] { --w: 10px; --h: 10px; --s: 10px }
+.itemcell .dot.some[data-n="2"] { --w: 12.4px; --h: 12.4px; --s: 8px }
+.itemcell .dot.some[data-n="2"] > i:nth-child(2) { left: 4.4px; top: 4.4px }
+.itemcell .dot.some[data-n="3"] { --w: 15.4px; --h: 11.2px; --s: 7px }
+.itemcell .dot.some[data-n="3"] > i:nth-child(2) { left: 8.4px }
+.itemcell .dot.some[data-n="3"] > i:nth-child(3) { left: 4.2px; top: 4.2px }
+.itemcell .dot.some[data-n="4"] { --w: 16.8px; --h: 15.8px; --s: 7px }
+.itemcell .dot.some[data-n="4"] > i:nth-child(1) { left: 4.9px }
+.itemcell .dot.some[data-n="4"] > i:nth-child(2) { top: 4.4px }
+.itemcell .dot.some[data-n="4"] > i:nth-child(3) { left: 9.8px; top: 4.4px }
+.itemcell .dot.some[data-n="4"] > i:nth-child(4) { left: 4.9px; top: 8.8px }
 .itemcell .dot.off { background: transparent }
 
 /* ---- who stayed when (components/stay-grid.tsx) ----
@@ -2025,8 +2038,9 @@ dialog.photoview::backdrop { background: var(--view-bg) }
 :root[data-look="rounded"] .dot:not(.itemcell .dot) { border-radius: 50% }
 /* Who-had-what's marks round off like the avatars heading their columns. */
 :root[data-look="rounded"] .itemcell .dot { border-radius: 3px }
-:root[data-look="rounded"] .itemcell .dot.some::before,
-:root[data-look="rounded"] .itemcell .dot.some::after { border-radius: 2px }
+:root[data-look="rounded"] .itemcell .dot.some > i { border-radius: 2px }
+:root[data-look="rounded"] .itemcell .dot.some[data-n="1"] > i { border-radius: 3px }
+:root[data-look="rounded"] .itemcell .dot.some[data-n="2"] > i { border-radius: 2.5px }
 :root[data-look="rounded"] .itemcell.ghost .dot { border-radius: 50% }
 :root[data-look="rounded"] .seg button { border-radius: 8px }
 /* The split tabs as pills inside their strip: an underline under a rounded

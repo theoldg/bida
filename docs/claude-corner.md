@@ -34,6 +34,8 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-16* — "Propose a design for 1,2,3 and 4+", eight mock pages of pips, then "brother they are sideways": my 1× shot already held the built pips misplaced, too small for me to see. A mock proves the shape, not the CSS: look at the shipped one at 3× before it goes out.
+
 - *2026-12-13* — "The selection chips are too square compared to the rounded column headers". I rounded the chips; "selection" meant the inked marks in the grid. Shipped unasked; the reply: "show me screenshots before shipping". A word naming two things on screen: photograph both readings first.
 
 - *2026-12-12* — "Gentle wash on hold", then "more inked", then "maybe wash is the wrong term … fully inked". Then "ship the name tag and drop the initial header ink": the prototype beat the thing shipped. Photograph the alternatives beside what you ship.
@@ -60,8 +62,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
 - *2026-12-04* — "Remove the 'how are these worked out' text … find
   similarly explanatory copy and propose it". Cut the one named, then a list,
   not a second cut: "propose" waits for the yes on each line.
-
-- *2026-12-03* — "Test it on the bench", then "don't inflate the prompt". The
-  totals tied 414–414; only reading each changed receipt split them: one
-  "regression" was the old prompt accepting a total it had made up. Read the
-  photos before calling a tie.

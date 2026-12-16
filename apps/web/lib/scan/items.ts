@@ -322,7 +322,8 @@ export function foldedLine(
   };
 }
 
-type RunMark = "some" | "all";
+/** All of it, or — on a run somebody is split across — how many of its portions they are on. */
+export type RunMark = "all" | { some: number };
 
 interface RunAssignment {
   detailed: boolean;
@@ -334,6 +335,6 @@ export function runAssignment(rows: readonly ReadonlySet<string>[]): RunAssignme
   for (const row of rows) for (const id of row) counts.set(id, (counts.get(id) ?? 0) + 1);
   const detailed = [...counts.values()].some((n) => n < rows.length);
   const marks = new Map<string, RunMark>();
-  for (const id of counts.keys()) marks.set(id, detailed ? "some" : "all");
+  for (const [id, n] of counts) marks.set(id, detailed ? { some: n } : "all");
   return { detailed, marks };
 }

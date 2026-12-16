@@ -259,7 +259,7 @@ Nunito's J and j hang left of where they start, so every bare field and every
 line cut with an ellipsis gets `.15em` of room inside, taken back by margin:
 a new one joins that list. The split tabs are pills on a 16% ink wash, not
 the underlined cell, and who-had-what's inked marks take 3px corners after the
-avatars heading their columns. The groups list sinks into its start tiles through
+avatars heading their columns, a split mark's pips less as they shrink. The groups list sinks into its start tiles through
 a blur rather than at a cut. A figure asks for
 `--f-mono` itself: under Classic one that forgot looks right, and comes out in
 Nunito under Rounded. Classic is every rule

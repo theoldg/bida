@@ -586,10 +586,10 @@ export function WhoHadWhat({
                               else if (folded) toggleRun(line.start, line.count, m.id, mark === "all");
                               else toggleCell(line.start, m.id);
                             }}
-                            aria-pressed={mark === "some" ? "mixed" : mark === "all"}
+                            aria-pressed={mark === "all" ? true : mark ? "mixed" : false}
                             aria-label={folded
                               ? (run?.detailed
-                                ? copy.items.hadSome(m.name, said(item), line.count)
+                                ? copy.items.hadSome(m.name, said(item), mark && mark !== "all" ? mark.some : 0, line.count)
                                 // "Leia had all 2" beside "Luke had all 2" reads
                                 // as four salads.
                                 : run && [...run.marks].some(([id, v]) => id !== m.id && v === "all")
@@ -598,7 +598,9 @@ export function WhoHadWhat({
                               : part
                                 ? copy.items.hadPortion(m.name, said(item), part.index, part.of)
                                 : copy.items.had(m.name, said(item))}>
-                            <span className={`dot${mark === "some" ? " some" : mark ? "" : " off"}`} />
+                            {mark && mark !== "all"
+                              ? <SplitMark n={mark.some} />
+                              : <span className={`dot${mark ? "" : " off"}`} />}
                           </button>
                         </td>
                       );
@@ -694,5 +696,19 @@ export function WhoHadWhat({
         </ConfirmDialog>
       ) : null}
     </Screen>
+  );
+}
+
+/**
+ * The split mark: one pip a portion, each smaller and cut out of the last —
+ * a square, a pair, a triangle, then a diamond for four and over. One is the
+ * whole square, which is what a single portion of the run is.
+ */
+function SplitMark({ n }: { n: number }) {
+  const pips = Math.min(n, 4);
+  return (
+    <span className="dot some" data-n={pips}>
+      {Array.from({ length: pips }, (_, i) => <i key={i} />)}
+    </span>
   );
 }
