@@ -14,7 +14,8 @@ them tight — see [CLAUDE.md's doc upkeep rules](../CLAUDE.md#doc-upkeep).
 | [architecture.md](architecture.md) | Touching the shape of the system |
 | [data-model.md](data-model.md) | Touching entities, money, splits, or the D1 schema |
 | [sync.md](sync.md) | Touching the op log or offline behaviour |
-| [frontend.md](frontend.md) | Writing UI: lists, pickers, copy, money fields — then one of: |
+| [frontend.md](frontend.md) | Writing UI: lists, pickers, money fields — then one of: |
+| ↳ [copy.md](copy.md) | Words a person reads, in English or Polish |
 | ↳ [entry.md](entry.md) | The entry form and screen: the draft, the split editor, Save, the keyboard's chain |
 | ↳ [history.md](history.md) | What history says, the clock's dot, a deleted entry's screen |
 | ↳ [navigation.md](navigation.md) | Routes, links, and the back button |

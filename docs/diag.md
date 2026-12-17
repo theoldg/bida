@@ -136,7 +136,7 @@ Under the Copy button, a chevron row to **Secret settings** (`/diag/secret`) —
 app's hidden settings, laid out as Advanced is: **Staś mode**, the switch that
 makes a scan insult whoever sent it a photo that isn't a receipt
 ([scan-worker.md](scan-worker.md#staś-mode)), and **Language**, the only way to
-Polish until it is finished ([frontend.md](frontend.md#every-word-in-libcopyts)),
+Polish until it is finished ([copy.md](copy.md)),
 its two buttons each named in its own language. They are off `/diag` rather
 than Settings because finding them should cost a long-press; the report still
 prints their state beside everything else this phone is doing.

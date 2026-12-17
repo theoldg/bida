@@ -233,12 +233,12 @@ for (const file of sources(join(ROOT, "apps/web/app")).concat(sources(join(ROOT,
 }
 
 // A server page is prerendered once, in English, and never drawn again on the
-// phone, so the language switch can't reach it (frontend.md). A layout may
+// phone, so the language switch can't reach it (copy.md). A layout may
 // still read `copy` for its metadata, which is the link preview's.
 for (const file of sources(join(ROOT, "apps/web/app"))) {
   if (file.endsWith("layout.tsx")) continue;
   if (!/^\s*["']use client["']/.test(readFileSync(file, "utf8").replace(/^(\s*\/\/.*\n)*/, ""))) {
-    fail(file, `not "use client" — a server page stays in English whatever the language (frontend.md)`);
+    fail(file, `not "use client" — a server page stays in English whatever the language (copy.md)`);
   }
 }
 

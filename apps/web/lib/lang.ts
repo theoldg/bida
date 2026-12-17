@@ -1,4 +1,4 @@
-// Doc: docs/frontend.md#every-word-in-libcopyts
+// Doc: docs/copy.md
 /**
  * Which language the app speaks, in `localStorage` like the theme: `copy` is
  * picked once as the app loads, before any database could answer. Set only from

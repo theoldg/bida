@@ -1,4 +1,4 @@
-// Doc: docs/frontend.md#every-word-in-libcopyts
+// Doc: docs/copy.md
 import type { Copy } from "./copy";
 
 /**
