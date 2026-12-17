@@ -98,8 +98,8 @@ tells you everything that is broken.
 
 **A push asks first which docs you read.** It works out the docs the unpushed
 commits touch — each one they edit, and the one each changed file's `Doc:`
-line names (`scripts/lib/read-docs.mjs`; the corner aside, which `pnpm
-session` prints whole) — and refuses until `--read` names every one and
+line names, unless only the file's imports changed (`scripts/lib/read-docs.mjs`;
+the corner aside, which `pnpm session` prints whole) — and refuses until `--read` names every one and
 `--confirm` vouches for the rest of its checklist. Run bare, it prints both
 and the exact command to run once they are true. A doc it names that you have
 not read whole is one to read now, not to type in. Each doc a file's `Doc:`

@@ -180,7 +180,7 @@ const CHECKLIST = [
 function checklist(opts) {
   const changed = lines(git("diff", "--name-only", `${UPSTREAM}..HEAD`));
   const read = (f) => (existsSync(join(ROOT, f)) ? readFileSync(join(ROOT, f), "utf8") : null);
-  const touched = docsTouched(changed, read);
+  const touched = docsTouched(changed, read, (f) => git("show", `${UPSTREAM}:${f}`));
   const docs = touched.map((t) => t.doc);
   const named = parseRead(opts.read ?? "");
   const missing = docs.filter((d) => !named.has(d));

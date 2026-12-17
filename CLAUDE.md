@@ -9,7 +9,8 @@ session` prints it), then the doc your task points at.
 1. **Read every doc your change touches whole, before your first edit.** Top
    to bottom, never the paragraph a grep landed on: grep `docs/` to *find*
    which docs say anything about what you are changing, then read each of
-   those, with the one each changed file's `// Doc:` line names, whole —
+   those, with the one each changed file's `// Doc:` line names (a file whose
+   only change is its imports names none), whole —
    every line, never through `head`, a line range or an offset. A one-line
    task is no exemption; it is where this gets skipped. A fact read in
    pieces gets edited in one home and left stale in its others, and docs that

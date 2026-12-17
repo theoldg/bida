@@ -11,15 +11,20 @@
  */
 
 const DOC_LINE = /\bDoc:\s*(docs\/[\w./-]+?\.md)/g;
+const IMPORT = /^import\b[\s\S]*?["'][^"'\n]+["'];?[ \t]*$/gm;
+
+/** A file whose only change is to what it imports brings no doc in: a moved helper is no change of subject. */
+const withoutImports = (text) => text.replace(IMPORT, "").replace(/\n{2,}/g, "\n").trim();
 const EXEMPT = new Set(["docs/claude-corner.md"]);
 
 /**
  * `changed` is repo-relative paths; `read(path)` answers a file's text, or
- * null for one the change deleted. Each doc comes with the source files whose
+ * null for one the change deleted, and `before(path)` its text before the
+ * change, or null for one the change added. Each doc comes with the source files whose
  * `Doc:` line named it — none when the change edits the doc itself — so a doc
  * that made no sense to read points at the file holding two subjects.
  */
-export function docsTouched(changed, read) {
+export function docsTouched(changed, read, before = () => null) {
   const docs = new Map();
   const via = (doc) => docs.get(doc) ?? docs.set(doc, new Set()).get(doc);
   for (const path of changed) {
@@ -29,7 +34,10 @@ export function docsTouched(changed, read) {
     }
     if (!/\.(m?[jt]sx?|css|sh)$/.test(path)) continue;
     // The pointer sits at the head; a doc quoted further down is not the file's own.
-    const head = read(path)?.split("\n").slice(0, 8).join("\n") ?? "";
+    const now = read(path);
+    const was = before(path);
+    if (now !== null && was !== null && withoutImports(now) === withoutImports(was)) continue;
+    const head = now?.split("\n").slice(0, 8).join("\n") ?? "";
     for (const [, doc] of head.matchAll(DOC_LINE)) via(doc).add(path);
   }
   return [...docs].filter(([d]) => !EXEMPT.has(d)).sort(([a], [b]) => a.localeCompare(b))
