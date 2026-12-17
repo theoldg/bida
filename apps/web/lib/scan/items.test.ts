@@ -298,14 +298,14 @@ describe("runAssignment", () => {
   it("is detailed as soon as one person has some and not the others", () => {
     const { detailed, marks } = runAssignment(sets(["a"], ["b"]));
     expect(detailed).toBe(true);
-    expect([...marks]).toEqual([["a", { some: 1 }], ["b", { some: 1 }]]);
+    expect([...marks]).toEqual([["a", "some"], ["b", "some"]]);
   });
 
   it("marks the person who had all of a detailed run the same split way", () => {
     // Nothing in such a row may look like an ordinary assignment: none of it
     // can be tapped like one.
     const { marks } = runAssignment(sets(["a", "b"], ["a"], ["a"]));
-    expect([...marks]).toEqual([["a", { some: 3 }], ["b", { some: 1 }]]);
+    expect([...marks]).toEqual([["a", "some"], ["b", "some"]]);
   });
 });
 

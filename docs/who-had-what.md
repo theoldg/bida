@@ -75,12 +75,12 @@ items". So folding
 never throws away which portion was whose, and cannot move a cent
 either: three portions of 5.67/5.67/5.66 shared two ways do not round like one
 17.00 line. A folded run whose portions went to different people wears the
-split mark on everyone who had any of it — counted, a pip a portion they are on
-(`SplitMark`): one whole, a pair, a triangle, a diamond for four and over, each
-smaller than the last — and a tap on one of those cells opens
+split mark on everyone who had any of it, and a tap on one of those cells opens
 the line rather than guessing which portion it meant — the run is scrolled into
 view whole and the tapped column is pointed at
-([design-system.md](design-system.md)). A run nobody is split across is the
+([design-system.md](design-system.md)). One mark for every share, not a count:
+a pip a portion (`design/split-mark/`) was built and taken back, the plain pair
+reading better; the icons are kept for a later use. A run nobody is split across is the
 single line it is drawn as, and edits like one: the tap lands on every portion.
 A restored draft opens with every run folded, which is the compact reading of
 it. A line of more than `MAX_PORTIONS` (100) is never split: it stays one row
