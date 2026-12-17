@@ -180,17 +180,22 @@ const CHECKLIST = [
 function checklist(opts) {
   const changed = lines(git("diff", "--name-only", `${UPSTREAM}..HEAD`));
   const read = (f) => (existsSync(join(ROOT, f)) ? readFileSync(join(ROOT, f), "utf8") : null);
-  const docs = docsTouched(changed, read);
+  const touched = docsTouched(changed, read);
+  const docs = touched.map((t) => t.doc);
   const named = parseRead(opts.read ?? "");
   const missing = docs.filter((d) => !named.has(d));
   if (!missing.length && opts.confirm) return;
   say("push: the checklist first (CLAUDE.md, non-negotiable 1)\n");
   for (const item of CHECKLIST) say(`  [ ] ${item}`);
   say(`\n  The docs this push touches${docs.length ? "" : ": none"}`);
-  for (const d of docs) say(`    ${missing.includes(d) ? "✗" : "✓"} ${d}`);
+  for (const { doc, namedBy } of touched) {
+    say(`    ${missing.includes(doc) ? "✗" : "✓"} ${doc}${namedBy.length ? `  (named by ${namedBy.join(", ")})` : ""}`);
+  }
   const flags = [`--read ${docs.join(",") || '""'}`, "--confirm", opts.watch === false ? "--no-watch" : ""].filter(Boolean);
   stop(1, `\n  Read each unread one whole now. Then, if every line above is true:\n    pnpm push ${flags.join(" ")}\n`
-    + "  Not true yet? Fix it and commit first; nothing was pushed.");
+    + "  Not true yet? Fix it and commit first; nothing was pushed.\n"
+    + "  If reading one of them made no sense for this change, the file that named it holds two subjects:\n"
+    + "  read it anyway, and propose splitting that file to the owner.");
 }
 
 async function ship(opts) {
