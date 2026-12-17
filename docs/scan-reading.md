@@ -42,7 +42,7 @@ handed over as, and the names [typed over](receipt-scanning.md#typing-a-bill-in)
 line (`hasTranslation`), so never on a bill it called English, and **saved with
 the expense** (`receiptEnglish`): tapping it is an edit like any other, in the
 history, and every phone reads that bill the way it was left. A line the model left untranslated keeps its printed label rather than
-going blank. `billLabel` (`web/lib/scan/items.ts`) is the only place either is
+going blank. `billLabel` (`web/lib/scan/labels.ts`) is the only place either is
 chosen; the draft's own labels are never overwritten, or splitting a line would
 write the translation back as the bill's own words.
 

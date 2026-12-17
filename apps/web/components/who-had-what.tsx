@@ -13,10 +13,8 @@ import { revealWhole, scrollTarget, seekTarget } from "../lib/reveal";
 import { glide } from "../lib/seek";
 import { bare, distinctInitials, priced } from "../lib/format";
 import { receiptBill, type EntryDraft } from "../lib/draft";
-import {
-  billLabel, foldedLine, hasTranslation, portions, receiptTotalMinor, runAssignment,
-  unfoldAll,
-} from "../lib/scan/items";
+import { foldedLine, portions, receiptTotalMinor, runAssignment, unfoldAll } from "../lib/scan/items";
+import { billLabel, hasTranslation } from "../lib/scan/labels";
 
 /**
  * The floor under how long the pointed column stays faint, so a run already in

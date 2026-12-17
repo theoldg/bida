@@ -5,7 +5,8 @@ import { memberIdFor, newGroupSecret, receiptExtras, type SharedSplit } from "@b
 import { copy } from "./copy";
 import { receiptBill, type EntryDraft } from "./draft";
 import { bare } from "./format";
-import { billLabels, receiptTotalMinor, type MemberLine } from "./scan/items";
+import { receiptTotalMinor, type MemberLine } from "./scan/items";
+import { billLabels } from "./scan/labels";
 import { signal } from "./signal";
 
 /**

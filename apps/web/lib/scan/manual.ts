@@ -1,6 +1,7 @@
 // Doc: docs/receipt-scanning.md#typing-a-bill-in
 import { minorToDecimalString, parseMinor, type BillExtras, type ReceiptExtra, type ReceiptItem } from "@bida/core";
-import { billLabel, hasTranslation, MAX_PORTIONS, printedBill, unfoldAll } from "./items";
+import { MAX_PORTIONS, printedBill, unfoldAll } from "./items";
+import { billLabel, hasTranslation } from "./labels";
 
 /**
  * What a line does to the money: an item is had by somebody; a discount and a

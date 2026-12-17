@@ -10,7 +10,8 @@ import {
 } from "@bida/core";
 import { kindOf, type EntryKind } from "./entry-kind";
 import { dateInputValue } from "./format";
-import { billExtrasIn, billLabels, receiptBreakdown, receiptTotalMinor, type MemberLine } from "./scan/items";
+import { receiptBreakdown, receiptTotalMinor, type MemberLine } from "./scan/items";
+import { billExtrasIn, billLabels } from "./scan/labels";
 import { clearScan } from "./scan/live";
 import { signal } from "./signal";
 
