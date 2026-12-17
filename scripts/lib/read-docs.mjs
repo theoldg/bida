@@ -15,6 +15,7 @@ const IMPORT = /^import\b[\s\S]*?["'][^"'\n]+["'];?[ \t]*$/gm;
 
 /** A file whose only change is to what it imports brings no doc in: a moved helper is no change of subject. */
 const withoutImports = (text) => text.replace(IMPORT, "").replace(/\n{2,}/g, "\n").trim();
+export const importsOnly = (now, was) => now !== null && was !== null && withoutImports(now) === withoutImports(was);
 const EXEMPT = new Set(["docs/claude-corner.md"]);
 
 /**
@@ -36,7 +37,7 @@ export function docsTouched(changed, read, before = () => null) {
     // The pointer sits at the head; a doc quoted further down is not the file's own.
     const now = read(path);
     const was = before(path);
-    if (now !== null && was !== null && withoutImports(now) === withoutImports(was)) continue;
+    if (importsOnly(now, was)) continue;
     const head = now?.split("\n").slice(0, 8).join("\n") ?? "";
     for (const [, doc] of head.matchAll(DOC_LINE)) via(doc).add(path);
   }
@@ -50,4 +51,47 @@ export function parseRead(list) {
     .map((d) => d.replace(/#.*$/, ""))
     .map((d) => (d.startsWith("docs/") ? d : `docs/${d}`))
     .map((d) => (d.endsWith(".md") ? d : `${d}.md`)));
+}
+
+// Top-level only: a module's names are what a doc can mention; a local `line` is not one.
+const DECLARED = /^(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function\*?|class|interface|type|const|let|enum)\s+([A-Za-z_$][\w$]{3,})/;
+
+/**
+ * The names a diff (`git diff -U0`) declares, drops, or edits inside: each
+ * hunk's enclosing function, which git writes after its `@@`, and every name
+ * declared on a line it adds or removes. Tests are left out — a doc names
+ * what the app does, not how it is checked.
+ */
+export function namesChanged(diff, ignore = () => false) {
+  const names = new Set();
+  let skip = false;
+  for (const line of diff.split("\n")) {
+    if (line.startsWith("diff --git")) {
+      const path = line.match(/ b\/(.+)$/)?.[1] ?? "";
+      skip = !/\.(m?[jt]sx?)$/.test(path) || /\.test\.|\.test-helper\./.test(path) || ignore(path);
+      continue;
+    }
+    if (skip || line.startsWith("+++") || line.startsWith("---")) continue;
+    const head = line.match(/^@@[^@]*@@ ?(.*)$/);
+    const text = head ? head[1] : /^[+-]/.test(line) ? line.slice(1) : null;
+    const name = text?.match(DECLARED)?.[1];
+    if (name) names.add(name);
+  }
+  return [...names];
+}
+
+/**
+ * The other homes of a fact: docs naming, in backticks, something the diff
+ * changed. Asked of every doc but those already listed, since a fact left
+ * stale is in the doc nobody thought to open.
+ */
+export function docsNaming(names, docs, read, skip) {
+  const found = [];
+  for (const doc of docs) {
+    if (skip.has(doc) || EXEMPT.has(doc)) continue;
+    const text = read(doc) ?? "";
+    const hits = names.filter((n) => text.includes(`\`${n}\``) || text.includes(`\`${n}(`));
+    if (hits.length) found.push({ doc, names: hits.sort() });
+  }
+  return found;
 }

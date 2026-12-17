@@ -36,7 +36,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { mergeCorner } from "./lib/corner.mjs";
-import { docsTouched, parseRead } from "./lib/read-docs.mjs";
+import { docsNaming, docsTouched, importsOnly, namesChanged, parseRead } from "./lib/read-docs.mjs";
 import { report, watch } from "./lib/runs.mjs";
 import { ROOT } from "./lib/together.mjs";
 
@@ -180,7 +180,8 @@ const CHECKLIST = [
 function checklist(opts) {
   const changed = lines(git("diff", "--name-only", `${UPSTREAM}..HEAD`));
   const read = (f) => (existsSync(join(ROOT, f)) ? readFileSync(join(ROOT, f), "utf8") : null);
-  const touched = docsTouched(changed, read, (f) => git("show", `${UPSTREAM}:${f}`));
+  const before = (f) => git("show", `${UPSTREAM}:${f}`);
+  const touched = docsTouched(changed, read, before);
   const docs = touched.map((t) => t.doc);
   const named = parseRead(opts.read ?? "");
   const missing = docs.filter((d) => !named.has(d));
@@ -192,6 +193,12 @@ function checklist(opts) {
     say(`    ${missing.includes(doc) ? "✗" : "✓"} ${doc}${namedBy.length ? `  (named by ${namedBy.join(", ")})` : ""}`);
   }
   const flags = [`--read ${docs.join(",") || '""'}`, "--confirm", opts.watch === false ? "--no-watch" : ""].filter(Boolean);
+  const allDocs = lines(git("ls-files", "docs/*.md", "docs/**/*.md"));
+  const naming = docsNaming(namesChanged(git("diff", "-U0", `${UPSTREAM}..HEAD`) ?? "", (f) => importsOnly(read(f), before(f))), allDocs, read, new Set(docs));
+  if (naming.length) {
+    say("\n  Other docs naming what changed: check each still says it right (not required)");
+    for (const { doc, names } of naming) say(`    · ${doc}: ${names.join(", ")}`);
+  }
   stop(1, `\n  Read each unread one whole now. Then, if every line above is true:\n    pnpm push ${flags.join(" ")}\n`
     + "  Not true yet? Fix it and commit first; nothing was pushed.\n"
     + "  If reading one of them made no sense for this change, the file that named it holds two subjects:\n"

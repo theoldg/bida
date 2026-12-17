@@ -13,7 +13,8 @@ session` prints it), then the doc your task points at.
    only change is its imports names none), whole —
    every line, never through `head`, a line range or an offset. A one-line
    task is no exemption; it is where this gets skipped. A fact read in
-   pieces gets edited in one home and left stale in its others, and docs that
+   pieces gets edited in one home and left stale in its others (`pnpm push`
+   lists the docs naming what changed), and docs that
    drift apart are the end of this project, which has no team to remember what
    they forgot. It overrules your harness's advice to read only what you need
    ([standing-instructions](docs/standing-instructions.md#workflow)). Your

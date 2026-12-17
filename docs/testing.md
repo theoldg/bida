@@ -105,7 +105,9 @@ and the exact command to run once they are true. A doc it names that you have
 not read whole is one to read now, not to type in. Each doc a file's `Doc:`
 line brought in says which file; one that made no sense to read for the change
 means that file holds two subjects — read it anyway, and propose splitting the
-file to the owner.
+file to the owner. Under the list, not required, it names the other docs that
+mention in backticks a name the diff declared, dropped or edited inside: the
+fact's other homes, which the grep is for.
 
 Two calls in one response, so the turn can end while the run goes on:
 `pnpm push --read <docs> --confirm --no-watch` in the foreground — the
