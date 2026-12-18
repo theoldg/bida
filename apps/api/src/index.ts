@@ -22,6 +22,7 @@ import { MAX_SPLIT_SEALED, deleteSplit, getSplit, isSplitId, putSplit } from "./
 import {
   PHOTO_BUDGETS, commitPhoto, deleteGroupPhotos, deletePhoto, giveBack, isPhotoId, photoKey, reservePhoto,
 } from "./photos";
+import { MAX_REPORT_BYTES, REPORT_BUDGETS, bookReport, newReportId, reportKey } from "./reports";
 
 /** Ops arrive and leave sealed; nothing here can read one (ADR-0036). */
 type Env = {
@@ -403,6 +404,35 @@ app.delete("/api/groups/:id/photos/:photo", async (c) => {
     throw err;
   }
   return c.json({ deleted: true });
+});
+
+/**
+ * A `/diag` report the phone was asked to send (docs/diag.md#sending-a-report):
+ * plain text, readable here, gone after 30 days. Answers the code the person
+ * reads out.
+ */
+app.post("/api/reports", async (c) => {
+  const bucket = c.env.PHOTOS;
+  if (!bucket) return c.json({ error: "this server keeps no reports" }, 503);
+  const declared = Number(c.req.header("content-length") ?? NaN);
+  if (!Number.isFinite(declared)) return c.json({ error: "content-length required" }, 411);
+  if (declared > MAX_REPORT_BYTES) return c.json({ error: "report too large" }, 413);
+  const body = await c.req.text();
+  if (new TextEncoder().encode(body).length > MAX_REPORT_BYTES) return c.json({ error: "report too large" }, 413);
+  if (!body.startsWith("version: ")) return c.json({ error: "not a report" }, 400);
+
+  const budget = c.env.BIDA_ENV === "dev" ? REPORT_BUDGETS.dev : REPORT_BUDGETS.production;
+  let booked;
+  try {
+    booked = await bookReport(c.env.DB, budget, Date.now());
+  } catch (err) {
+    if (missingTable(err)) return c.json({ error: "this server keeps no reports" }, 503);
+    throw err;
+  }
+  if (!booked) return c.json({ error: "no more reports this month" }, 507);
+  const id = newReportId();
+  await bucket.put(reportKey(id), body, { httpMetadata: { contentType: "text/plain; charset=utf-8" } });
+  return c.json({ id });
 });
 
 /**

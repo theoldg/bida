@@ -51,6 +51,10 @@ server is now what holds confidentiality rather than just access.
   Metadata is the price of a server that can route at all.
 - **A kept photo is sealed like an op**, under the same content key
   ([photos.md](../photos.md)); the server learns its size and when it came.
+- **A `/diag` report someone chooses to send is kept readable**, for 30 days,
+  behind a dialog that says so ([diag.md](../diag.md#sending-a-report)): it
+  holds group ids and the last scans' lines, and is the one thing the server
+  stores that it can read. Nothing sends one without that tap.
 - **A receipt still leaves in the clear** — the scan is a passthrough to Gemini
   and the photograph is the thing being read
   ([scan-worker.md](../scan-worker.md#trust-and-what-were-accepting)). The about screen says so.

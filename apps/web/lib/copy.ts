@@ -84,12 +84,22 @@ const en = {
     what: {
       ask: "What is this page?",
       lead: "This is a hidden screen I use to fix bugs in the app. The report below stays"
-        + " on your phone, nothing sends it anywhere. If something breaks, tap ",
-      tail: " and send it to me. Also, congratulations, you’ve found Staś mode!",
+        + " on your phone unless you send it. If something breaks, tap ",
+      tail: " and send it to me, or Send to dev. Also, congratulations, you’ve found Staś mode!",
     },
     reading: "Reading…",
     copyAll: "Copy the report",
     copied: "Copied",
+    send: {
+      act: "Send to dev",
+      title: "Send the report?",
+      body: "It goes to my server, where I can read it for 30 days before it’s deleted. It holds"
+        + " what bida did on this phone: screens, timings, your phone and browser, group ids"
+        + " but never their links, and your last scanned bills.",
+      confirm: "Send",
+      sent: (code: string) => `Sent, code ${code}`,
+      failed: "Couldn’t send",
+    },
     secret: {
       title: "Secret settings",
       stas: "Staś mode",

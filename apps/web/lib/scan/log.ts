@@ -2,7 +2,7 @@
 /**
  * The last few readings, as the model returned them, for /diag. In
  * `localStorage` like the rest of the recorder; leaves the phone only when
- * somebody copies the report.
+ * somebody copies or sends the report.
  */
 import type { ScanResult } from "@bida/core";
 

@@ -1449,6 +1449,8 @@ dialog.scrim::backdrop { background: transparent }
 .diag-act { position: sticky; top: 0; z-index: 1; padding: 10px var(--gutter);
   background: var(--card); border-bottom: 1px solid var(--rule) }
 .diag-act .hint:first-child { margin-top: 0; margin-bottom: 9px }
+/* Equal halves as `.drow`'s are: two jobs, so two buttons, not a `.btn-pair`. */
+.diag-btns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px }
 
 /* Flush on the bar's bottom rule, as Settings' row is on the screen's foot. */
 .diag-link { margin-top: 10px; margin-bottom: -10px }

@@ -20,7 +20,7 @@ in the same viewer. Every phone in the group sees it; the server can't
 | `expense.attachmentIds` | the entry's own op | `[id]` while kept, `null` once not. One photo per entry |
 | the bytes | R2 `hajsik-photos` (dev `hajsik-photos-dev`), key `<groupId>/<id>` | sealed under the group's content key, the AAD `photo\n<group>\n<id>` (`sealPhoto`) |
 | `photos` (D1) | beside the ops | one row per object: group, id, sealed size — for deletion and the budget |
-| `photo_usage` (D1) | | `stored` (bytes held) and `writes:YYYY-MM` |
+| `photo_usage` (D1) | | `stored` (bytes held) and `writes:YYYY-MM`; sent reports' `reports:YYYY-MM` too ([diag.md](diag.md#sending-a-report)), which spend from the room these budgets leave |
 | `photos` (Dexie) | this phone only | the plain JPEG and what it owes the server: `upload`, `held`, `delete` |
 
 The attachment's ops are **quiet** (`isQuiet`): the history narrates the entry's

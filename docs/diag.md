@@ -129,8 +129,9 @@ Secrets are masked (`hideSecrets`); ids are not.
 Read it at **`/diag`** — long-press the app's name on the groups list. It is
 linked from nowhere; a diagnostics screen earns no room in a menu a person
 reads. Whoever lands here by accident gets a fold at its head, **What is this
-page?**, saying whose screen it is and that the report leaves the phone only
-when someone copies it — true because `lib/diag.ts` sends nothing; keep it so. The last five pages' timelines are kept in `localStorage`, each under
+page?**, saying whose screen it is and that the report stays on the phone
+unless someone copies or sends it — true because `lib/diag.ts` sends nothing,
+and the one sender is the button below; keep it so. The last five pages' timelines are kept in `localStorage`, each under
 its address (not a table — this has to work on the launch where IndexedDB is
 the broken thing), because the launch that hung is the launch you killed the
 app to escape, and a paste's `/join` is a page of its own beside the list.
@@ -160,3 +161,24 @@ line waits out its own two seconds after the one above. A new line in
 Five kept pages run to ~2,000 lines, and laying all of them out again on every
 2s refresh was what made the screen slow; a tick now redraws only the sections
 whose text changed.
+
+## Sending a report
+
+**Send to dev**, beside Copy, posts the report as it stands to `POST
+/api/reports` (`lib/send-report.ts`), after a dialog saying where it goes, for
+how long and what it holds. It is the one place the server keeps something it
+can read, so it is never sent without that tap
+([ADR-0036](decisions/0036-the-server-cannot-read-a-group.md)). The Worker
+(`apps/api/src/reports.ts`) stores it as `reports/<code>.txt` in the photos
+bucket and answers the eight-letter code, which the button then keeps for the
+person to read out. Capped at 256 KB a report and 2,000 a month (dev 200),
+counted globally in `photo_usage` (`reports:YYYY-MM`), and past either it
+refuses (413, 507). An R2 lifecycle rule deletes each after 30 days; it is the
+bucket's, not the deploy's, so it is set once per bucket:
+
+```bash
+cd apps/api
+npx wrangler r2 bucket lifecycle add hajsik-photos reports-30d reports/ --expire-days 30
+npx wrangler r2 bucket lifecycle add hajsik-photos-dev reports-30d reports/ --expire-days 30
+npx wrangler r2 object get hajsik-photos/reports/<code>.txt --remote --pipe   # reading one
+```

@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Body, Screen, Scroll, TopBar } from "@/components/chrome";
+import { ConfirmDialog } from "@/components/dialog";
 import { embedded } from "@/components/embedded";
 import { Icon } from "@/components/icons";
 import { writeClipboardText } from "@/lib/clipboard";
@@ -18,6 +19,7 @@ import { route } from "@/lib/group-link";
 import { useFlash } from "@/lib/hooks";
 import { ownKey } from "@/lib/scan/key";
 import { readingsReport } from "@/lib/scan/log";
+import { sendReport } from "@/lib/send-report";
 import { chosenLook } from "@/lib/look";
 import { stasMode } from "@/lib/scan/stas";
 import { VERSION } from "@/lib/version";
@@ -32,6 +34,9 @@ export default function DiagPage() {
   const [logs, setLogs] = useState<string[]>([]);
   const report = head === undefined ? undefined : `${[head, ...logs].join("\n\n")}\n`;
   const [copied, setCopied] = useFlash();
+  const [asking, setAsking] = useState(false);
+  const [sent, setSent] = useState<string>();
+  const [failed, setFailed] = useFlash();
   useEffect(() => {
     let alive = true;
     const build = async () => {
@@ -53,16 +58,23 @@ export default function DiagPage() {
           {/* Stuck to the top, not a `Foot`: `env(safe-area-inset-bottom)` reads
               0 on Android often enough to cut a foot button in half. */}
           <div className="diag-act">
-            <button type="button" className="btn btn-p" disabled={!report}
-              onClick={() => {
-                writeClipboardText(report ?? "").then(
-                  () => setCopied(true),
-                  // The report is already on screen to select.
-                  () => setCopied(false),
-                );
-              }}>
-              {copied ? copy.diag.copied : copy.diag.copyAll}
-            </button>
+            <div className="diag-btns">
+              <button type="button" className="btn btn-p" disabled={!report}
+                onClick={() => {
+                  writeClipboardText(report ?? "").then(
+                    () => setCopied(true),
+                    // The report is already on screen to select.
+                    () => setCopied(false),
+                  );
+                }}>
+                {copied ? copy.diag.copied : copy.diag.copyAll}
+              </button>
+              {/* Keeps its code once sent, at full ink: it is what the person reads out. */}
+              <button type="button" className="btn btn-s" disabled={!report}
+                onClick={() => { if (!sent) setAsking(true); }}>
+                {sent ? copy.diag.send.sent(sent) : failed ? copy.diag.send.failed : copy.diag.send.act}
+              </button>
+            </div>
             <Link className="setlink diag-link" href={route.diagSecret()}>
               {copy.diag.secret.title}
               <Icon name="chev" size={15} />
@@ -79,6 +91,19 @@ export default function DiagPage() {
           </div>
         </Scroll>
       </Body>
+      {asking ? (
+        <ConfirmDialog title={copy.diag.send.title} confirm={copy.diag.send.confirm}
+          onClose={() => setAsking(false)}
+          onConfirm={async () => {
+            // The report as it stands at the tap, not as the timer rewrites it.
+            const code = await sendReport(report ?? "").catch(() => undefined);
+            setAsking(false);
+            if (code) setSent(code);
+            else setFailed(true);
+          }}>
+          {copy.diag.send.body}
+        </ConfirmDialog>
+      ) : null}
     </Screen>
   );
 }

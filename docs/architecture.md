@@ -33,6 +33,8 @@ Cloudflare: ONE Worker ── static assets + Hono /api/*
                             PUT|GET|DELETE /groups/:id/photos/:p   a kept photo
                               └─ R2, sealed             (photos.md)
                             PUT|GET|DELETE /splits/:id  a quick split's link
+                            POST /reports               a /diag report, plain
+                              └─ R2, 30 days            (diag.md)
                             GET  /push/key · /health
                             GET  /rates/:from/:to       an entry's rate (?date= its day)
                             POST /tricount             somebody else's ledger
