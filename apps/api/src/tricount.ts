@@ -2,11 +2,12 @@
 /**
  * bunq's API is undocumented, so the three constants below are everything it
  * gates on, and worked against a real link — if this refuses, something moved.
+ * A 422 "Please update your app" is bunq retiring the version in USER_AGENT.
  */
 
 const BASE = "https://api.tricount.bunq.com/v1";
 
-const USER_AGENT = "com.bunq.tricount.android:RELEASE:7.0.7:3174:ANDROID:13:C";
+const USER_AGENT = "com.bunq.tricount.android:RELEASE:14.3.0:4160:ANDROID:13:C";
 
 /**
  * The one every published client sends; an untried value is one more way to fail
