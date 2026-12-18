@@ -150,6 +150,21 @@ says the precache is done, since a worker that never claims a first visit leaves
 newer one is waiting, a Reload (`app/settings`) — no card anywhere else. `checks/offline` holds pages open across a
 deploy: untouched, in use, and on a group through a quick and a long absence.
 
+## A wiped database comes back
+
+**Chrome can clear an installed app's IndexedDB, Cache Storage and worker
+together and leave its localStorage** — seen three times on one Android 10
+phone with `persist()` granted, which should rule eviction out; a cleaner app
+is the likelier hand. So every phone keeps `bida.carry` — each held group's link and
+who it is there, the iOS carry ([ios.md](ios.md#a-in-detail)) — and a start
+that finds no key at all saves and claims what it holds, as an icon launch
+would (`restoreCarried`, `components/carry-in.tsx`), before `KeepCarry` may
+write the carry again: a database that came back empty would write it empty.
+The ops come back from the server; only an edit never pushed is lost, and the
+claim is a new device's. `/diag` prints `carry:` and the restore's
+`carry.restore` note. Clearing site data takes localStorage too, so nothing
+comes back that the person cleared on purpose.
+
 ## Gotchas
 
 - **A cached response's URL is its cache key, not what was asked for.** Next

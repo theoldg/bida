@@ -30,7 +30,7 @@ in [product.md](product.md#deliberately-not-in-the-mvp), not work in progress.
 
 ## What is open
 
-Seven things: Next 16, unchecked on a phone; the ledger's windowing experiment, Polish, a quick split's link, a bill's charges on older phones, the add row filing when left, and a split by days. The visual review is closed
+Eight things: Next 16, unchecked on a phone; the ledger's windowing experiment, Polish, a quick split's link, a bill's charges on older phones, the add row filing when left, a split by days, and a wiped database restoring itself. The visual review is closed
 ([design-review.md](design-review.md)).
 
 - **A quick split goes out as a link** (ADR-0035), built, driven against a
@@ -48,6 +48,11 @@ Seven things: Next 16, unchecked on a phone; the ledger's windowing experiment, 
   [who-had-what.md](who-had-what.md#tip-charges-and-discounts)), on `dev` only:
   such a phone works a bill's amount out without them, and its next save of
   that entry writes it so. The owner's call before `main` moves.
+
+- **A wiped database restores itself from the carry**
+  ([pwa.md](pwa.md#a-wiped-database-comes-back)), on `dev`, driven headless by
+  deleting IndexedDB, caches and the worker; untried on the Android phone that
+  kept losing its groups, whose next wipe should show `carry.restore` on `/diag`.
 
 - **The add row files a name when it is left** ([frontend.md](frontend.md#names)),
   on `dev`, driven headless with no keyboard; untried on a phone, where the

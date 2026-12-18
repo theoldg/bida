@@ -48,8 +48,9 @@ was always possible. The claim makes an existing signal legible.
 - Zero auth code, zero email infrastructure, zero recovery flow, and onboarding
   is "tap this link".
 - **Losing the link loses the group** — now literally: nobody, us included, can
-  read a group without its secret. Mitigated by the local IndexedDB copy and a
-  "copy invite link" affordance, not by us storing anything for you.
+  read a group without its secret. Mitigated by the local copy — IndexedDB,
+  and the keys again in localStorage — and a "copy invite link" affordance,
+  not by us storing anything for you.
 - **On iPhone that local copy is weak.** A Safari tab evicts it after a week
   unused, and nothing without an account can carry it into the home-screen
   app, so onboarding there is a link *and* a choice about where to keep it

@@ -5,7 +5,7 @@
 
 import { keepNote } from "./diag";
 import { looksEmbedded } from "./embedded";
-import { formatInvites, type CarriedGroup } from "./group-link";
+import { formatInvites, parseInvites, type CarriedGroup } from "./group-link";
 import { signal } from "./signal";
 
 export type InstallOffer =
@@ -128,7 +128,10 @@ export function carriedManifest(base: WebManifest, carry: string, origin: string
 }
 
 const STATIC_MANIFEST = "/manifest.webmanifest";
-/** The tab's copy of `formatInvites(heldInvites())`, readable before IndexedDB is. */
+/**
+ * The phone's copy of `formatInvites(heldInvites())`: readable before IndexedDB
+ * is, and still there when a browser clears IndexedDB alone (`carriedHere`).
+ */
 const CARRY = "bida.carry";
 
 /**
@@ -147,9 +150,11 @@ export function manifestScript(base: WebManifest): string {
     + `}catch(e){}document.head.appendChild(l)})()`;
 }
 
-/** For the next load's manifest. Only an iOS tab needs this second copy. */
+/**
+ * For an iOS tab's next manifest, and on every phone for `restoreCarried`
+ * (docs/pwa.md#a-wiped-database-comes-back).
+ */
 export function keepCarried(groups: readonly CarriedGroup[]): void {
-  if (installOffer() !== "manual") return;
   const carry = formatInvites(groups);
   try {
     if ((localStorage.getItem(CARRY) ?? "") === carry) return;
@@ -159,6 +164,15 @@ export function keepCarried(groups: readonly CarriedGroup[]): void {
     return;
   }
   keepNote("install.carry", `${groups.length} groups, ${groups.filter((g) => g.me).length} named`);
+}
+
+/** What `keepCarried` last wrote; nothing where storage refuses. */
+export function carriedHere(): CarriedGroup[] {
+  try {
+    return parseInvites(localStorage.getItem(CARRY) ?? "");
+  } catch {
+    return [];
+  }
 }
 
 /** Safari won't read a swapped link, so only a reload fixes a stale one. */

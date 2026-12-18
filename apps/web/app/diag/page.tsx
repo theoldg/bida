@@ -12,6 +12,7 @@ import { db } from "@/lib/db/dexie";
 import { pullNotes, type PullNote } from "@/lib/db/stash";
 import { format, handoff, loadedAt, otherPages, slowSummary, timeline, watchSlow } from "@/lib/diag";
 import { embeddedApp } from "@/lib/embedded";
+import { carriedHere } from "@/lib/install";
 import { useFold } from "@/lib/fold";
 import { route } from "@/lib/group-link";
 import { useFlash } from "@/lib/hooks";
@@ -237,6 +238,9 @@ async function collect(): Promise<string> {
     say("ops", `NO ANSWER in ${PATIENCE_MS}ms — the database is not reading`);
   }
   say("db", `v${d.verno}, ${d.isOpen() ? "open" : "CLOSED"}`);
+  // localStorage's copy of the keys: what a wiped database comes back from.
+  const carried = carriedHere();
+  say("carry", `${carried.length} groups, ${carried.filter((g) => g.me).length} named`);
 
   for (const row of await unreadLine) {
     say("unreadable", `${row.count} op(s) in ${row.groupId} from seq ${row.fromSeq} — `

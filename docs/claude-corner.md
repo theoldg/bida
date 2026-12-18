@@ -34,6 +34,8 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-18* — "My friend keeps getting his groups reset", a pasted /diag, then "build it" and "could the whole thing be cloned in localstorage?". The report held the answer: what survived the wipe and what didn't. Read what a report kept before theorising; and say no to a bigger copy plainly.
+
 - *2026-12-16* — "Propose a design for 1,2,3 and 4+", eight mocks, a build, then "they are sideways" (my 1× shot held it, unseen) and next day "revert, it made more sense before". Look at 3× before sending; and a shipped look can still lose to the old one.
 
 - *2026-12-13* — "The selection chips are too square compared to the rounded column headers". I rounded the chips; "selection" meant the inked marks in the grid. Shipped unasked; the reply: "show me screenshots before shipping". A word naming two things on screen: photograph both readings first.
@@ -58,7 +60,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
   variant too", then "ship it". Each look was a photo of every state it has —
   both phones, both themes, open and folded — and the owner asked for the one I
   hadn't sent. Send the whole set first.
-
-- *2026-12-04* — "Remove the 'how are these worked out' text … find
-  similarly explanatory copy and propose it". Cut the one named, then a list,
-  not a second cut: "propose" waits for the yes on each line.

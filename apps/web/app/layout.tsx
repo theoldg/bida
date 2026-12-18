@@ -11,7 +11,7 @@ import { BodyScripts, HeadScripts } from "@/components/boot-scripts";
 import { copy } from "@/lib/copy";
 import { preview } from "@/lib/preview";
 import type { WebManifest } from "@/lib/install";
-import { CarryToHomeScreen } from "@/components/install";
+import { KeepCarry } from "@/components/install";
 import { EmbeddedGate, NotEmbedded } from "@/components/embedded";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -88,7 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="statusbar" aria-hidden="true" />
         <EmbeddedGate>
           <StartSync />
-          <CarryToHomeScreen />
+          <KeepCarry />
           {/* Every screen, including the two that carry no QueryBoundary. */}
           <ReadErrorBoundary>{children}</ReadErrorBoundary>
         </EmbeddedGate>

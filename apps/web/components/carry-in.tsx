@@ -1,6 +1,7 @@
 "use client";
 // Doc: docs/ios.md#the-in-app-browser--a-wall
 
+import { isDemo } from "@bida/core";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { claimIdentity, saveGroupKey } from "../lib/db/commands";
@@ -10,6 +11,7 @@ import { syncGroup } from "../lib/db/sync";
 import { keepNote } from "../lib/diag";
 import { markLaunched } from "../lib/first-frame";
 import { formatJoinLink, route, type CarriedGroup } from "../lib/group-link";
+import { carriedHere } from "../lib/install";
 import { launchPlan, launchedOnto } from "../lib/launch";
 
 /**
@@ -68,4 +70,30 @@ export function useCarryIn(invites: CarriedGroup[] | undefined, { handover = fal
     })();
     return () => { cancelled = true; };
   }, [invites, handover, router]);
+}
+
+/**
+ * A database that came back with no key while the carry did not: a browser
+ * clearing IndexedDB, its caches and the worker but not localStorage
+ * (docs/pwa.md#a-wiped-database-comes-back). Every carried group is saved and
+ * claimed as an icon launch would, and syncs back from the server. Only into
+ * no keys at all, and nothing un-forgets — `leftGroups` and `deletedGroups`
+ * still say no on a device that kept them.
+ */
+export async function restoreCarried(): Promise<void> {
+  const carried = carriedHere();
+  if (!carried.length) return;
+  try {
+    if ((await db().groupKeys.count()) > 0) return;
+    const device = await getDevice();
+    const gone = new Set([...(device.leftGroups ?? []), ...(device.deletedGroups ?? [])]);
+    const back = carried.filter((invite) => !gone.has(invite.groupId) && !isDemo(invite.groupId));
+    if (!back.length) return;
+    for (const invite of back) await saveGroupKey(invite.groupId, invite.secret);
+    for (const invite of back) if (invite.me) await claimIdentity(invite.groupId, invite.me);
+    keepNote("carry.restore", `${back.length} groups, ${back.filter((i) => i.me).length} named`);
+    for (const invite of back) syncGroup(invite.groupId).catch(() => {});
+  } catch {
+    // A database that won't answer is /diag's to say; the carry stays for the next start.
+  }
 }

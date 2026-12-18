@@ -3,6 +3,7 @@
 import { DEMO_GROUP_ID, isDemo } from "@bida/core";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { restoreCarried } from "./carry-in";
 import { DemoCard } from "./demo";
 import { Icon } from "./icons";
 import { copy } from "../lib/copy";
@@ -32,9 +33,16 @@ export function usePushPermission(): PushState {
   return useSyncExternalStore(subscribePushState, pushPermission, () => "unsupported" as const);
 }
 
-/** Mounted once, in the layout (`keepCarried`, docs/ios.md). */
-export function CarryToHomeScreen() {
-  return useInstallOffer() === "manual" ? <KeepCarried /> : null;
+/**
+ * Mounted once, in the layout: the carry is kept on every phone, and only once
+ * `restoreCarried` has had it — a wiped database would otherwise write it
+ * empty first (docs/pwa.md#a-wiped-database-comes-back).
+ */
+export function KeepCarry() {
+  const [restored, setRestored] = useState(false);
+  const ios = useInstallOffer() === "manual";
+  useEffect(() => { void restoreCarried().finally(() => setRestored(true)); }, []);
+  return restored ? <KeepCarried ios={ios} /> : null;
 }
 
 /**
@@ -47,19 +55,19 @@ async function carryThenInstall(first?: string): Promise<void> {
 }
 
 /**
- * Safari reads the manifest only at load, so a changed carry reloads on the
- * first harmless screen — and not while the shell is still being fetched,
+ * In an iOS tab, Safari reads the manifest only at load, so a changed carry
+ * reloads on the first harmless screen — and not while the shell is still being fetched,
  * where it would race the precache. Once per document: the effect can rerun
  * before a starved page has unloaded.
  */
 let reloading = false;
-function KeepCarried() {
+function KeepCarried({ ios }: { ios: boolean }) {
   const groups = useLive("carried", () => heldInvites(), []);
   const pathname = usePathname();
   useEffect(() => {
     if (!groups) return;
     keepCarried(groups);
-    if (!headIsStale() || !reloadCostsNothing(pathname) || !shellIsWarm()) return;
+    if (!ios || !headIsStale() || !reloadCostsNothing(pathname) || !shellIsWarm()) return;
     const typing = document.activeElement?.matches("input, textarea, [contenteditable]");
     if (typing || document.visibilityState !== "visible" || reloading) return;
     reloading = true;
@@ -67,7 +75,7 @@ function KeepCarried() {
     // `navigate`, and on the list one is a launch — a list restored by Back
     // reopened the group just left (lib/launch.ts).
     location.reload();
-  }, [groups, pathname]);
+  }, [groups, pathname, ios]);
   return null;
 }
 

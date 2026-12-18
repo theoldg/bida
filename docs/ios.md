@@ -95,7 +95,8 @@ standalone come from the `apple-*` tags either way.
    `app/layout.tsx`'s head, writes the link: the static one, except in an iOS
    tab holding groups, where it is a `blob:` whose `start_url` is the carry.
    IndexedDB can't answer in time, so it reads a copy in localStorage —
-   `bida.carry`, kept by `CarryToHomeScreen` in the layout, iOS tab only.
+   `bida.carry`, kept by `KeepCarry` in the layout — on every phone, since a
+   wiped database comes back from it too ([pwa.md](pwa.md#a-wiped-database-comes-back)).
 2. **The page URL, where it helps.** The banner still lands on `/install`
    with the same carry in the fragment, for an iOS that bookmarks the URL
    instead. It writes `bida.carry` first (`carryThenInstall`): the tutorial's
@@ -103,7 +104,7 @@ standalone come from the `apple-*` tags either way.
 
 **A group joined or named after the page loaded** leaves its head stale, and
 Safari won't read a swapped link. The link records what it was built with (`data-carry`); when that no
-longer matches, `CarryToHomeScreen` reloads the page — on the first screen where
+longer matches, `KeepCarry` reloads the page — on the first screen where
 nothing can be lost (`reloadCostsNothing`: the list, a group, balances, members,
 history, an entry, about), never mid-join or in a form, and never before the app shell is
 precached (`shellIsWarm`, [pwa.md](pwa.md)). Unlike the
@@ -161,8 +162,8 @@ Android included: it must get the static `start_url: "/"`, since it shares
 storage and needs none of this.
 
 Consequences: a group joined *after* the install still comes in by Paste link.
-Every secret the tab holds sits in its localStorage as well as IndexedDB, and
-in the home-screen bookmark — all on the phone that already holds them.
+Every secret the tab holds sits in its localStorage as well as IndexedDB (as on
+every phone), and in the home-screen bookmark — all on the phone that already holds them.
 If it doesn't, nothing is worse than before: the link is on the clipboard, and
 the empty app's Paste link tile is where it goes.
 
