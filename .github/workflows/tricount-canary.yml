@@ -26,6 +26,7 @@ jobs:
       - id: canary
         run: node --experimental-strip-types scripts/tricount-canary.mjs 2>&1 | tee canary.log; exit "${PIPESTATUS[0]}"
       # One open issue at a time: a weekly failure must not become a pile.
+      # Assigned to the owner, since an assignee is emailed whatever they watch.
       - if: failure() && steps.canary.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,5 +34,5 @@ jobs:
           title="Tricount import: bunq refuses our app version"
           open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq length)
           if [ "$open" = "0" ]; then
-            gh issue create --title "$title" --body "$(printf 'The weekly canary failed, so importing a Tricount link is broken in production.\n\n```\n%s\n```\n\nBump `USER_AGENT` in `apps/api/src/tricount.ts` (docs/import-export.md#reading-a-tricount-back).\n\nRun: %s' "$(cat canary.log)" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")"
+            gh issue create --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" --body "$(printf 'The weekly canary failed, so importing a Tricount link is broken in production.\n\n```\n%s\n```\n\nBump `USER_AGENT` in `apps/api/src/tricount.ts` (docs/import-export.md#reading-a-tricount-back).\n\nRun: %s' "$(cat canary.log)" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")"
           fi
