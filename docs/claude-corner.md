@@ -34,6 +34,8 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-18* — "Write a standalone JS script … any questions?" I read standalone as "no new dependency" and imported core; mid-turn: "make it a single file". When a word has a strict reading, ask that turn; the build cost twice what one question would have.
+
 - *2026-12-18* — "My friend keeps getting his groups reset", a pasted /diag, then "build it" and "could the whole thing be cloned in localstorage?". The report held the answer: what survived the wipe and what didn't. Read what a report kept before theorising; and say no to a bigger copy plainly.
 
 - *2026-12-16* — "Propose a design for 1,2,3 and 4+", eight mocks, a build, then "they are sideways" (my 1× shot held it, unseen) and next day "revert, it made more sense before". Look at 3× before sending; and a shipped look can still lose to the old one.
@@ -55,8 +57,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
 - *2026-12-07* — "Mock up … a more friendly look … don't commit", then "add a hidden setting … classic by default". A mock is edits to the real CSS and photos, not a page; the setting was the same edits put under one attribute, diffed against dev's photos to prove classic unmoved.
 
 - *2026-12-05* — "Go back to refusing opening the site in an in-app browser". Back meant the wall, not the old wall: the way out it had grown since — intent button, menu chip, the carry — moved onto it whole.
-
-- *2026-12-05* — "Make the install banner … inked", then "show me the folded
-  variant too", then "ship it". Each look was a photo of every state it has —
-  both phones, both themes, open and folded — and the owner asked for the one I
-  hadn't sent. Send the whole set first.

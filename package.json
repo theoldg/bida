@@ -1,6 +1,6 @@
 {
   "name": "bida",
-  "version": "1.8.47",
+  "version": "1.8.48",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -24,7 +24,8 @@
     "shots": "node scripts/shots.mjs",
     "readme-shots": "node scripts/readme-shots.mjs",
     "icons": "node scripts/icons.mjs",
-    "drive": "node scripts/drive.mjs"
+    "drive": "node scripts/drive.mjs",
+    "dump": "node scripts/dump.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.62.1",

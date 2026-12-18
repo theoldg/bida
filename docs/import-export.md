@@ -134,6 +134,20 @@ This narrows the "copying, not `navigator.share`" rule in `useInviteLink` —
 that was about a *link*, where the clipboard is the destination and the sheet
 is a detour. A file has no clipboard.
 
+### Off the server, by script
+
+`pnpm dump '<invite link>'` (or `<groupId> <secret>`) is the same group read
+from a terminal: it pulls the log from the link's own host, opens it with the
+key the link derives — which never leaves the machine, as on a phone
+([ADR-0036](decisions/0036-the-server-cannot-read-a-group.md)) — folds it, and
+prints the group, its members and every live entry, as JSON or, with `--csv`,
+one row per entry. **One file and Node alone** (`scripts/dump.mjs`), so it can
+be copied out and run anywhere, and its comments are the formats written out:
+link, keys, page, seal, op, fold, entities. Being a second reading of the log,
+it prints only what the log states — each split as written, never a balance,
+since a second copy of the rounding would drift from core by a cent. Balances
+are Export data's. An op it cannot open is counted on stderr and left out.
+
 ## The group as a spreadsheet
 
 `core/export.ts` writes **Splitwise's export shape** and no other:

@@ -25,7 +25,7 @@ in [product.md](product.md#deliberately-not-in-the-mvp), not work in progress.
 | **Searchable** | The ledger's search bar ([frontend.md](frontend.md#the-ledgers-search)) |
 | **Installable** | Install and join work on a real iPhone, names included; Android offered, in-app browsers refused, with the way out ([ios.md](ios.md), [pwa.md](pwa.md)) |
 | **Demoable** | `bida.bid/demo`, a keyless group that cannot sync, linked from nowhere ([product.md](product.md), [sync.md](sync.md#the-demo-group-has-no-key)) |
-| **Exportable** | One Splitwise-shaped CSV; Tricount imports it, and the share sheet hands it over from an iOS home-screen app ([import-export.md](import-export.md#getting-a-group-off-the-phone)) |
+| **Exportable** | One Splitwise-shaped CSV; Tricount imports it, and the share sheet hands it over from an iOS home-screen app ([import-export.md](import-export.md#getting-a-group-off-the-phone)); from a terminal, `pnpm dump` with a link prints its entries as JSON or CSV ([import-export.md](import-export.md#off-the-server-by-script)) |
 | **Importable** | A CSV or a Tricount link into a new group; the CSV round trip is driven and a real Tricount link works ([import-export.md](import-export.md#bringing-a-group-onto-the-phone)) |
 
 ## What is open
