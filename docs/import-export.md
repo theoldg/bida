@@ -301,6 +301,12 @@ because the base figures already import.
 pure and because an undocumented API is exactly the thing to keep one file wide
 ([above](#bringing-a-group-onto-the-phone)).
 
+**bunq retires old app versions**, and the Worker claims to be one
+(`USER_AGENT`): once refused, the handshake answers 422 "Please update your
+app" and every import fails. A weekly canary on `main` runs that handshake
+(`scripts/tricount-canary.mjs`) and opens an issue when it is refused; the fix
+is the version other Tricount clients have moved to.
+
 ### Writing a plan
 
 The plan's figures are base currency and passed the checksum, so

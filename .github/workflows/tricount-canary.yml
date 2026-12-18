@@ -1,0 +1,37 @@
+name: Tricount canary
+
+# Weekly: does bunq still accept the app version the Worker claims to be?
+# When it retires it, importing a tricount link breaks for everybody, and this
+# opens an issue saying so (scripts/tricount-canary.mjs). A schedule runs on
+# `main` only, so it checks what production ships.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  canary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+      # No pnpm: the canary is node built-ins and one file of the Worker's.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - id: canary
+        run: node --experimental-strip-types scripts/tricount-canary.mjs 2>&1 | tee canary.log; exit "${PIPESTATUS[0]}"
+      # One open issue at a time: a weekly failure must not become a pile.
+      - if: failure() && steps.canary.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Tricount import: bunq refuses our app version"
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq length)
+          if [ "$open" = "0" ]; then
+            gh issue create --title "$title" --body "$(printf 'The weekly canary failed, so importing a Tricount link is broken in production.\n\n```\n%s\n```\n\nBump `USER_AGENT` in `apps/api/src/tricount.ts` (docs/import-export.md#reading-a-tricount-back).\n\nRun: %s' "$(cat canary.log)" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")"
+          fi
