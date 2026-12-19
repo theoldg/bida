@@ -9,6 +9,7 @@ import {
 import { RateChip, RateDialog } from "@/components/rate-dialog";
 import { rateDayOf } from "@/lib/entry-rate";
 import { CurrencyPicker } from "@/components/currency-picker";
+import { barFloorMinor } from "@/lib/bar-floor";
 import { lookUpRate } from "@/lib/rates";
 import { keepSettleIn, settleIn, wantsFresh, type SettleIn } from "@/lib/settle-rate";
 import { Card, signClass } from "@/components/bits";
@@ -98,7 +99,9 @@ function Balances({ data }: { data: GroupData }) {
   // for. Stable, so the rest keep settle-up's own order.
   const mineFirst = [...transfers].sort((a, b) =>
     Number(b.from === me || b.to === me) - Number(a.from === me || a.to === me));
-  const widest = Math.max(1, ...rows.map((r) => Math.abs(balances.byMember[r.id] ?? 0)));
+  // Scaled to the largest balance, but never closer in than about €3: cents
+  // owed are a sliver, not a full bar.
+  const widest = Math.max(barFloorMinor(group.baseCurrency), ...rows.map((r) => Math.abs(balances.byMember[r.id] ?? 0)));
 
   return (
     <Scroll>
@@ -118,7 +121,6 @@ function Balances({ data }: { data: GroupData }) {
                   {net === 0 ? null : net > 0
                     ? <i className="c" style={{ width }} />
                     : <i className="d" style={{ width }} />}
-                  <span className="axis" />
                 </div>
               </div>
               <BalanceFigure net={net} currency={group.baseCurrency} />

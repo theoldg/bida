@@ -1878,7 +1878,6 @@ dialog.photoview::backdrop { background: var(--view-bg) }
 .bar i { position: absolute; top: 0; bottom: 0 }
 .bar i.c { background: var(--credit); left: 50% }
 .bar i.d { background: var(--debit); right: 50% }
-.axis { height: 100%; width: 2px; margin-left: -1px; background: var(--rule); position: absolute; left: 50%; top: 0 }
 
 /* ---- version-history timeline ---- */
 /* Drawn dot to dot, so the rail ends where the history begins. */

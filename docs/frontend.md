@@ -170,9 +170,12 @@ types into one: a rate is the other figure here with thousands in it. What may b
 exponent. The grouping itself is `groupDigits` in `lib/format.ts`, with
 `rateText` for the rates we *print*; both are pure and tested.
 
-The other place with real logic is the **balance bar** (around a centre axis,
-debit left, credit right), drawn inline on `/g/balances` beside its figure, set
-right so the digits stand in columns. Your row says "(you)" after the name
+The other place with real logic is the **balance bar** (debit left of the
+middle, credit right, no mark between), drawn inline on `/g/balances` beside
+its figure, set right so the digits stand in columns. The largest balance fills
+its half, but never one under about €5 in the group's currency
+(`lib/bar-floor.ts`, a table taken once from the feed, 20 zł or $5), so a few
+cents draw a sliver. Your row says "(you)" after the name
 rather than taking the wash other screens give yours. Everything else
 is ordinary markup; what more than one screen draws lives in
 `components/chrome.tsx` (the frame, plus `Blank` for a screen still waiting on
