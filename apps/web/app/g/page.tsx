@@ -347,7 +347,11 @@ const SettlementRow = memo(function SettlementRow({ settlement, gid, base, me, m
         className={`row entryrow ${myNet !== 0 ? "" : "notmine"}`} {...hold}>
         <div className="rmain">
           <div className="rtitle">
-            {copy.group.paidTo(from?.name ?? copy.unknown, to?.name ?? copy.unknown)}
+            {/* The settle rows' glyph, not the font's arrow; the words still say it. */}
+            {from?.name ?? copy.unknown}
+            <Icon name="arrow" size={15} className="rarrow" />
+            <span className="vh"> → </span>
+            {to?.name ?? copy.unknown}
           </div>
           <FitLine className="rmeta" options={transferMeta(settlement.note)} />
         </div>

@@ -298,6 +298,10 @@ smallest debtor first, into the smallest creditor who can absorb the whole
 debt, so owing a little means one transfer and only a debt too big for any
 single creditor is split.
 
+**A suggestion can be paid in another currency**, picked for the visit, its
+rate found as an entry's is, and Record writes the transfer in it. The figure
+is `amountWorth` (`core/money.ts`): converted once it can be a unit out, and
+the settle-up would leave a cent behind.
 
 ## D1 schema
 
@@ -375,15 +379,11 @@ CREATE TABLE photo_usage (key TEXT PRIMARY KEY, value INTEGER) WITHOUT ROWID;
 | `notices` | `id` | push notifications waiting for their ops to land, device-local like `groupKeys` — [notifications.md](notifications.md#how-it-works) |
 | `photos` | `id` | a kept photo's JPEG and what it owes the server, device-local — [photos.md](photos.md#sync) |
 
-**v8 declares all of it but `notices`**, which v9 adds with no upgrade;
-earlier versions are collapsed away. The v8 upgrade does one thing — re-arm every op as pending and reset each sync
-cursor — so a phone's log refills a server copy that was wiped for sealing
-([ADR-0036](decisions/0036-the-server-cannot-read-a-group.md)). v10 refolds
-every cached `receipt` row from its ops, for a fold that learned to read some
-of them as parts (`RECEIPT_MODE_SINCE`) — a cache is refolded only when a pull
-brings ops. v11 adds `[groupId+pending]`, so a group's waiting ops are counted
-and pushed by the index rather than by walking its log — an import leaves
-thousands.
+**v8 declares all of it but `notices` (v9).** v8 re-arms every op as pending
+so a phone refills a server wiped for sealing
+([ADR-0036](decisions/0036-the-server-cannot-read-a-group.md)); v10 refolds
+cached `receipt` rows (`RECEIPT_MODE_SINCE`) when a pull brings ops; v11 adds
+`[groupId+pending]`, since an import leaves thousands waiting.
 
 The materialised stores are a **cache**: if a migration gets confusing, drop
 them and re-fold from `ops`. Never migrate materialised data by hand — which is

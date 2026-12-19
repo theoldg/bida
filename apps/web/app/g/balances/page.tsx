@@ -3,8 +3,14 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import type { CurrencyCode, Transfer } from "@bida/core";
-import { Card, Eyebrow, signClass } from "@/components/bits";
+import {
+  amountWorth, latestRate, type CurrencyCode, type EntryRateSource, type Rate, type Transfer,
+} from "@bida/core";
+import { RateDialog } from "@/components/rate-dialog";
+import { rateDayOf } from "@/lib/entry-rate";
+import { CurrencyPicker } from "@/components/currency-picker";
+import { lookUpRate } from "@/lib/rates";
+import { Card, signClass } from "@/components/bits";
 import {
   BadLink, Body, Empty, QueryBoundary, Screen, Scroll, SupportFab, TopBar,
 } from "@/components/chrome";
@@ -70,7 +76,15 @@ function Balances({ data }: { data: GroupData }) {
   // Which suggested payment is being confirmed, if any — the card is the only
   // thing standing between a tap here and a write.
   const [settling, setSettling] = useState<Transfer | undefined>(undefined);
+  // What the payments are shown and recorded in: the group's own currency until
+  // somebody picks another, for this visit only.
+  const [payIn, setPayIn] = useState<PayIn | undefined>(undefined);
+  const [picking, setPicking] = useState(false);
+  const [askRate, setAskRate] = useState<string | undefined>(undefined);
   if (!group) return null;
+  const base = group.baseCurrency;
+  const shownIn = payIn?.code ?? base;
+  const inPay = (minor: number) => (payIn ? amountWorth(minor, base, payIn.code, payIn.rate) : minor);
   // **Everyone carrying a balance, not only current members.** A removed
   // member with a position is who you need to see, and dropping them makes the
   // bars stop summing to zero on screen.
@@ -128,8 +142,15 @@ function Balances({ data }: { data: GroupData }) {
         </div>
       ) : null}
 
-      <div className="pad" style={{ paddingTop: 10 }}>
-        <Eyebrow style={{ marginBottom: 9 }}>{copy.group.suggestedReimbursements}</Eyebrow>
+      <div className="suggesthead">
+        <span className="suggesttitle">{copy.group.suggestedReimbursements}</span>
+        {transfers.length > 0 ? (
+          <button type="button" className="chip suggestcur" aria-label={copy.form.currency} onClick={() => setPicking(true)}>
+            {shownIn}<Icon name="updown" size={11} className="pickmark" />
+          </button>
+        ) : null}
+      </div>
+      <div className="pad" style={{ paddingTop: 16 }}>
 
         {transfers.length === 0 ? (
           <Empty title={copy.group.allSquare} />
@@ -147,8 +168,11 @@ function Balances({ data }: { data: GroupData }) {
                 <span className="suggestname">{nameOf(t.from)}</span>
                 <Icon name="arrow" size={16} className="muted" />
                 <span className="suggestname">{nameOf(t.to)}</span>
-                <span className="bignum spacer" style={{ fontSize: "var(--fs-body)" }}>
-                  {money(t.amountMinor, group.baseCurrency)}
+                <span className="spacer suggestamts">
+                  <span className="bignum" style={{ fontSize: "var(--fs-body)" }}>
+                    {money(inPay(t.amountMinor), shownIn)}
+                  </span>
+                  {payIn ? <span className="sm">{money(t.amountMinor, base)}</span> : null}
                 </span>
                 <Icon name="chev" size={18} className="suggestchev" />
               </button>
@@ -158,13 +182,40 @@ function Balances({ data }: { data: GroupData }) {
       </div>
       <div className="fabclear" />
 
+      {picking ? (
+        <CurrencyPicker value={shownIn} first={[base]} used={data.currencies.map((c) => c.currency)}
+          onPick={(code) => {
+            if (code === base) { setPayIn(undefined); return; }
+            // The entry form's order (lib/entry-rate.ts): today's from the feed, else
+            // the group's latest in that currency, else ask.
+            void lookUpRate(group.id, code, base).then(
+              (r) => setPayIn({ code, rate: r.rate, source: "fetched" }),
+              () => {
+                const borrowed = latestRate([...data.expenses, ...data.settlements], data.rates, base, code);
+                if (borrowed) setPayIn({ code, rate: borrowed, source: "copied" });
+                else setAskRate(code);
+              });
+          }}
+          onClose={() => setPicking(false)} />
+      ) : null}
+
+      {askRate ? (
+        <RateDialog groupId={group.id} currency={askRate} base={base} day={rateDayOf(Date.now())}
+          current={undefined}
+          onSave={(rate, source) => { setPayIn({ code: askRate, rate, source }); setAskRate(undefined); }}
+          onClose={() => setAskRate(undefined)} />
+      ) : null}
+
       {settling && me ? (
-        <SettleDialog t={settling} groupId={group.id} actor={me} base={group.baseCurrency}
+        <SettleDialog t={settling} groupId={group.id} actor={me} base={base} payIn={payIn}
           nameOf={nameOf} onClose={() => setSettling(undefined)} />
       ) : null}
     </Scroll>
   );
 }
+
+/** Another currency to settle in, and what one of it is worth in the group's. */
+interface PayIn { code: string; rate: Rate; source: EntryRateSource }
 
 /**
  * A balance, or a payment, is the figure somebody types into a bank app, so a
@@ -219,25 +270,29 @@ function PaymentFigure({ minor, currency }: { minor: number; currency: CurrencyC
  * writes, and the only question is whether it happened. A different payment
  * is an ordinary entry, or an edit afterwards.
  */
-function SettleDialog({ t, groupId, actor, base, nameOf, onClose }: {
+function SettleDialog({ t, groupId, actor, base, payIn, nameOf, onClose }: {
   t: Transfer;
   groupId: string; actor: string; base: string;
+  payIn: PayIn | undefined;
   nameOf: (id: string) => string;
   onClose: () => void;
 }) {
   const from = nameOf(t.from);
   const to = nameOf(t.to);
+  const currency = payIn?.code ?? base;
+  const amountMinor = payIn ? amountWorth(t.amountMinor, base, payIn.code, payIn.rate) : t.amountMinor;
   return (
     <ConfirmDialog title={copy.group.recordTitle} confirm={copy.act.record}
       onConfirm={async () => {
         await recordSettlement(groupId, actor, {
           fromMember: t.from,
           toMember: t.to,
-          amountMinor: t.amountMinor,
-          currency: base,
-          // The suggestion is already in the group's own currency, so there is
-          // no rate to ask for and none to apply.
-          rateToBase: "1",
+          amountMinor,
+          currency,
+          // In the group's own currency there is no rate; in another, the one the
+          // figures on screen were worked out at.
+          rateToBase: payIn?.rate ?? "1",
+          rateSource: payIn?.source ?? null,
           occurredAt: Date.now(),
           note: copy.form.reimbursement,
         });
@@ -250,7 +305,7 @@ function SettleDialog({ t, groupId, actor, base, nameOf, onClose }: {
           <Icon name="arrow" size={18} className="settlearrow" />
           <span className="settlename">{to}</span>
         </div>
-        <PaymentFigure minor={t.amountMinor} currency={base} />
+        <PaymentFigure minor={amountMinor} currency={currency} />
       </div>
     </ConfirmDialog>
   );

@@ -182,7 +182,8 @@ Every fit re-measures on resize and when the web font lands, through one
 
 A settle row is a *thing to do* — "you pay Marie €12" — not a statement that two
 people are connected, so never a double-headed arrow. A transfer's row is
-titled the same way, "Marie → Bob", not "Marie paid Bob". `i-arrow` always points payer → payee, left to right, matching
+titled the same way, "Marie → Bob", not "Marie paid Bob" — drawn with the settle row's
+`i-arrow` between the names, the text arrow kept only for screen readers (`.vh`). `i-arrow` always points payer → payee, left to right, matching
 the names beside it; on the transfer form (`.transfer`) it sits between the two
 sides and *pressing it reverses them*, because backwards is the mistake that
 control exists to make cheap — so there it is an inked square, a control, and on

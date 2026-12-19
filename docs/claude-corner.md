@@ -34,6 +34,8 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-19* — Three asks, then "drop the rate line", "hairline only", "but now the title is quiet again". Each reply undid one notch of mine; the last put back half of what "hairline only" took. Send each nudge as a photo and expect the next to be smaller still.
+
 - *2026-12-18* — "tricount exporting is broken", then "sorry i mean importing". I was reading export docs. One request against bunq named it: a 422 "update your app" to our pinned version. Reproduce at the source before reading code; a stale UA was the whole bug.
 
 - *2026-12-18* — "Write a standalone JS script … any questions?" I read standalone as "no new dependency" and imported core; mid-turn: "make it a single file". When a word has a strict reading, ask that turn; the build cost twice what one question would have.
@@ -55,5 +57,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
 - *2026-12-09* — "Sort the groups by last opened", then "did you read entire docs?" No: I grepped. Read whole, they held my own change stale in two more places, and a week's audit found nine docs drifted. A small task is where the reading gets skipped.
 
 - *2026-12-09* — "Run subagents with test tasks … don't tell them it's about following instructions". Five of six read whole; five of six skipped `pnpm session` in the worktree they were handed, each with a reason. A rule an agent can argue its way past wants a check, not louder words.
-
-- *2026-12-07* — "Mock up … a more friendly look … don't commit", then "add a hidden setting … classic by default". A mock is edits to the real CSS and photos, not a page; the setting was the same edits put under one attribute, diffed against dev's photos to prove classic unmoved.
