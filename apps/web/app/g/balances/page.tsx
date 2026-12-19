@@ -13,7 +13,7 @@ import { lookUpRate } from "@/lib/rates";
 import { keepSettleIn, settleIn, wantsFresh, type SettleIn } from "@/lib/settle-rate";
 import { Card, signClass } from "@/components/bits";
 import {
-  BadLink, Body, Empty, QueryBoundary, Screen, Scroll, SupportFab, TopBar,
+  BadLink, Body, QueryBoundary, Screen, Scroll, SupportFab, TopBar,
 } from "@/components/chrome";
 import { ConfirmDialog } from "@/components/dialog";
 import { FlipCheck, Icon } from "@/components/icons";
@@ -141,7 +141,10 @@ function Balances({ data }: { data: GroupData }) {
       ) : null}
 
       <div className="suggesthead">
-        <span className="suggesttitle">{copy.group.suggestedReimbursements}</span>
+        {/* Square, the heading says so itself: nothing under it to suggest. */}
+        <span className="suggesttitle">
+          {transfers.length > 0 ? copy.group.suggestedReimbursements : copy.group.allSquare}
+        </span>
         {transfers.length > 0 ? (
           <span className="suggestchips">
             {payIn ? (
@@ -156,15 +159,27 @@ function Balances({ data }: { data: GroupData }) {
       </div>
       <div className="pad" style={{ paddingTop: 16 }}>
 
-        {transfers.length === 0 ? (
-          <Empty title={copy.group.allSquare} />
-        ) : null}
-
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {mineFirst.map((t) => {
             // Faded, not marked: the left bar means "you" in the rows above,
             // and yours are already first. Still a button — anyone may record.
             const involvesMe = t.from === me || t.to === me;
+            const owed = inPay(t.amountMinor);
+            // A debt smaller than the picked currency's least unit is nothing to
+            // pay in it: said so, and not a button, or Record would write 0.00.
+            if (owed === 0) {
+              return (
+                <div key={`${t.from}-${t.to}`} className="card suggestrow notmine">
+                  <span className="suggestname">{nameOf(t.from)}</span>
+                  <Icon name="arrow" size={16} className="muted" />
+                  <span className="suggestname">{nameOf(t.to)}</span>
+                  <span className="spacer suggestamts">
+                    <span className="suggestwithin">{copy.group.settledWithin(money(1, shownIn))}</span>
+                    <span className="sm">{money(t.amountMinor, base)}</span>
+                  </span>
+                </div>
+              );
+            }
             return (
               <button key={`${t.from}-${t.to}`} type="button"
                 onClick={() => setSettling(t)}
@@ -174,7 +189,7 @@ function Balances({ data }: { data: GroupData }) {
                 <span className="suggestname">{nameOf(t.to)}</span>
                 <span className="spacer suggestamts">
                   <span className="bignum" style={{ fontSize: "var(--fs-body)" }}>
-                    {money(inPay(t.amountMinor), shownIn)}
+                    {money(owed, shownIn)}
                   </span>
                   {payIn ? <span className="sm">{money(t.amountMinor, base)}</span> : null}
                 </span>

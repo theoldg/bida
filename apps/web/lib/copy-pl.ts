@@ -497,6 +497,7 @@ export const pl: Copy = {
     unsplittableWhy: (reason) => `${reason}: pominięto w saldach.`,
     suggestedReimbursements: "Proponowane zwroty",
     allSquare: "Wszystko rozliczone",
+    settledWithin: (unit) => `rozliczone co do ${unit}`,
     recordTitle: "Zapisać ten zwrot?",
   },
 

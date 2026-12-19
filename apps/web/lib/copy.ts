@@ -696,6 +696,7 @@ const en = {
     unsplittableWhy: (reason: string) => `${reason}: left out of the balances.`,
     suggestedReimbursements: "Suggested reimbursements",
     allSquare: "Everyone’s square",
+    settledWithin: (unit: string) => `settled within ${unit}`,
     recordTitle: "Record this reimbursement?",
   },
 
