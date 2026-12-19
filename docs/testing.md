@@ -143,7 +143,9 @@ Not a list of test names — the properties they hold, which is what you'd
 otherwise have to read the whole suite to learn:
 
 - **Money never floats.** BigInt internals, half-away-from-zero rounding, ISO
-  4217 exponent overrides (JPY 0, TND 3, CLF 4).
+  4217 exponent overrides (JPY 0, TND 3, CLF 4). A payment worked out in
+  another currency (`amountWorth`) converts back to its debt exactly wherever
+  any amount can, across 0-, 2- and 3-decimal pairs.
 - **Every split sums to the total exactly**, all modes, 500 randomised cases
   plus hand-picked edges, and identically on every device (remainders by
   largest fractional part, ties broken by a seeded hash — no clock, no

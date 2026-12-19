@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  convertMinor, exponentOf, formatMinor, formatMinorParts, isCurrencyCode, minorToDecimalString,
+  amountWorth, convertMinor, exponentOf, formatMinor, formatMinorParts, isCurrencyCode, minorToDecimalString,
   parseMinor, isValidRate, sanitizeRate, sumMinor,
   formatRate, invertRate, rateFromNumber, RATE_DIGITS, RATE_SHOWN_DIGITS,
 } from "./money";
@@ -324,5 +324,59 @@ describe("formatRate", () => {
     for (const rate of ["0.000000000123456789", "999999999999.999", "1", "0.5"]) {
       expect(isValidRate(formatRate(rate))).toBe(true);
     }
+  });
+});
+
+describe("amountWorth", () => {
+  const rates = ["0.0921", "0.2345", "4.2617", "21.37", "0.00578", "162.4", "3.67301", "1"];
+  const pairs: [string, string][] = [["EUR", "MAD"], ["EUR", "PLN"], ["EUR", "JPY"], ["JPY", "EUR"],
+    ["EUR", "TND"], ["TND", "EUR"], ["KWD", "JPY"], ["EUR", "EUR"]];
+
+  it("converts back to the debt exactly whenever any amount can", () => {
+    for (const [base, currency] of pairs) {
+      for (const rate of rates) {
+        for (let target = 0; target <= 3000; target += 7) {
+          const back = (m: number) => convertMinor(m, currency, base, rate);
+          const got = amountWorth(target, base, currency, rate);
+          expect(got).toBeGreaterThanOrEqual(0);
+          // Nothing nearer in value exists either side; exact, it is the exact
+          // amount nearest the straight conversion.
+          const miss = Math.abs(back(got) - target);
+          for (let d = -3; d <= 3; d++) {
+            if (got + d < 0 || d === 0) continue;
+            expect(Math.abs(back(got + d) - target)).toBeGreaterThanOrEqual(miss);
+          }
+          const straight = convertMinor(target, base, currency, invertRate(rate));
+          if (miss === 0 && back(straight) === target) expect(got).toBe(straight);
+          if (miss > 0 && got > 0) expect(Math.abs(back(got - 1) - target)).toBeGreaterThan(miss);
+        }
+      }
+    }
+  });
+
+  it("is exact for a finer currency, where one conversion would miss a cent", () => {
+    // 75.39 EUR at 1 PLN = 0.2345 EUR: converting once gives 321.49 PLN, worth 75.39;
+    // the walk must also never come back a cent short.
+    for (let target = 1; target < 20000; target += 13) {
+      const got = amountWorth(target, "EUR", "PLN", "0.2345");
+      expect(convertMinor(got, "PLN", "EUR", "0.2345")).toBe(target);
+    }
+  });
+
+  it("takes the nearest when the currency is coarser than the base", () => {
+    // 1 EUR = 162.4 JPY, so a cent is 1.624 yen: ¥1,001 sits between 616 (¥1,000)
+    // and 617 (¥1,002), a yen from each — the smaller on the tie.
+    expect(amountWorth(1001, "JPY", "EUR", "162.4")).toBe(616);
+    expect(amountWorth(1000, "JPY", "EUR", "162.4")).toBe(616);
+  });
+
+  it("keeps the straight conversion when it is already exact, though smaller ones are too", () => {
+    // 446.00 of a currency worth 21.37 EUR is 9,531.02 EUR; every cent down to
+    // 9,530.92 also rounds back to 446.00, and the debt is the straight figure.
+    expect(amountWorth(44600, "CRD", "EUR", "0.0467946")).toBe(convertMinor(44600, "CRD", "EUR", invertRate("0.0467946")));
+  });
+
+  it("is the amount itself at rate 1", () => {
+    expect(amountWorth(44600, "EUR", "EUR", "1")).toBe(44600);
   });
 });

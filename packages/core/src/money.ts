@@ -183,6 +183,44 @@ export function convertMinor(
   return out;
 }
 
+/**
+ * How much of `currency` to hand over for `targetMinor` of `base`, where 1
+ * `currency` = `rate` `base`: the amount that `convertMinor` values back at
+ * exactly the target, so a payment recorded in another currency clears the
+ * debt it was worked out from to the cent. The straight conversion when it
+ * does; it can be a unit out either way, which is a settle-up leaving a cent
+ * behind, and then the exact amount nearest it. When none is exact — a coarser
+ * currency than the base — the nearest in value, the smaller on a tie.
+ */
+export function amountWorth(
+  targetMinor: number,
+  base: CurrencyCode,
+  currency: CurrencyCode,
+  rate: Rate,
+): number {
+  const back = (minor: number) => convertMinor(minor, currency, base, rate);
+  const straight = convertMinor(targetMinor, base, currency, invertRate(rate));
+  // `back` never falls as the amount grows, so the amounts worth exactly the
+  // target are one run, found by binary search — not by walking from
+  // `straight`, since at a rate far below a minor unit thousands of amounts
+  // round to the same figure.
+  const first = (atLeast: number) => {
+    let hi = Math.max(1, straight);
+    while (back(hi) < atLeast) hi *= 2;
+    let lo = 0;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (back(mid) >= atLeast) hi = mid; else lo = mid + 1;
+    }
+    return lo;
+  };
+  const from = first(targetMinor);
+  const to = first(targetMinor + 1) - 1;
+  if (from <= to) return Math.min(Math.max(straight, from), to);
+  if (from === 0) return 0;
+  return targetMinor - back(from - 1) <= back(from) - targetMinor ? from - 1 : from;
+}
+
 export function sumMinor(values: Iterable<number>): number {
   let total = 0;
   for (const v of values) total += v;
