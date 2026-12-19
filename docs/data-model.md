@@ -298,10 +298,10 @@ smallest debtor first, into the smallest creditor who can absorb the whole
 debt, so owing a little means one transfer and only a debt too big for any
 single creditor is split.
 
-**A suggestion can be paid in another currency**, picked for the visit, its
-rate found as an entry's is, and Record writes the transfer in it. The figure
-is `amountWorth` (`core/money.ts`): converted once it can be a unit out, and
-the settle-up would leave a cent behind.
+**A suggestion can be paid in another currency**, recorded in it at a rate
+this phone keeps per group (`lib/settle-rate.ts`), never synced: re-fetched on
+a later day, a typed one kept. Its figure is `amountWorth` (`core/money.ts`),
+or a settle-up converted once could leave a cent behind.
 
 ## D1 schema
 

@@ -2,14 +2,15 @@
 // Doc: docs/data-model.md#balances-and-settle-up
 
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   amountWorth, latestRate, type CurrencyCode, type EntryRateSource, type Rate, type Transfer,
 } from "@bida/core";
-import { RateDialog } from "@/components/rate-dialog";
+import { RateChip, RateDialog } from "@/components/rate-dialog";
 import { rateDayOf } from "@/lib/entry-rate";
 import { CurrencyPicker } from "@/components/currency-picker";
 import { lookUpRate } from "@/lib/rates";
+import { keepSettleIn, settleIn, wantsFresh, type SettleIn } from "@/lib/settle-rate";
 import { Card, signClass } from "@/components/bits";
 import {
   BadLink, Body, Empty, QueryBoundary, Screen, Scroll, SupportFab, TopBar,
@@ -76,11 +77,8 @@ function Balances({ data }: { data: GroupData }) {
   // Which suggested payment is being confirmed, if any — the card is the only
   // thing standing between a tap here and a write.
   const [settling, setSettling] = useState<Transfer | undefined>(undefined);
-  // What the payments are shown and recorded in: the group's own currency until
-  // somebody picks another, for this visit only.
-  const [payIn, setPayIn] = useState<PayIn | undefined>(undefined);
   const [picking, setPicking] = useState(false);
-  const [askRate, setAskRate] = useState<string | undefined>(undefined);
+  const { payIn, pick, typed, askRate, setAskRate } = useSettleIn(data);
   if (!group) return null;
   const base = group.baseCurrency;
   const shownIn = payIn?.code ?? base;
@@ -145,9 +143,15 @@ function Balances({ data }: { data: GroupData }) {
       <div className="suggesthead">
         <span className="suggesttitle">{copy.group.suggestedReimbursements}</span>
         {transfers.length > 0 ? (
-          <button type="button" className="chip suggestcur" aria-label={copy.form.currency} onClick={() => setPicking(true)}>
-            {shownIn}<Icon name="updown" size={11} className="pickmark" />
-          </button>
+          <span className="suggestchips">
+            {payIn ? (
+              <RateChip rate={payIn.rate} digits={4} aria-label={copy.rates.editTitle(payIn.code)}
+                onClick={() => setAskRate(payIn.code)} />
+            ) : null}
+            <button type="button" className="chip suggestcur" aria-label={copy.form.currency} onClick={() => setPicking(true)}>
+              {shownIn}<Icon name="updown" size={11} className="pickmark" />
+            </button>
+          </span>
         ) : null}
       </div>
       <div className="pad" style={{ paddingTop: 16 }}>
@@ -184,25 +188,14 @@ function Balances({ data }: { data: GroupData }) {
 
       {picking ? (
         <CurrencyPicker value={shownIn} first={[base]} used={data.currencies.map((c) => c.currency)}
-          onPick={(code) => {
-            if (code === base) { setPayIn(undefined); return; }
-            // The entry form's order (lib/entry-rate.ts): today's from the feed, else
-            // the group's latest in that currency, else ask.
-            void lookUpRate(group.id, code, base).then(
-              (r) => setPayIn({ code, rate: r.rate, source: "fetched" }),
-              () => {
-                const borrowed = latestRate([...data.expenses, ...data.settlements], data.rates, base, code);
-                if (borrowed) setPayIn({ code, rate: borrowed, source: "copied" });
-                else setAskRate(code);
-              });
-          }}
+          onPick={pick}
           onClose={() => setPicking(false)} />
       ) : null}
 
       {askRate ? (
         <RateDialog groupId={group.id} currency={askRate} base={base} day={rateDayOf(Date.now())}
-          current={undefined}
-          onSave={(rate, source) => { setPayIn({ code: askRate, rate, source }); setAskRate(undefined); }}
+          current={payIn?.code === askRate ? { rate: payIn.rate, source: payIn.source } : undefined}
+          onSave={(rate) => { typed(askRate, rate); setAskRate(undefined); }}
           onClose={() => setAskRate(undefined)} />
       ) : null}
 
@@ -216,6 +209,70 @@ function Balances({ data }: { data: GroupData }) {
 
 /** Another currency to settle in, and what one of it is worth in the group's. */
 interface PayIn { code: string; rate: Rate; source: EntryRateSource }
+
+/** "YYYY-MM-DD" on this phone's calendar, as the feed names days. */
+const today = () => rateDayOf(Date.now());
+
+/**
+ * The currency Balances settles in and its rate, kept on this phone
+ * (lib/settle-rate.ts). Opening the screen, or picking a currency, asks the
+ * feed when the kept rate is from an earlier day; a typed one stands. A feed
+ * out of reach keeps what was kept, else borrows the group's latest entry in
+ * that currency — marked as from no day, so the next visit asks again — else
+ * opens the rate dialog.
+ */
+function useSettleIn(data: GroupData) {
+  const groupId = data.group?.id;
+  const base = data.group?.baseCurrency;
+  const [kept, setKept] = useState<SettleIn | undefined>(undefined);
+  const [askRate, setAskRate] = useState<string | undefined>(undefined);
+  const shown = kept ?? (groupId && base ? settleIn(groupId, base) : undefined);
+  const currency = shown?.currency;
+
+  const save = (next: SettleIn) => {
+    if (!groupId) return;
+    keepSettleIn(groupId, next);
+    setKept(next);
+  };
+
+  useEffect(() => {
+    if (!groupId || !base || !currency || currency === base) return;
+    const now = settleIn(groupId, base);
+    const had = now.rates[currency];
+    const day = today();
+    if (!wantsFresh(had, day)) return;
+    let live = true;
+    void lookUpRate(groupId, currency, base, day).then(
+      (r) => {
+        if (!live) return;
+        // The pick is this effect's own: what is stored may not name it yet.
+        const latest = settleIn(groupId, base);
+        save({ currency, rates: { ...latest.rates, [currency]: { rate: r.rate, source: "fetched", day } } });
+      },
+      () => {
+        if (!live || had) return;
+        const borrowed = latestRate([...data.expenses, ...data.settlements], data.rates, base, currency);
+        const latest = settleIn(groupId, base);
+        if (borrowed) save({ currency, rates: { ...latest.rates, [currency]: { rate: borrowed, source: "copied", day: "" } } });
+        else setAskRate(currency);
+      });
+    return () => { live = false; };
+    // Asked once per group and currency; the entries only matter on a failure.
+  }, [groupId, base, currency]);
+
+  const rate = currency ? shown?.rates[currency] : undefined;
+  const payIn: PayIn | undefined = currency && currency !== base && rate
+    ? { code: currency, rate: rate.rate, source: rate.source } : undefined;
+  return {
+    payIn,
+    askRate,
+    setAskRate,
+    pick: (code: string) => { if (shown) save({ ...shown, currency: code }); },
+    typed: (code: string, value: Rate) => {
+      if (shown) save({ currency: code, rates: { ...shown.rates, [code]: { rate: value, source: "typed", day: today() } } });
+    },
+  };
+}
 
 /**
  * A balance, or a payment, is the figure somebody types into a bank app, so a

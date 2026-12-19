@@ -220,14 +220,16 @@ export const RATE_CHIP_DIGITS = RATE_SHOWN_DIGITS - 1;
  * is quiet so the figure leads; while the feed is asked it is a spinner, and
  * no rate after that is a red "?", which the form's refusal blooms.
  */
-export function RateChip({ rate, looking, className, ...rest }: {
+export function RateChip({ rate, looking, digits = RATE_CHIP_DIGITS, className, ...rest }: {
   rate: Rate | undefined;
   looking?: boolean;
+  /** Significant digits shown; a heading's chip takes fewer than the form's. */
+  digits?: number;
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type" | "children">) {
   return (
     <button type="button" className={`chip ratechip${className ?? ""}`} {...rest}>
       <span className="at">{copy.rates.at}</span>{" "}
-      {rate !== undefined ? <span className="num">{rateText(rate, RATE_CHIP_DIGITS)}</span>
+      {rate !== undefined ? <span className="num">{rateText(rate, digits)}</span>
         : looking ? <span className="spinner" aria-label={copy.rates.from.loading} />
           : <span className="bad">?</span>}
     </button>

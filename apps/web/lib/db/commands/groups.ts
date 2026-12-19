@@ -10,6 +10,7 @@ import { reconcilePush } from "../../push";
 import { closeSeen } from "../../tray";
 import { markSeen } from "../news";
 import { forgetShown } from "../../roll";
+import { forgetSettleIn } from "../../settle-rate";
 import type { CarriedGroup } from "../../group-link";
 import { appendOps } from "./append";
 import { dropStash } from "../stash";
@@ -157,6 +158,7 @@ async function erase(groupId: Id, deleted: boolean): Promise<boolean> {
   });
   if (!gone) return false;
   forgetShown(groupId);
+  forgetSettleIn(groupId);
   await dropStash(groupId).catch(() => {});
 
   const device = await getDevice();

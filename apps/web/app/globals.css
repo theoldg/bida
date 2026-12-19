@@ -1976,6 +1976,7 @@ dialog.photoview::backdrop { background: var(--view-bg) }
 .suggesthead { display: flex; align-items: center; justify-content: space-between; gap: 10px;
   margin: var(--section-gap) var(--gutter) 0; padding-top: 14px; border-top: 1px solid var(--rule) }
 .suggestcur { font-family: var(--f-mono) }
+.suggestchips { display: flex; align-items: center; gap: 6px; flex: none }
 .suggesttitle { font-size: var(--fs-body); font-weight: 700; color: var(--ink) }
 .suggestamts { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15 }
 .suggestamts .sm { font-family: var(--f-mono); font-size: var(--fs-caption); color: var(--muted) }
