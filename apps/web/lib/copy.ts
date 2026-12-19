@@ -552,7 +552,7 @@ const en = {
     },
     split: {
       cta: "Add as a group expense",
-      entryTitle: "We liked bida",
+      entryTitle: "bida donation",
     },
   },
 
