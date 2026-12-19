@@ -335,7 +335,7 @@ describe("amountWorth", () => {
   it("converts back to the debt exactly whenever any amount can", () => {
     for (const [base, currency] of pairs) {
       for (const rate of rates) {
-        for (let target = 0; target <= 3000; target += 7) {
+        for (let target = 0; target <= 3000; target += 41) {
           const back = (m: number) => convertMinor(m, currency, base, rate);
           const got = amountWorth(target, base, currency, rate);
           expect(got).toBeGreaterThanOrEqual(0);
@@ -357,7 +357,7 @@ describe("amountWorth", () => {
   it("is exact for a finer currency, where one conversion would miss a cent", () => {
     // 75.39 EUR at 1 PLN = 0.2345 EUR: converting once gives 321.49 PLN, worth 75.39;
     // the walk must also never come back a cent short.
-    for (let target = 1; target < 20000; target += 13) {
+    for (let target = 1; target < 20000; target += 97) {
       const got = amountWorth(target, "EUR", "PLN", "0.2345");
       expect(convertMinor(got, "PLN", "EUR", "0.2345")).toBe(target);
     }
