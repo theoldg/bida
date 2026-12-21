@@ -703,7 +703,7 @@ const en = {
     paymentInfo: {
       /** Between the bars and the payments; also the dialog's title. */
       title: "Your payment info",
-      placeholder: "IBAN, Revolut, PayPal… whatever works",
+      placeholder: "IBAN, Revolut, PayPal",
       /** Over the recipient's text on the record card. */
       whose: (name: string) => `${name}’s payment info`,
     },

@@ -34,6 +34,8 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-21* — "Let's nitpick at this screen … how should we handle this?" Three treatments on one sheet, cropped to the two rows; I argued for the quiet one, and the reply was "show me B in context". A crop can't say how loud a thing is: send the whole screen the first time.
+
 - *2026-12-21* — "Design a function" for payment info. A written proposal, read closely, came back as a precise layout in one reply, and the owner called that round "perfect". Then photos per nudge, measured where eyes disagreed (a 1px icon). A design ask wants options to cut, not a build.
 
 - *2026-12-19* — "Drop this text from the home page", then mid-push "keep the you owe text", then "no keep settled too". A cut asked of a word that carries meaning gets taken back a piece at a time; before the next push, show the screen as it will ship and wait a beat.
@@ -55,6 +57,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
 - *2026-12-12* — "Find which endpoint is slow with wrangler tail", then "there's probably no real traffic at all". Right: an hour of tail would have caught nothing. The answer was making traffic on dev and reading CPU per request: only the push grew with what it carried.
 
 - *2026-12-12* — "Swap the server side vertex key for this free plan gemini one on dev". A swap of a secret was also a code change: one curl each way showed the key refused on Vertex, so the host had to move first. Test a key against what will call it before writing it anywhere.
-
-- *2026-12-11* — "This search box … eating up parts of letters … audit the app". The local dev was a week stale; fetch before reading anything. Then measure, don't eyeball: canvas ink bounds against each field's padding named every clipped box at once.
-
