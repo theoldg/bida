@@ -1978,6 +1978,10 @@ dialog.photoview::backdrop { background: var(--view-bg) }
 .suggestchips { display: flex; align-items: center; gap: 6px; flex: none }
 /* Settings' small button, a step above the currency chip under it. */
 .payedit { width: auto; flex: none; padding: var(--btn-s-pad); font-size: var(--fs-small); gap: 6px }
+/* Measured: centred by box, an icon sat 1px under the letters' ink in both looks,
+   and the pencil's drawing sits half a pixel low in its own box besides. */
+.payedit svg { transform: translateY(-1px) }
+.payedit svg.payglyph-edit { transform: translateY(-1.5px) }
 .suggestwithin { font-size: var(--fs-small); color: var(--muted) }
 .suggesttitle { font-size: var(--fs-body); font-weight: 700; color: var(--ink) }
 .suggestamts { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15 }

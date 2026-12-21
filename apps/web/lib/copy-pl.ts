@@ -458,7 +458,7 @@ export const pl: Copy = {
     unreachablePending: (waiting) => `Brak sieci: ${waiting} do wysłania.`,
     hasLeft: "poza grupą",
     youTag: "(Ty)",
-    balances: "Salda",
+    balances: "Salda i zwroty",
     history: "Historia",
     people: "Osoby",
     copyLink: "Kopiuj link",

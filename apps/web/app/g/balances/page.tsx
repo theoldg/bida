@@ -150,7 +150,7 @@ function Balances({ data }: { data: GroupData }) {
         <span className="suggesttitle">{copy.group.paymentInfo.title}</span>
         {/* A button, not a chip: it is the one thing on this screen you write. */}
         <button type="button" className="btn btn-s payedit" data-field="payment-info" onClick={() => setPaying(true)}>
-          <Icon name={myPaymentInfo ? "edit" : "plus"} size={13} />
+          <Icon name={myPaymentInfo ? "edit" : "plus"} size={13} className={myPaymentInfo ? "payglyph-edit" : undefined} />
           {myPaymentInfo ? copy.act.edit : copy.act.add}
         </button>
       </div>

@@ -655,7 +655,7 @@ const en = {
     hasLeft: "removed",
     youTag: "(you)",
 
-    balances: "Balances",
+    balances: "Balances and reimbursements",
     history: "History",
     people: "People",
     copyLink: "Copy invite link",
