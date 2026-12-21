@@ -158,3 +158,19 @@ describe("pushMessages", () => {
     expect(pushMessages(withoutAll, told, "g1", "mine")).toEqual([]);
   });
 });
+
+describe("pushPayload: your payment info", () => {
+  it("warns your other phones, and opens the balances where it is edited", () => {
+    expect(payload(notice({ to: "ana", change: "paymentInfo" }))).toEqual({
+      title: "Trip",
+      body: "Your payment info was changed on a different device. Make sure it was you.",
+      url: "/g/balances?id=g1",
+      tag: "g1",
+    });
+  });
+
+  it("gives way to an entry in the same round", () => {
+    const told = [notice({ change: "paymentInfo" }), notice({ after: dinner() })];
+    expect(payload(...told).url).toBe("/g/entry?id=g1&e=e1");
+  });
+});

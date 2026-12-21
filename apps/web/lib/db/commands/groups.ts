@@ -261,6 +261,18 @@ export async function renameMember(
   ]);
 }
 
+/**
+ * Only ever your own: the balances screen offers nothing else. Empty clears
+ * it. Your other phones are told (`notify`), since a change you didn't make is
+ * the one edit here that could send money somewhere else.
+ */
+export async function setPaymentInfo(groupId: Id, me: Id, text: string): Promise<void> {
+  const value = text.trim() || null;
+  await appendOps(groupId, me, [
+    { entity: "member", entityId: me, kind: "update", patch: { paymentInfo: value } },
+  ], Date.now(), { notify: true });
+}
+
 export async function removeMember(groupId: Id, actor: Id, memberId: Id): Promise<void> {
   await appendOps(groupId, actor, [
     { entity: "member", entityId: memberId, kind: "delete", patch: {} },

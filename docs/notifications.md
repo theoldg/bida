@@ -24,7 +24,8 @@ is the app's. Strings live in `copy.notify`
 | `deleteExpense` | Everyone who was in it | Ana deleted "Dinner" · €42.00<br>Your share was €10.50 |
 | `restoreEntry` | As an add | Ana restored "Dinner" · €42.00<br>Your share €10.50 |
 | `recordSettlement`, `editSettlement`, `deleteSettlement` | The two sides | Bo paid you €20.00 · Bo recorded that you paid them €20.00 |
-| Heals, members, rates, identity, group rename | Nobody | — |
+| `setPaymentInfo` | Your own other phones | Your payment info was changed on a different device. Make sure it was you. Opens balances |
+| Heals, other member changes, rates, identity, group rename | Nobody | — |
 
 A payer gets both halves: "You paid €200.00 · your share €19.00", the share
 being what of it was spent on them (none when they aren't in the split). Of

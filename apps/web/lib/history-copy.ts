@@ -541,6 +541,16 @@ export function describe(
         diff: { was: c.before as string, now: c.after as string },
       };
     }
+    const pay = field("paymentInfo");
+    if (pay) {
+      const was = typeof pay.before === "string" && pay.before ? pay.before : undefined;
+      const now = typeof pay.after === "string" && pay.after ? pay.after : undefined;
+      if (!now) return { what: said.removedPaymentInfo(them), diff: { was, now: copy.none } };
+      return {
+        what: was ? said.changedPaymentInfo(them) : said.addedPaymentInfo(them),
+        diff: { was, now },
+      };
+    }
     return { what: self ? said.updatedSelf(who) : said.updatedMember(who, them) };
   }
 

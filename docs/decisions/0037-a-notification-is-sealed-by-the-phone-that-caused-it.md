@@ -37,7 +37,9 @@ share a phone.
   chosen ([notifications.md](../notifications.md)).
 - **Only a person's own command about an entry notifies**, never a sync by
   itself — heals, imports and re-offered logs go through the same pipe and are
-  nobody's news.
+  nobody's news. One command about a member does too: changing your payment
+  info tells your own other phones, since it is the one edit that could send
+  money somewhere else.
 
 ## Consequences
 

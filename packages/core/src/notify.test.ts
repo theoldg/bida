@@ -342,3 +342,19 @@ describe("notices: nothing else is news", () => {
     expect(list).toEqual([]);
   });
 });
+
+describe("notices: your own payment info", () => {
+  it("tells the author's own member, and nobody else, when it moves", () => {
+    const b = group();
+    const added = runAll(b, (b) => b.push("member", THEO, "update", { paymentInfo: "IBAN PL00" }));
+    expect(added).toEqual([{ to: THEO, involved: true, by: THEO, change: "paymentInfo", moved: [], baseCurrency: "EUR" }]);
+    expect(runAll(b, (b) => b.push("member", THEO, "update", { paymentInfo: null }))).toHaveLength(1);
+  });
+
+  it("says nothing when it is written unchanged, or is somebody else's", () => {
+    const b = group();
+    b.push("member", THEO, "update", { paymentInfo: "IBAN PL00" });
+    expect(runAll(b, (b) => b.push("member", THEO, "update", { paymentInfo: "IBAN PL00" }))).toEqual([]);
+    expect(runAll(b, (b) => b.push("member", ADA, "update", { paymentInfo: "x" }))).toEqual([]);
+  });
+});

@@ -16,12 +16,13 @@ import { Card, signClass } from "@/components/bits";
 import {
   BadLink, Body, QueryBoundary, Screen, Scroll, SupportFab, TopBar,
 } from "@/components/chrome";
-import { ConfirmDialog } from "@/components/dialog";
+import { ConfirmDialog, Dialog } from "@/components/dialog";
 import { FlipCheck, Icon } from "@/components/icons";
 import { SyncBanner } from "@/components/sync-banner";
 import { hasClipboard, writeClipboardText } from "@/lib/clipboard";
 import { copy } from "@/lib/copy";
-import { recordSettlement } from "@/lib/db/commands";
+import { recordSettlement, setPaymentInfo } from "@/lib/db/commands";
+import { NO_AUTOFILL } from "@/lib/autofill";
 import { figure, money } from "@/lib/format";
 import { route } from "@/lib/group-link";
 import { tick } from "@/lib/haptics";
@@ -79,6 +80,7 @@ function Balances({ data }: { data: GroupData }) {
   // thing standing between a tap here and a write.
   const [settling, setSettling] = useState<Transfer | undefined>(undefined);
   const [picking, setPicking] = useState(false);
+  const [paying, setPaying] = useState(false);
   const { payIn, pick, typed, askRate, setAskRate } = useSettleIn(data);
   if (!group) return null;
   const base = group.baseCurrency;
@@ -88,6 +90,7 @@ function Balances({ data }: { data: GroupData }) {
   // member with a position is who you need to see, and dropping them makes the
   // bars stop summing to zero on screen.
   const live = new Set(members.map((m) => m.id));
+  const myPaymentInfo = members.find((m) => m.id === me)?.paymentInfo ?? "";
   const rows = [
     ...members.map((m) => ({ id: m.id, name: m.name, gone: false })),
     ...Object.keys(balances.byMember)
@@ -141,6 +144,14 @@ function Balances({ data }: { data: GroupData }) {
           </Card>
         </div>
       ) : null}
+
+      {/* Yours only, and never shown here: it is read where it is paid, on the card below. */}
+      <div className="suggesthead">
+        <span className="suggesttitle">{copy.group.paymentInfo.title}</span>
+        <button type="button" className="chip" data-field="payment-info" onClick={() => setPaying(true)}>
+          {myPaymentInfo ? copy.act.edit : copy.act.add}
+        </button>
+      </div>
 
       <div className="suggesthead">
         {/* Square, the heading says so itself: nothing under it to suggest. */}
@@ -218,7 +229,12 @@ function Balances({ data }: { data: GroupData }) {
 
       {settling && me ? (
         <SettleDialog t={settling} groupId={group.id} actor={me} base={base} payIn={payIn}
-          nameOf={nameOf} onClose={() => setSettling(undefined)} />
+          nameOf={nameOf} paymentInfo={members.find((m) => m.id === settling.to)?.paymentInfo ?? undefined}
+          onClose={() => setSettling(undefined)} />
+      ) : null}
+
+      {paying && me ? (
+        <PaymentInfoDialog groupId={group.id} me={me} initial={myPaymentInfo} onClose={() => setPaying(false)} />
       ) : null}
     </Scroll>
   );
@@ -344,11 +360,13 @@ function PaymentFigure({ minor, currency }: { minor: number; currency: CurrencyC
  * writes, and the only question is whether it happened. A different payment
  * is an ordinary entry, or an edit afterwards.
  */
-function SettleDialog({ t, groupId, actor, base, payIn, nameOf, onClose }: {
+function SettleDialog({ t, groupId, actor, base, payIn, nameOf, paymentInfo, onClose }: {
   t: Transfer;
   groupId: string; actor: string; base: string;
   payIn: PayIn | undefined;
   nameOf: (id: string) => string;
+  /** The recipient's own words on how to pay them: selectable, since it may hold several ways and a note. */
+  paymentInfo: string | undefined;
   onClose: () => void;
 }) {
   const from = nameOf(t.from);
@@ -380,7 +398,42 @@ function SettleDialog({ t, groupId, actor, base, payIn, nameOf, onClose }: {
           <span className="settlename">{to}</span>
         </div>
         <PaymentFigure minor={amountMinor} currency={currency} />
+        {paymentInfo ? <p className="selectable quicktext settlepay">{paymentInfo}</p> : null}
       </div>
     </ConfirmDialog>
+  );
+}
+
+/**
+ * Free text, as the person wants to be paid: an IBAN, a handle, a line on which
+ * they prefer. Emptied, it is removed.
+ */
+function PaymentInfoDialog({ groupId, me, initial, onClose }: {
+  groupId: string; me: string; initial: string; onClose: () => void;
+}) {
+  const [value, setValue] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const title = copy.group.paymentInfo.title;
+  async function save() {
+    if (busy) return;
+    if (value.trim() === initial.trim()) { onClose(); return; }
+    setBusy(true);
+    try { await setPaymentInfo(groupId, me, value); onClose(); } finally { setBusy(false); }
+  }
+  return (
+    <Dialog title={title} onClose={onClose}>
+      {/* A form, so the confirm key is the textarea's own newline (walkFields) */}
+      <form onSubmit={(e) => { e.preventDefault(); void save(); }}>
+        <textarea className="dtext" data-autofocus="" data-field="payment-info-text" rows={6} maxLength={500}
+          value={value} placeholder={copy.group.paymentInfo.placeholder} aria-label={title}
+          autoComplete={NO_AUTOFILL} onChange={(e) => setValue(e.target.value)} />
+        <div className="drow">
+          <button type="button" className="btn btn-s" onClick={onClose} disabled={busy}>{copy.act.cancel}</button>
+          <button type="submit" className="btn btn-p" disabled={busy}>
+            {busy ? <span className="spinner" /> : null}{copy.act.save}
+          </button>
+        </div>
+      </form>
+    </Dialog>
   );
 }

@@ -1991,6 +1991,8 @@ dialog.photoview::backdrop { background: var(--view-bg) }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .settlearrow { color: var(--muted); flex: none }
 .settleamt { font-size: var(--fs-display); color: var(--ink) }
+/* The recipient's own words, as they typed them: left-set under the centred figure. */
+.settlepay { align-self: stretch; margin: 0; text-align: left; max-height: 30dvh; overflow-y: auto }
 /* The glyph hangs off the figure's right, so the figure stays centred. */
 .copyamt { position: relative }
 .copyamt .flipcheck { position: absolute; left: 100%; top: 50%; margin: -8px 0 0 8px; color: var(--muted) }

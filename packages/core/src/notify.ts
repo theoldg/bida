@@ -40,13 +40,17 @@ export type NoticeEntry =
     baseAmountMinor: number;
   };
 
-export type NoticeChange = "added" | "edited" | "deleted" | "restored";
+/**
+ * `paymentInfo` is the one notice about a member rather than an entry: theirs
+ * changed, told to their own other phones, since nobody else can write it.
+ */
+export type NoticeChange = "added" | "edited" | "deleted" | "restored" | "paymentInfo";
 
 /** The fields whose change is news — `describe()`'s "money moved". */
 export type MovedField = "amount" | "currency" | "split" | "payers" | "kind" | "sides";
 
 export interface Notice {
-  /** The member told. Never the author. */
+  /** The member told. Never the author, but on a `paymentInfo` notice, which is for the author's other phones. */
   to: Id;
   /**
    * In the entry before or after. A device whose scope is "own" hears only
@@ -178,6 +182,10 @@ export function notices(before: GroupState, after: GroupState, ops: readonly Op[
   }
 
   const out: Notice[] = [];
+  const mine = (state: GroupState) => state.members[me]?.paymentInfo ?? null;
+  if (ops.some((op) => op.entity === "member" && op.entityId === me) && mine(before) !== mine(after)) {
+    out.push({ to: me, involved: true, by: me, change: "paymentInfo", moved: [], baseCurrency });
+  }
   for (const c of changes) {
     const movedFields = c.change === "edited" ? moved(c.before!, c.after!) : [];
     if (c.change === "edited" && movedFields.length === 0) continue;

@@ -4,7 +4,7 @@ import { db } from "./db/dexie";
 import { opsForGroup } from "./db/fold";
 import {
   addExpense, addMember, createGroup, deleteExpense, deleteSettlement, editExpense,
-  editSettlement, healGroup, recordSettlement, removeMember, restoreEntry,
+  editSettlement, healGroup, recordSettlement, removeMember, restoreEntry, setPaymentInfo,
 } from "./db/commands";
 import { appendOps } from "./db/commands/append";
 
@@ -971,6 +971,26 @@ suite("describe", () => {
     const all = await described(groupId);
     expect(all.length).toBeGreaterThan(4);
     for (const { said } of all) expect(said).not.toBe("");
+  });
+});
+
+suite("describe, payment info", () => {
+  beforeEach(wipe);
+
+  it("says added, changed and removed, with what it was and is", async () => {
+    const { groupId, memberId: theo } = await createGroup({
+      name: "Siurek", baseCurrency: "EUR", myName: "Theo",
+    });
+    await setPaymentInfo(groupId, theo, "IBAN PL00\nor Revolut @theo");
+    await setPaymentInfo(groupId, theo, "Revolut @theo");
+    await setPaymentInfo(groupId, theo, "  ");
+    const [removed, changed, added] = await described(groupId);
+    expect(added).toMatchObject({ said: "Theo added their payment info", diff: { now: "IBAN PL00\nor Revolut @theo" } });
+    expect(changed).toMatchObject({
+      said: "Theo changed their payment info",
+      diff: { was: "IBAN PL00\nor Revolut @theo", now: "Revolut @theo" },
+    });
+    expect(removed).toMatchObject({ said: "Theo removed their payment info", diff: { was: "Revolut @theo" } });
   });
 });
 

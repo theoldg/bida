@@ -128,11 +128,17 @@ function sideLine(n: Notice): string | undefined {
 const entryId = (n: Notice) => (n.after ?? n.before)!.id;
 
 /** One device's notification for everything this round told its member. */
-export function pushPayload(groupId: Id, groupName: string, told: readonly Notice[], name: Names): PushPayload {
+export function pushPayload(groupId: Id, groupName: string, all: readonly Notice[], name: Names): PushPayload {
+  const tag = groupId;
+  // Your own payment info changed elsewhere: opens where it is edited. Entries
+  // never notify their author, so this comes alone; were it not, they win.
+  const told = all.filter((n) => n.change !== "paymentInfo");
+  if (told.length === 0) {
+    return { title: groupName, body: copy.notify.paymentInfo, url: `/g/balances?id=${encodeURIComponent(groupId)}`, tag };
+  }
   // Several entries open the group's history, where its torn line marks them.
   const group = `/g/history?id=${encodeURIComponent(groupId)}`;
   const entries = new Set(told.map(entryId));
-  const tag = groupId;
   if (entries.size === 1) {
     // One entry, however many commands: its latest word stands.
     const n = told[told.length - 1]!;

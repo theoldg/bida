@@ -234,6 +234,7 @@ export const pl: Copy = {
     paidAndShare: () => "???",
     receivedAndShare: () => "???",
     none: "???",
+    paymentInfo: "???",
   },
   install: {
     title: "???",
@@ -499,6 +500,10 @@ export const pl: Copy = {
     allSquare: "Wszystko rozliczone",
     settledWithin: (unit) => `rozliczone co do ${unit}`,
     recordTitle: "Zapisać ten zwrot?",
+    paymentInfo: {
+      title: "???",
+      placeholder: "???",
+    },
   },
 
   // ------------------------------------------------------------- people
@@ -979,6 +984,9 @@ export const pl: Copy = {
     renamed: () => "???",
     updatedMember: () => "???",
     updatedSelf: () => "???",
+    addedPaymentInfo: () => "???",
+    changedPaymentInfo: () => "???",
+    removedPaymentInfo: () => "???",
     createdGroup: () => "???",
     importedGroup: () => "???",
     importSource: { tricount: "???", file: "???" },

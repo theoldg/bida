@@ -311,6 +311,8 @@ const en = {
     paidAndShare: (paid: string, share: string) => `You paid ${paid} · your share ${share}`,
     receivedAndShare: (paid: string, share: string) => `You received ${paid} · your share ${share}`,
     none: "none",
+    /** To the person's own other phones: nobody else can write it. */
+    paymentInfo: "Your payment info was changed on a different device. Make sure it was you.",
   },
 
   install: {
@@ -698,6 +700,11 @@ const en = {
     allSquare: "Everyone’s square",
     settledWithin: (unit: string) => `settled within ${unit}`,
     recordTitle: "Record this reimbursement?",
+    paymentInfo: {
+      /** Between the bars and the payments; also the dialog's title. */
+      title: "Your payment info",
+      placeholder: "IBAN, Revolut, PayPal… whatever works",
+    },
   },
 
   // ------------------------------------------------------------- people
@@ -1266,6 +1273,9 @@ const en = {
     renamed: (who: string, was: string) => `${who} renamed ${was}`,
     updatedMember: (who: string, them: string) => `${who} updated ${them}`,
     updatedSelf: (who: string) => `${who} updated their own details`,
+    addedPaymentInfo: (them: string) => `${them} added their payment info`,
+    changedPaymentInfo: (them: string) => `${them} changed their payment info`,
+    removedPaymentInfo: (them: string) => `${them} removed their payment info`,
     createdGroup: (who: string) => `${who} created the group`,
     importedGroup: (who: string, from: string) => `${who} imported the group from ${from}`,
     importSource: { tricount: "Tricount", file: "a file" } as Record<ImportSource, string>,

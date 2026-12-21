@@ -13,7 +13,7 @@
 
 export {
   createGroup, saveGroupKey, heldInvites, forgetGroup, claimIdentity, publishExistingClaims,
-  addMember, renameMember, removeMember, healGroup, markEditsSeen, type NewGroupInput,
+  addMember, renameMember, removeMember, setPaymentInfo, healGroup, markEditsSeen, type NewGroupInput,
 } from "./groups";
 export { importGroup, type ImportGroupInput } from "./import";
 export { openDemo, clearDemo, wantsDemo } from "./demo";

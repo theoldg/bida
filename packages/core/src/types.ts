@@ -59,6 +59,8 @@ export interface Member {
   groupId: Id;
   name: string;
   colorSeed: number;
+  /** How to pay them, typed by them: free text, shown on a payment to them. Absent or null for none. */
+  paymentInfo?: string | null;
   deletedAt?: number | null;
 }
 

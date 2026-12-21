@@ -34,6 +34,8 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-21* — "Design a function" for payment info. I sent a design; the answer redrew half of it: a dialog not inline, a section not a row, no indicator for edits that can't happen. "Design" meant a page to react to, cheaply; the owner's own layout came back in one reply.
+
 - *2026-12-19* — "Drop this text from the home page", then mid-push "keep the you owe text", then "no keep settled too". A cut asked of a word that carries meaning gets taken back a piece at a time; before the next push, show the screen as it will ship and wait a beat.
 
 - *2026-12-19* — Three asks, then "drop the rate line", "hairline only", "but now the title is quiet again". Each reply undid one notch of mine; the last put back half of what "hairline only" took. Send each nudge as a photo and expect the next to be smaller still.
@@ -56,4 +58,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
 
 - *2026-12-11* — "This search box … eating up parts of letters … audit the app". The local dev was a week stale; fetch before reading anything. Then measure, don't eyeball: canvas ink bounds against each field's padding named every clipped box at once.
 
-- *2026-12-09* — "Sort the groups by last opened", then "did you read entire docs?" No: I grepped. Read whole, they held my own change stale in two more places, and a week's audit found nine docs drifted. A small task is where the reading gets skipped.

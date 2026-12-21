@@ -42,7 +42,7 @@ server.
 
 ```ts
 Group      { id, name, baseCurrency, createdAt, archivedAt?, importedFrom? }
-Member     { id, groupId, name, colorSeed, deletedAt? }
+Member     { id, groupId, name, colorSeed, paymentInfo? /* free text */, deletedAt? }
 Settlement { id, groupId, fromMember, toMember, amountMinor, currency,
              rateToBase, baseAmountMinor, rateSource?, occurredAt, createdAt?, note?, deletedAt? }
 Attachment { id, groupId, expenseId, mime, bytes, width?, height?, createdAt,
@@ -222,10 +222,8 @@ the only fact there is. The merge of the two tables into the list a person
 reads is `ledgerRows` (`apps/web/lib/ledger.ts`), which asks the entry itself
 rather than copying what places it in time.
 
-It is written like every other uncommon field: absent on an ordinary entry, and
-so absent on every entry written before it existed. Those keep the time they
-have always shown — there is nothing on them to say otherwise, and guessing
-from the stamp is the thing this field exists to stop.
+Absent on an ordinary entry, so on every entry from before it, which keep the
+time they always showed: guessing from the stamp is what this field stops.
 
 ## Splits — the only tricky arithmetic
 
@@ -253,9 +251,8 @@ for payers.
 **A split by days is weights, never a cent a night**: Σ 1/heads over a person's nights,
 times the head counts' lowest common multiple (`stayWeights`), rounded once; an empty night is refused.
 
-**`remainderAbsorbedBy` is diagnostic, not UI.** Determinism outranks fairness:
-two phones folding the same ops must produce byte-identical splits or balances
-diverge, and the seeded draw buys fairness inside that constraint.
+**`remainderAbsorbedBy` is diagnostic, not UI.** Determinism outranks fairness: two phones
+folding the same ops must split byte-identically, and the seeded draw is fair inside that.
 
 **A split is written canonically** (`canonicalSplit`): members sorted and
 deduplicated, weight maps keyed in sorted order. The log is diffed and read as
@@ -297,6 +294,9 @@ provably fewest, which is why the UI says "simplest way to settle" and never
 smallest debtor first, into the smallest creditor who can absorb the whole
 debt, so owing a little means one transfer and only a debt too big for any
 single creditor is split.
+
+**A suggestion's card shows the recipient's `paymentInfo`**, and nothing else does: each member
+writes only their own (`setPaymentInfo`), and their other phones are told ([notifications.md](notifications.md)).
 
 **A suggestion can be paid in another currency**, recorded in it at a rate
 this phone keeps per group (`lib/settle-rate.ts`), never synced: re-fetched on

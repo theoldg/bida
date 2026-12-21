@@ -27,10 +27,11 @@ const CHUNK = 500;
  * The device's HLC is advanced inside the same transaction as the write, so a
  * tab that dies mid-command can't leave the clock ahead of the log.
  *
- * `notify` is for a person's own command about an entry (`entries.ts`): who it
- * concerns is worked out here, against the log just before and just after, and
- * kept for `syncGroup` to send once the ops land. Never for a heal, an import
- * or a member — only a command somebody made is news (docs/notifications.md).
+ * `notify` is for a person's own command about an entry (`entries.ts`), or
+ * about their own payment info (`groups.ts`): who it concerns is worked out
+ * here, against the log just before and just after, and kept for `syncGroup`
+ * to send once the ops land. Never for a heal or an import — only a command
+ * somebody made is news (docs/notifications.md).
  *
  * A batch of more than `MANY` entities is materialised in bulk
  * (`materialiseMany`): an import. `progress` hears how much of such a batch is
@@ -78,7 +79,7 @@ export async function appendOps(
         });
       }
 
-      if (notify) await keepNotices(groupId, actor, written, now);
+      if (notify) await keepNotices(groupId, actor, device.nodeId, written, now);
 
       // Dedupe: two ops in one command often touch the same entity.
       const touched = new Map<Id, EntityKind>();
@@ -123,10 +124,13 @@ export async function appendOps(
  * skipped unless somebody else in the group is listening — which is also why a
  * phone that subscribes later hears nothing of what came before.
  */
-async function keepNotices(groupId: Id, actor: Id, written: readonly Op[], now: number) {
+async function keepNotices(groupId: Id, actor: Id, nodeId: string, written: readonly Op[], now: number) {
   const d = db();
+  // The author's own other phones hear only of their member: every entry save
+  // would otherwise fold twice for whoever has a laptop subscribed too.
+  const aboutMe = written.some((op) => op.entity === "member" && op.entityId === actor);
   const listening = await d.identities.where("groupId").equals(groupId)
-    .filter((i) => !!i.push && i.memberId !== actor).count();
+    .filter((i) => !!i.push && (i.memberId !== actor || (aboutMe && i.id !== nodeId))).count();
   if (listening === 0) return;
   const log = await d.ops.where("groupId").equals(groupId).toArray();
   const found = notices(foldOps(log), foldOps([...log, ...written]), written, actor);
