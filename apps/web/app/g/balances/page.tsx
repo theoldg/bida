@@ -148,7 +148,9 @@ function Balances({ data }: { data: GroupData }) {
       {/* Yours only, and never shown here: it is read where it is paid, on the card below. */}
       <div className="suggesthead">
         <span className="suggesttitle">{copy.group.paymentInfo.title}</span>
-        <button type="button" className="chip" data-field="payment-info" onClick={() => setPaying(true)}>
+        {/* A button, not a chip: it is the one thing on this screen you write. */}
+        <button type="button" className="btn btn-s payedit" data-field="payment-info" onClick={() => setPaying(true)}>
+          <Icon name={myPaymentInfo ? "edit" : "plus"} size={13} />
           {myPaymentInfo ? copy.act.edit : copy.act.add}
         </button>
       </div>
@@ -398,7 +400,12 @@ function SettleDialog({ t, groupId, actor, base, payIn, nameOf, paymentInfo, onC
           <span className="settlename">{to}</span>
         </div>
         <PaymentFigure minor={amountMinor} currency={currency} />
-        {paymentInfo ? <p className="selectable quicktext settlepay">{paymentInfo}</p> : null}
+        {paymentInfo ? (
+          <div className="settlepay">
+            <div className="settlepaylabel">{copy.group.paymentInfo.whose(to)}</div>
+            <p className="selectable quicktext">{paymentInfo}</p>
+          </div>
+        ) : null}
       </div>
     </ConfirmDialog>
   );

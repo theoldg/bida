@@ -503,6 +503,7 @@ export const pl: Copy = {
     paymentInfo: {
       title: "???",
       placeholder: "???",
+      whose: () => "???",
     },
   },
 
