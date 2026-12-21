@@ -1867,7 +1867,10 @@ dialog.photoview::backdrop { background: var(--view-bg) }
   align-items: center; padding: 9px var(--gutter) }
 .balrow > * { min-width: 0 }
 /* Right-aligned: in a mono face a balance's size then reads as its length. */
-.balfig { text-align: right }
+.balfig { text-align: right;
+  /* Level with the bar, not with the name over it: a 20px line hung 6px past a 7px
+     bar, its digits' ink on the bar's middle. */
+  align-self: end; line-height: 20px; margin-bottom: -6px }
 /* One line tall, so the check stands beside its word rather than over it. */
 .balfig.flipfig .copiedface { flex-direction: row; align-items: center; justify-content: flex-end; gap: 5px }
 .balfig .copiedface svg { flex: none }
@@ -1974,6 +1977,8 @@ dialog.photoview::backdrop { background: var(--view-bg) }
 /* The payments are parted from the bars by a rule, not a band: one section, read top to bottom. */
 .suggesthead { display: flex; align-items: center; justify-content: space-between; gap: 10px;
   margin: var(--section-gap) var(--gutter) 0; padding-top: 14px; border-top: 1px solid var(--rule) }
+/* As far under the payment info's button as its own rule is over it. */
+.suggesthead + .suggesthead { margin-top: 14px }
 .suggestcur { font-family: var(--f-mono) }
 .suggestchips { display: flex; align-items: center; gap: 6px; flex: none }
 /* Settings' small button, a step above the currency chip under it. */

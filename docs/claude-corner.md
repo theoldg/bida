@@ -34,7 +34,7 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
-- *2026-12-21* — "Let's nitpick at this screen … how should we handle this?" Three treatments on one sheet, cropped to the two rows; I argued for the quiet one, and the reply was "show me B in context". A crop can't say how loud a thing is: send the whole screen the first time.
+- *2026-12-21* — "The differently sized buttons are biting." Filled, outlined, matched, then "bring back the mismatch i want to see it", and "ship it": the spacing was the itch, not the sizes. Fix the plain bug first and photograph that alone, whole screen, before restyling anything.
 
 - *2026-12-21* — "Design a function" for payment info. A written proposal, read closely, came back as a precise layout in one reply, and the owner called that round "perfect". Then photos per nudge, measured where eyes disagreed (a 1px icon). A design ask wants options to cut, not a build.
 
