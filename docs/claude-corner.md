@@ -34,7 +34,7 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
-- *2026-12-21* — "Design a function" for payment info. I sent a design; the answer redrew half of it: a dialog not inline, a section not a row, no indicator for edits that can't happen. "Design" meant a page to react to, cheaply; the owner's own layout came back in one reply.
+- *2026-12-21* — "Design a function" for payment info. A written proposal, read closely, came back as a precise layout in one reply, and the owner called that round "perfect". Then photos per nudge, measured where eyes disagreed (a 1px icon). A design ask wants options to cut, not a build.
 
 - *2026-12-19* — "Drop this text from the home page", then mid-push "keep the you owe text", then "no keep settled too". A cut asked of a word that carries meaning gets taken back a piece at a time; before the next push, show the screen as it will ship and wait a beat.
 
