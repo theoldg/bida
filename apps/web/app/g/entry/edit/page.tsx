@@ -375,8 +375,8 @@ function EntryForm({ groupId, group, data, draft, via, leaving }: {
           {scan.inputs}
 
           {/* An expense's head is one card, the form as the summary left open. A
-              transfer keeps its loose fields, so both wrappers dissolve
-              (`display: contents`). */}
+              transfer's figure and sides stand loose, so both wrappers dissolve
+              (`display: contents`) and its note and date share a card below. */}
           <div className={transfer ? undefined : "pad"}
             style={transfer ? { display: "contents" } : { paddingTop: 2, paddingBottom: 0 }}>
           <div className={transfer ? undefined : "card formhead"}
@@ -445,6 +445,8 @@ function EntryForm({ groupId, group, data, draft, via, leaving }: {
               />
             ) : null}
 
+            <div className={transfer ? "card formhead" : undefined}
+              style={transfer ? undefined : { display: "contents" }}>
             <div className={`field${refusals.flash("title")}`} data-refuse="title" onAnimationEnd={refusals.onFlashEnd("title")}>
               {transfer ? null : <FieldLabel>{copy.form.what}</FieldLabel>}
               {/* The end of the field chain: a press here folds the keyboard. */}
@@ -498,6 +500,7 @@ function EntryForm({ groupId, group, data, draft, via, leaving }: {
             {canScan ? (
               <PhotoField photo={shownPhoto} />
             ) : null}
+            </div>
           </div>
           </div>
           </div>

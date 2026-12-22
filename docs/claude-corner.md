@@ -34,6 +34,8 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-22* — "Merge the note and date into a single box?", then mid-build "show me screenshots and wait for approval before pushing". Three photos, both themes and the empty note, and a yes in one reply. The smallest layout ask still wants its picture before its push.
+
 - *2026-12-21* — "The differently sized buttons are biting." Filled, outlined, matched, then "bring back the mismatch i want to see it", and "ship it": the spacing was the itch, not the sizes. Fix the plain bug first and photograph that alone, whole screen, before restyling anything.
 
 - *2026-12-21* — "Design a function" for payment info. A written proposal, read closely, came back as a precise layout in one reply, and the owner called that round "perfect". Then photos per nudge, measured where eyes disagreed (a 1px icon). A design ask wants options to cut, not a build.
@@ -55,5 +57,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
 - *2026-12-12* — "Gentle wash on hold", then "more inked", then "maybe wash is the wrong term … fully inked". Then "ship the name tag and drop the initial header ink": the prototype beat the thing shipped. Photograph the alternatives beside what you ship.
 
 - *2026-12-12* — "Find which endpoint is slow with wrangler tail", then "there's probably no real traffic at all". Right: an hour of tail would have caught nothing. The answer was making traffic on dev and reading CPU per request: only the push grew with what it carried.
-
-- *2026-12-12* — "Swap the server side vertex key for this free plan gemini one on dev". A swap of a secret was also a code change: one curl each way showed the key refused on Vertex, so the host had to move first. Test a key against what will call it before writing it anywhere.

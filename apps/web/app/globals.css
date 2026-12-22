@@ -1726,6 +1726,7 @@ dialog.scrim::backdrop { background: transparent }
 .formhead :is(.field, .card) { background: transparent; border: 0; border-radius: 0;
   border-top: 1px solid var(--rule-soft) }
 .formhead .field { padding: 11px var(--inset) }
+.formhead > .field:first-child { border-top: 0 }
 .payersfield { align-items: flex-start; color: var(--ink) }
 .payersfield .fieldlabel { line-height: 20px }
 .payersfield .payerlines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px }

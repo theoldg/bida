@@ -196,7 +196,8 @@ first — standing where the date's calendar does, all three at one size and wei
 calendar is ours, since Android draws a ⌄ there and iOS nothing. The photo
 row is there only when a scan gave one: the square miniature alone, unlabelled ([photos.md](photos.md)). On the
 entry it is the title, the figure and who paid, with your balance under the
-split, on the screen's ground. A transfer's form has no ÷, so no head card. Under a hairline the head card says who:
+split, on the screen's ground. A transfer's form has no ÷, so no head card:
+its figure and sides stand loose, over one card of the note and When. Under a hairline the head card says who:
 one payer is a line — "paid by **Adaś**" — named nowhere else on the screen;
 several are rows carrying what each put in, largest first as on the form, under an eyebrow that counts them,
 "Paid by **2 people**". A split of one is said the same way — "for **Han**"
