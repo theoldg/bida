@@ -67,10 +67,7 @@ an entry is laid out. Part of the [frontend](frontend.md) docs.*
   which the other tabs spend on the share, says which: "fixed amount",
   "sharing the rest", "not involved" — the figure is already in the field. Typing makes any row typed;
   clearing a typed figure leaves it sharing. Over the total, or with nothing
-  left, the sharing rows read a red "?" and the dock names them. On
-  `/g/payers` a tap on a name is not a focus either: it clears a figure, hands
-  an empty row what is left, and types only when the column is already full or
-  over (`tapAmount`, marked by `TapMark`), since a payer has no rest to share.
+  left, the sharing rows read a red "?" and the dock names them.
 - **The everyone box toggles the whole list** (`toggleEveryone`), in every tab
   but Items and only from three people up: everyone in takes everyone out,
   else it brings in whoever is out and leaves the rest — a 2 in parts stays 2,
@@ -79,6 +76,25 @@ an entry is laid out. Part of the [frontend](frontend.md) docs.*
   no row says ([rows.md](rows.md)). The tabs
   stick to the top of `.scroll` and the everyone box, under the last row, to
   its foot, so a long list keeps both in reach.
+
+## Who paid
+
+- **`/g/payers` is "as amounts" with one person on the rest at most**
+  (`lib/payer-rows.ts`): "fixed amount", "paid the rest" or "didn't pay", the
+  payer it opened with on the rest. So a second payer is one figure typed, and
+  the first one's comes down by itself. Typing over the rest leaves nobody on
+  it, and a figure cleared goes back on it if nobody else is.
+- **A tap never moves the rest**: typed or on it goes out, and out takes it only
+  when nobody has it, else opens the field, with no mark. Handing it to
+  whoever was tapped would knock the first payer out on the way to adding a
+  second.
+- **A rest of nothing is no problem**, unlike a split's: that person didn't
+  pay, and Done leaves one payer if only one is left (`collapsed`). It refuses
+  figures over the total, short with nobody on the rest, and nobody at all.
+- **The rest moves with the form's amount**, so its lines there keep whoever is
+  on it even at nothing: dropped at zero, retyping the amount would fold the
+  row and open it again. Saved, it is `payersRest`
+  ([data-model.md](data-model.md#co-sponsored-expenses)).
 
 ## Save
 
@@ -110,7 +126,7 @@ an entry is laid out. Part of the [frontend](frontend.md) docs.*
   field's own label and blooming that row, `payersOff`) and `splitProblem` (the
   split now showing, following its tab). A refused Save flashes them and spends
   the button like any bloom. A split that adds up says nothing — the rows already
-  do; `/g/payers` keeps its green "accounted for", having no rest to show it. The dock keeps 9px of its own above its first line, so a
+  do — and so on `/g/payers`. The dock keeps 9px of its own above its first line, so a
   half-scrolled form never runs into it. An Items tab short of
   its split says nothing in words — its step blooms.
 - **A press already spending the draft is the form's own `saving` flag.**

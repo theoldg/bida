@@ -34,6 +34,8 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-24* — "Can you draft how that would work", for a payers editor with one person on the rest. A table of states, one worked example and two numbered questions; both came back answered in a line each. End a draft on the choices only the owner can make, with your pick and why.
+
 - *2026-12-24* — "Snoop around", then "think about ux improvements the way a user would ('someone else paid the tip?')". The example was the brief: do a person's chore in the app and count the sums it makes them do. Then "the driver is way too slow": most of that was my own blind sleep.
 
 - *2026-12-22* — "Merge the note and date into a single box?", then mid-build "show me screenshots and wait for approval before pushing". Three photos, both themes and the empty note, and a yes in one reply. The smallest layout ask still wants its picture before its push.
@@ -55,5 +57,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
 - *2026-12-16* — "Propose a design for 1,2,3 and 4+", eight mocks, a build, then "they are sideways" (my 1× shot held it, unseen) and next day "revert, it made more sense before". Look at 3× before sending; and a shipped look can still lose to the old one.
 
 - *2026-12-13* — "The selection chips are too square compared to the rounded column headers". I rounded the chips; "selection" meant the inked marks in the grid. Shipped unasked; the reply: "show me screenshots before shipping". A word naming two things on screen: photograph both readings first.
-
-- *2026-12-12* — "Gentle wash on hold", then "more inked", then "maybe wash is the wrong term … fully inked". Then "ship the name tag and drop the initial header ink": the prototype beat the thing shipped. Photograph the alternatives beside what you ship.

@@ -69,6 +69,13 @@ describe("entityHistory", () => {
     ]);
   });
 
+  it("says nothing of a save that moved only who has the rest", () => {
+    const b = new OpBuilder();
+    b.push("expense", "e-rest", "create", { amountMinor: 500, payers: { a: 100, b: 400 }, payersRest: "b" }, THEO);
+    b.push("expense", "e-rest", "update", { amountMinor: 500, payers: { a: 100, b: 400 }, payersRest: null }, THEO);
+    expect(entityHistory(b.ops, "e-rest")).toHaveLength(1);
+  });
+
   it("gives one revision per change, newest first", () => {
     const { ops, photos, created } = soukLog();
     const history = entityHistory(ops, "e-souk");

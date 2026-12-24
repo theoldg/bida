@@ -72,6 +72,8 @@ Expense {
   paidBy,             // memberId — the payer, or the largest co-sponsor
   payers?,            // memberId -> minor units in THIS expense's currency,
                       // summing to amountMinor. Absent = one payer (ADR-0010)
+  payersRest?,        // memberId — whose figure in `payers` is what the typed
+                      // ones left
   split: { mode: 'equal' | 'exact' | 'shares' | 'receipt', ... },
   attachmentIds?,     // [the kept photo's attachment id], or absent/null
                       // for none — at most one (photos.md)
@@ -218,9 +220,8 @@ alone rather than a `00:00` nobody read off a receipt, and `byWhen` puts such
 an entry at the **head** of its day rather than the foot — the time is missing,
 not early. Several of them in one day order by `createdAt`, newest addition
 first: nothing on them can say what happened when, and when they were added is
-the only fact there is. The merge of the two tables into the list a person
-reads is `ledgerRows` (`apps/web/lib/ledger.ts`), which asks the entry itself
-rather than copying what places it in time.
+the only fact there is. `ledgerRows`
+(`apps/web/lib/ledger.ts`) merges the two tables into that list.
 
 Absent on an ordinary entry, so on every entry from before it, which keep the
 time they always showed: guessing from the stamp is what this field stops.
@@ -234,9 +235,8 @@ ideal share as an exact rational → floor to minor units → distribute the
 remainder by **largest fractional part**, ties broken by a hash of
 `${tiebreakSeed}:${memberId}` (callers pass the expense id — the form included,
 which quotes its rows under the id it will write, so the leftover cent lands on
-a different person each time while staying identical across devices *and* across
-the save) →
-return the map plus `remainderAbsorbedBy`.
+a different person each time, identical across devices *and* across the save) →
+return the map plus `remainderAbsorbedBy`, which is diagnostic, never UI.
 
 **An `exact` split is typed in the entry's own currency**, as its payers are:
 the figures on the bill, needing no rate. They sum to `amountMinor`, and
@@ -250,9 +250,6 @@ for payers.
 
 **A split by days is weights, never a cent a night**: Σ 1/heads over a person's nights,
 times the head counts' lowest common multiple (`stayWeights`), rounded once; an empty night is refused.
-
-**`remainderAbsorbedBy` is diagnostic, not UI.** Determinism outranks fairness: two phones
-folding the same ops must split byte-identically, and the seeded draw is fair inside that.
 
 **A split is written canonically** (`canonicalSplit`): members sorted and
 deduplicated, weight maps keyed in sorted order. The log is diffed and read as
@@ -269,6 +266,11 @@ the stored `baseAmountMinor` at read time so the payer side sums to it exactly;
 `paidBy` is kept in step as the largest contributor (one live contributor is
 stored as `null`); a payer need not be a participant. On an income the same map
 names who *received* it.
+
+**`payersRest` is the one payer whose figure nobody typed**, so a later change
+of amount moves theirs (`settlePayers`). `payers` still holds every figure, and
+balances read nothing else. A build that predates it leaves it standing over
+payers it rewrote, so ask `restPayer`, where a name no longer paying is nobody.
 
 ## Balances and settle-up
 
@@ -385,9 +387,8 @@ so a phone refills a server wiped for sealing
 cached `receipt` rows (`RECEIPT_MODE_SINCE`) when a pull brings ops; v11 adds
 `[groupId+pending]`, since an import leaves thousands waiting.
 
-The materialised stores are a **cache**: if a migration gets confusing, drop
-them and re-fold from `ops`. Never migrate materialised data by hand — which is
-why re-keying a table costs a drop and a `rebuild()`, not a data migration.
+The materialised stores are a **cache**: never migrate them by hand, drop them
+and re-fold from `ops` (`rebuild()`).
 
 ## Gotchas
 
@@ -397,4 +398,3 @@ why re-keying a table costs a drop and a `rebuild()`, not a data migration.
   same in every group it joins. So `identities` is keyed by `[groupId+id]`, like
   `rates`: keyed by the node id alone, a phone in two groups would have one row,
   and re-folding either group would delete the other's claim.
-  Anything re-folding one entity has to scope by group as well as by id.

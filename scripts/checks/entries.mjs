@@ -762,23 +762,66 @@ await page.getByRole("option", { name: "Multiple people" }).click();
 await page.waitForURL(/\/g\/payers/);
 await page.waitForSelector(".rows .row input");
 const payerFields = page.locator(".rows .row input");
+const payerName = (i) => page.locator(".rows .row > button").nth(i);
+const payerRow = async (i) => ({
+  says: (await payerName(i).innerText()).split("\n").pop(),
+  typed: await payerFields.nth(i).inputValue(),
+  left: await payerFields.nth(i).getAttribute("placeholder"),
+});
+const allPayers = async () => {
+  const all = [];
+  for (let i = 0; i < await payerFields.count(); i++) all.push(await payerRow(i));
+  return all;
+};
+const payersSay = async () => JSON.stringify(await allPayers());
+const holder = (await allPayers()).findIndex((row) => row.says === "paid the rest");
+const other = holder === 0 ? 1 : 0;
+await payerFields.nth(other).fill("15");
+await settle(page, 80);
+let held = await payerRow(holder);
+report(held.says === "paid the rest" && held.typed === "" && held.left === "25.00"
+  && await page.locator(".whodock .splitfoot").count() === 0,
+  "the payer the screen opened with is on the rest, and a second one's figure comes off it", await payersSay());
+await payerFields.nth(other).fill("");
+await payerFields.nth(other).blur();
+await payerName(other).click();
+await settle(page, 80);
+report((await payerRow(holder)).says === "paid the rest"
+  && await payerFields.nth(other).evaluate((el) => el === document.activeElement),
+  "a tap on somebody out opens their field while the rest is held", await payersSay());
+await page.evaluate(([from, to]) => {
+  const names = document.querySelectorAll(".rows .row > button");
+  names[from].click(); names[to].click();
+}, [holder, other]);
+await settle(page, 80);
+held = await payerRow(other);
+report(held.says === "paid the rest" && held.left === "40.00" && (await payerRow(holder)).says === "didn’t pay",
+  "and takes the rest once nobody has it, two quick taps moving it", await payersSay());
+
 await payerFields.nth(0).fill("25");
-for (let i = 1; i < await payerFields.count(); i++) await payerFields.nth(i).fill("");
+for (let i = 1; i < await payerFields.count(); i++) {
+  if ((await payerRow(i)).says === "paid the rest") await payerName(i).click();
+}
 await page.getByRole("button", { name: "Done" }).click();
 await settle(page, 120);
 report(/flash-/.test(await page.locator(".whodock .splitfoot.bad").getAttribute("class"))
   && /\/g\/payers/.test(page.url()),
   "a Done on payers that don't add up flashes the verdict and stays");
 await settle(page, 900);
-for (let i = 0; i < await payerFields.count(); i++) await payerFields.nth(i).fill(["25", "15"][i] ?? "");
+await payerName(1).click();
 await page.getByRole("button", { name: "Done" }).click();
 await page.waitForURL(/entry\/edit/);
 await page.waitForSelector("input.amount");
 await page.locator("input.amount").fill("50");
 await settle(page, 120);
 const payerLine = page.locator(".whodock .splitfoot.bad");
-report(await payerLine.count() === 1 && /unaccounted/.test(await payerLine.innerText()),
-  "payers that no longer add up are said in the Save dock", await payerLine.allInnerTexts().then((t) => t.join(" · ")));
+const payerLines = (await page.locator(".payerline").allInnerTexts()).join(" · ");
+report(await payerLine.count() === 0 && (payerLines.match(/25\.00/g) ?? []).length === 2,
+  "the rest moves with the amount on the form", payerLines);
+await page.locator("input.amount").fill("20");
+await settle(page, 120);
+report(await payerLine.count() === 1 && /5\.00 more/.test(await payerLine.innerText()),
+  "payers typed past the amount are said in the Save dock", await payerLine.allInnerTexts().then((t) => t.join(" · ")));
 await page.getByRole("button", { name: "Save" }).click();
 await settle(page, 120);
 report(/flash-/.test(await payerLine.getAttribute("class")), "and a refused Save flashes them");

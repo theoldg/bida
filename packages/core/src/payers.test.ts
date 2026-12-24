@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   entriesInvolving, expenseInvolves, isCoSponsored, memberInvolved, payerList,
-  primaryPayer, resolvePayers, settlementInvolves, validatePayers,
+  primaryPayer, resolvePayers, restPayer, settlementInvolves, settlePayers, validatePayers,
 } from "./payers";
 import { computeBalances, assertBalanced } from "./balance";
 import { emptyGroupState, type Expense, type Member, type Settlement } from "./types";
@@ -283,5 +283,48 @@ describe("balances with co-sponsors", () => {
       expenses[e.id] = e;
     }
     assertBalanced(computeBalances({ ...state(), expenses }));
+  });
+});
+
+describe("the rest", () => {
+  it("is what the typed figures leave", () => {
+    expect(settlePayers(50_000, { [ALICE]: 10_000 }, BOB)).toEqual({ [ALICE]: 10_000, [BOB]: 40_000 });
+    expect(settlePayers(50_000, {}, BOB)).toEqual({ [BOB]: 50_000 });
+  });
+
+  it("ignores a stale figure held for whoever is on it", () => {
+    expect(settlePayers(60_000, { [ALICE]: 10_000, [BOB]: 40_000 }, BOB))
+      .toEqual({ [ALICE]: 10_000, [BOB]: 50_000 });
+  });
+
+  it("is nothing, and fine, once the typed figures cover it", () => {
+    const figures = settlePayers(50_000, { [ALICE]: 50_000 }, BOB);
+    expect(figures).toEqual({ [ALICE]: 50_000, [BOB]: 0 });
+    expect(validatePayers(50_000, figures).ok).toBe(true);
+  });
+
+  it("never goes negative: over is refused, not hidden", () => {
+    const figures = settlePayers(50_000, { [ALICE]: 60_000 }, BOB);
+    expect(figures[BOB]).toBe(0);
+    expect(validatePayers(50_000, figures)).toMatchObject({ ok: false, problem: "over", diffMinor: -10_000 });
+  });
+
+  it("leaves the typed figures alone with nobody on it", () => {
+    expect(settlePayers(50_000, { [ALICE]: 10_000 }, null)).toEqual({ [ALICE]: 10_000 });
+  });
+
+  it("adds up to any total the typed figures fit in", () => {
+    for (let total = 0; total <= 40; total++) for (let a = 0; a <= total; a++) for (let b = 0; a + b <= total; b++) {
+      const figures = settlePayers(total, { [ALICE]: a, [CARL]: b }, BOB);
+      expect(Object.values(figures).reduce((x, y) => x + y, 0)).toBe(total);
+    }
+  });
+
+  // An older build rewrites `payers` and leaves `payersRest` as it stood.
+  it("is nobody once the name on it no longer pays", () => {
+    expect(restPayer({ payers: { [ALICE]: 1, [BOB]: 2 }, payersRest: BOB })).toBe(BOB);
+    expect(restPayer({ payers: { [ALICE]: 1, [CARL]: 2 }, payersRest: BOB })).toBeNull();
+    expect(restPayer({ payers: null, payersRest: BOB })).toBeNull();
+    expect(restPayer({ payers: { [ALICE]: 1, [BOB]: 2 } })).toBeNull();
   });
 });

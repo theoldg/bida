@@ -42,6 +42,14 @@ describe("checkEntry", () => {
     expect(check(expense({ payers: { [THEO]: 3000, [MARIE]: 1000 } })).payersOff).toBe(false);
   });
 
+  it("lets the rest take up an amount that moved, until the typed figures pass it", () => {
+    const paid = { payers: { [MARIE]: 3000 }, payersRest: THEO };
+    expect(check(expense({ ...paid, amountText: "50.00" })).ready).toBe(true);
+    expect(check(expense({ ...paid, amountText: "30.00" })).ready).toBe(true);
+    expect(check(expense({ ...paid, amountText: "20.00" })).blocker)
+      .toBe(copy.form.offBy("Paid by", copy.payers.over("€10.00")));
+  });
+
   it("lights Save on an ordinary expense in the group's own currency", () => {
     const c = check(expense());
     expect(c.ready).toBe(true);

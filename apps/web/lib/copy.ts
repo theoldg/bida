@@ -877,7 +877,15 @@ const en = {
     clear: (name: string) => `Clear ${name}’s amount`,
     giveRest: (name: string) => `Give ${name} the rest`,
     edit: (name: string) => `Type ${name}’s amount`,
-    accountedFor: (allocated: string, total: string) => `${allocated} of ${total} accounted for`,
+    takeOut: (name: string) => `Take ${name} off the rest`,
+    theRest: {
+      expense: "paid the rest",
+      income: "received the rest",
+    } as Voiced<string>,
+    out: {
+      expense: "didn’t pay",
+      income: "didn’t receive any",
+    } as Voiced<string>,
     nobody: {
       expense: "Nobody has put money in yet",
       income: "Nobody has received any of it yet",

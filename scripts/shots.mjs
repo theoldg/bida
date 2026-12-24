@@ -76,10 +76,7 @@ async function addEntry(
     await page.waitForURL(/\/g\/payers/);
     await page.locator(".rows .row").filter({ hasText: "Marie" })
       .getByLabel(/contribution/).fill("2000");
-    // A tap on the name clears what they held, a second hands them the rest.
-    const theo = page.locator(".rows .row").filter({ hasText: "Theo" });
-    await theo.getByRole("button", { name: /^Clear/ }).click();
-    await theo.getByRole("button", { name: /the rest$/i }).click();
+    // Theo, who the screen opened on, is left with the rest.
     await page.getByRole("button", { name: "Done" }).click();
     await page.waitForURL(/entry\/edit/);
   }

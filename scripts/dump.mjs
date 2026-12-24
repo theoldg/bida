@@ -218,6 +218,7 @@ function fold(ops) {
  *                baseAmountMinor,                       amount × rate, as saved
  *                paidBy: memberId,                      the payer, or the largest one
  *                payers?: { memberId: minor },          in `currency`, sums to amount
+ *                payersRest?: memberId,                 whose figure was the rest, not typed
  *                split: SplitSpec,
  *                receiptItems?, receiptCharges?, …,     a scanned bill: who had what
  *                attachmentIds?, deletedAt? }

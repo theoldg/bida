@@ -4,7 +4,6 @@
  * everywhere else — a couple of dozen paths, which is why there is no icon
  * library in package.json.
  */
-import type { AmountTap } from "../lib/tap-amount";
 
 export type IconName =
   | "chev" | "updown" | "calendar" | "back" | "plus" | "minus" | "cross" | "cam" | "off" | "check" | "clock"
@@ -64,16 +63,16 @@ export function FlipLabel({ label, done, on, icon, iconSays }: {
 }
 
 /**
- * What a tap on a name in a column of amounts would do (`tapAmount`): a plus
- * where it fills the rest, a cross where it clears. Nothing where it would only
- * open the field — that is what the field already looks like. The slot keeps
- * its width either way so the figures stay in one column.
+ * The mark on a row in a column of amounts: a tick for a share of the rest,
+ * else what the tap does. Null keeps the slot, so the figures stay in one
+ * column, where a tap would only open the field.
  */
-export function TapMark({ tap }: { tap: AmountTap }) {
+export function RowMark({ row }: { row: "typed" | "rest" | "out" | null }) {
   return (
-    <span style={{ width: 16, flex: "none", display: "flex", justifyContent: "center", color: "var(--muted)" }}>
-      {tap === "edit" ? null
-        : tap.set > 0 ? <Icon name="plus" size={14} /> : <Icon name="cross" size={12} />}
+    <span style={{ width: 16, flex: "none", display: "flex", justifyContent: "center",
+      color: row === "rest" ? "var(--ink)" : "var(--muted)" }}>
+      {row === null ? null : row === "rest" ? <Icon name="check" size={14} />
+        : row === "out" ? <Icon name="plus" size={14} /> : <Icon name="cross" size={12} />}
     </span>
   );
 }

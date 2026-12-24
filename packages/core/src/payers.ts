@@ -21,6 +21,7 @@ interface PayerBearing {
   baseAmountMinor: number;
   paidBy: Id;
   payers?: PayerSpec | null;
+  payersRest?: Id | null;
 }
 
 /** Payers with a non-zero contribution, sorted. Falls back to `[paidBy]`. */
@@ -41,6 +42,26 @@ export function primaryPayer(spec: PayerSpec, fallback: Id): Id {
   const ids = Object.keys(spec).filter((id) => (spec[id] ?? 0) !== 0);
   if (ids.length === 0) return fallback;
   return ids.sort((a, b) => (spec[b] ?? 0) - (spec[a] ?? 0) || (a < b ? -1 : 1))[0]!;
+}
+
+/**
+ * Who holds the rest, if anyone. A build that predates the field edits `payers`
+ * and leaves it standing, so a name no longer paying is nobody.
+ */
+export function restPayer(expense: Pick<PayerBearing, "payers" | "payersRest">): Id | null {
+  const id = expense.payersRest;
+  return id && (expense.payers?.[id] ?? 0) > 0 ? id : null;
+}
+
+/**
+ * Every payer's figure, the rest worked out against this total. Never negative:
+ * typed figures over the total leave a zero, and `validatePayers` refuses them.
+ */
+export function settlePayers(totalMinor: number, typed: PayerSpec, rest: Id | null): PayerSpec {
+  if (rest === null) return typed;
+  let left = totalMinor;
+  for (const id of Object.keys(typed)) if (id !== rest) left -= typed[id] ?? 0;
+  return { ...typed, [rest]: Math.max(0, left) };
 }
 
 /** Same shape, same reasoning as `SplitProblem` — see split.ts. */

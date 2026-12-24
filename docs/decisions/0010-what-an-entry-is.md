@@ -29,7 +29,9 @@ and the arithmetic that decide which of the three an entry is.
 **Several payers are an optional map.** `Expense.payers?: Record<Id, number>`,
 in the expense's **own currency**, summing to `amountMinor`. Absent means what
 it always meant; present, it wins, and `paidBy` is maintained as the largest
-contributor so older clients and list rows still read. `resolvePayers`
+contributor so older clients and list rows still read. One of them may be on
+the rest (`payersRest`), their figure written in like anyone's; never two, since
+sharing out what is left is a split's question and not who paid. `resolvePayers`
 apportions `baseAmountMinor` with the same seeded largest-remainder rule a
 `shares` split uses, so the payer side sums to the base total exactly.
 

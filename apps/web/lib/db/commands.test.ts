@@ -311,7 +311,7 @@ describe("commands", () => {
     // Whole, so the stored entry is always a version somebody looked at.
     expect(Object.keys(update.patch).sort()).toEqual([
       "amountMinor", "attachmentIds", "baseAmountMinor", "categoryId", "currency",
-      "dateOnly", "description", "kind", "occurredAt", "paidBy", "payers", "rateSource", "rateToBase",
+      "dateOnly", "description", "kind", "occurredAt", "paidBy", "payers", "payersRest", "rateSource", "rateToBase",
       "receiptAssignments", "receiptCharges", "receiptDiscounts", "receiptEnglish", "receiptInvolved", "receiptItems",
       "receiptTax", "receiptText", "receiptTip",
       "split", "splitTab",
@@ -461,6 +461,27 @@ describe("commands", () => {
     const stored = await db().expenses.get(expenseId);
     expect(stored?.payers).toEqual({ [theo]: 10_000, [marie]: 40_000 });
     expect(stored?.paidBy).toBe(marie);
+  });
+
+  it("keeps who had the rest beside every figure, and only while they pay", async () => {
+    const { groupId, theo, marie } = await trip();
+    const input = {
+      description: "Riad", occurredAt: 1, amountMinor: 50_000, currency: "EUR", rateToBase: "1",
+      paidBy: theo, split: { mode: "equal" as const, members: [theo, marie] },
+    };
+    const kept = await addExpense(groupId, theo, {
+      ...input, payers: { [theo]: 40_000, [marie]: 10_000 }, payersRest: theo,
+    });
+    expect(await db().expenses.get(kept)).toMatchObject({
+      payers: { [theo]: 40_000, [marie]: 10_000 }, payersRest: theo,
+    });
+
+    const alone = await addExpense(groupId, theo, {
+      ...input, payers: { [theo]: 0, [marie]: 50_000 }, payersRest: theo,
+    });
+    const stored = await db().expenses.get(alone);
+    expect(stored?.paidBy).toBe(marie);
+    expect(stored && ("payers" in stored || "payersRest" in stored)).toBe(false);
   });
 
   it("collapses a one-person payer map back to a plain single payer", async () => {

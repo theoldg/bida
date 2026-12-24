@@ -44,24 +44,6 @@ export function Chip({ children, variant, style }: {
   return <span className={`chip${variant ? ` ${variant}` : ""}`} style={style}>{children}</span>;
 }
 
-/**
- * A row's name with no line under it, as tall as a name with one and centred
- * in that height — the amount columns, beside tabs whose rows carry a line.
- * The height is an invisible title-and-line pair, so it is whatever the
- * device makes of those two lines (`.rmain.solo`).
- */
-export function SoloName({ name, you, style }: { name: string; you?: boolean; style?: CSSProperties }) {
-  return (
-    <span className="rmain solo" style={style}>
-      <span className="sologhost" aria-hidden="true">
-        <span className="rtitle">&nbsp;</span>
-        <span className="rmeta">&nbsp;</span>
-      </span>
-      <span className="rtitle">{name}{you ? <You /> : null}</span>
-    </span>
-  );
-}
-
 /** Beside your own name, wherever a list of people prints it. */
 export function You() {
   return <span className="youtag"> ({copy.entry.you})</span>;

@@ -107,6 +107,8 @@ export interface Expense extends Receipt {
   paidBy: Id;
   /** In `currency`, summing to `amountMinor`. Absent means `paidBy` paid it all. */
   payers?: Record<Id, number> | null;
+  /** Whose figure in `payers` is only what the typed ones left. Read it with `restPayer`. */
+  payersRest?: Id | null;
   split: SplitSpec;
   /** At most one, the kept receipt photo. Absent or `[]` is none. */
   attachmentIds?: Id[] | null;

@@ -3,7 +3,7 @@
 
 import { useSyncExternalStore } from "react";
 import {
-  convertSplitMode, minorToDecimalString, newId, ownCurrencySplit, parseMinor, receiptExtras, receiptOf,
+  convertSplitMode, minorToDecimalString, newId, ownCurrencySplit, parseMinor, receiptExtras, receiptOf, restPayer,
   sameLocalDay, seedStay, splitParticipants, stayersOn,
   type ArithmeticMode, type ArithmeticSplit, type DaysSplit, type EntryRateSource, type Expense, type Receipt, type ReceiptItem,
   type Settlement, type SplitMode, type SplitSpec,
@@ -47,8 +47,10 @@ export interface EntryDraft extends Receipt {
   description: string;
   /** On an income, who received. */
   paidBy: string;
-  /** Null for one payer. */
+  /** The figures somebody typed, null for one payer. All of them: `draftPayerFigures`. */
   payers: Record<string, number> | null;
+  /** Who paid whatever the typed figures leave. */
+  payersRest: string | null;
   splits: SplitInputs;
   fromMember: string;
   toMember: string;
@@ -316,6 +318,7 @@ export function blankDraft(
     description: "",
     paidBy: me,
     payers: null,
+    payersRest: null,
     splits: { equal: { mode: "equal", members } },
     splitTab: "equal",
     fromMember: me,
@@ -413,6 +416,14 @@ function ownRate(
   };
 }
 
+/** The rest's saved figure is worked out again, so it moves with the amount. */
+function savedPayers(e: Expense): Pick<EntryDraft, "payers" | "payersRest"> {
+  const rest = restPayer(e);
+  if (!e.payers || rest === null) return { payers: e.payers ?? null, payersRest: null };
+  const { [rest]: _, ...typed } = e.payers;
+  return { payers: typed, payersRest: rest };
+}
+
 export function expenseDraft(e: Expense, me: string, members: string[]): EntryDraft {
   const known = KNOWN_MODES.has(e.split.mode);
   return {
@@ -423,7 +434,7 @@ export function expenseDraft(e: Expense, me: string, members: string[]): EntryDr
     ...ownRate(e),
     description: e.description,
     paidBy: e.paidBy,
-    payers: e.payers ?? null,
+    ...savedPayers(e),
     // A mode this build doesn't know opens on Evenly.
     ...(e.split.mode === "receipt" || e.split.mode === "days" || !known ? {}
       : { splits: withSplit({}, ownCurrencySplit({ ...e, split: e.split })) }),

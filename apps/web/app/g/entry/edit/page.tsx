@@ -26,6 +26,7 @@ import {
 import { ENTRY_KINDS, type EntryKind } from "@/lib/entry-kind";
 import { copy } from "@/lib/copy";
 import { checkEntry, dockLine } from "@/lib/entry-check";
+import { draftPayerFigures } from "@/lib/payer-rows";
 import { rateDayOf, useEntryRate } from "@/lib/entry-rate";
 import { useRefusals } from "@/lib/refusal";
 import { bare, dateInputValue, errorText, money, withDate } from "@/lib/format";
@@ -261,9 +262,10 @@ function EntryForm({ groupId, group, data, draft, via, leaving }: {
   }
 
   // Largest first, ties by id so the order doesn't shuffle as amounts are
-  // retyped.
-  const coPayers = Object.entries(draft.payers ?? {})
-    .filter(([, v]) => v > 0)
+  // retyped. Whoever has the rest stays on it at nothing, or retyping the amount
+  // would fold these lines away and back.
+  const coPayers = Object.entries(draftPayerFigures(draft) ?? {})
+    .filter(([id, v]) => v > 0 || id === draft.payersRest)
     .sort(([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0));
 
   function mayLeave() {
@@ -324,7 +326,9 @@ function EntryForm({ groupId, group, data, draft, via, leaving }: {
           rateToBase,
           rateSource,
           paidBy: draft.paidBy,
-          payers: draft.payers,
+          // Every figure, so a phone that predates the rest reads payers that add up.
+          payers: draftPayerFigures(draft),
+          payersRest: draft.payersRest,
           // So a phone that predates `rest` reads a split that adds up.
           split: settleRest(amountMinor, effectiveSplit, { tiebreakSeed: splitSeed(draft) }),
           categoryId: draft.categoryId,
@@ -585,7 +589,7 @@ function EntryForm({ groupId, group, data, draft, via, leaving }: {
             label: m.name,
             you: m.id === data.me,
           }))}
-          onPick={(paidBy) => patch({ paidBy, payers: null })}
+          onPick={(paidBy) => patch({ paidBy, payers: null, payersRest: null })}
           onClose={() => setAsk(null)}
           lead={{
             label: copy.form.multiPayer,

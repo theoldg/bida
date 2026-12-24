@@ -10,7 +10,7 @@ import {
 import { MAX_PARTS, MinorAmountInput, PartsInput } from "./amount-input";
 import { Failure } from "./chrome";
 import { ScanPair, type ReceiptScan } from "./receipt-scan";
-import { Icon } from "./icons";
+import { Icon, RowMark } from "./icons";
 import { You } from "./bits";
 import { copy } from "../lib/copy";
 import { bare, money, plural } from "../lib/format";
@@ -321,16 +321,6 @@ function DaysPanel({ stay, editHref, flash, onFlashEnd, members, me, currency, s
         <Icon name="chev" size={14} />
       </Link>
     </div>
-  );
-}
-
-function RowMark({ row }: { row: AmountRow }) {
-  return (
-    <span style={{ width: 16, flex: "none", display: "flex", justifyContent: "center",
-      color: row === "rest" ? "var(--ink)" : "var(--muted)" }}>
-      {row === "rest" ? <Icon name="check" size={14} />
-        : row === "out" ? <Icon name="plus" size={14} /> : <Icon name="cross" size={12} />}
-    </span>
   );
 }
 

@@ -6,6 +6,7 @@ import {
   activeSplit, draftAmountMinor, draftReceiptSplit, draftReceiptTotal,
   splitSeed, type EntryDraft, type SplitTab,
 } from "./draft";
+import { draftPayerFigures } from "./payer-rows";
 import { copy } from "./copy";
 import { payerProblemText, splitProblemText } from "./format";
 
@@ -92,7 +93,7 @@ export function checkEntry(input: {
       { tiebreakSeed: splitSeed(draft) }).ok;
 
   // The number people typed and would check against a receipt.
-  const payerCheck = validatePayers(amountMinor, transfer ? null : draft.payers);
+  const payerCheck = validatePayers(amountMinor, transfer ? null : draftPayerFigures(draft));
 
   // A removed member's id is truthy, so a truthiness check lights Save.
   const live = new Set(input.liveMembers);
@@ -105,7 +106,7 @@ export function checkEntry(input: {
   // Everybody an entry names must still be in the group (docs/data-model.md).
   const goneMember = (transfer
     ? [draft.fromMember, draft.toMember]
-    : [draft.paidBy, ...Object.keys(draft.payers ?? {}),
+    : [draft.paidBy, ...Object.keys(draftPayerFigures(draft) ?? {}),
       ...(receiptMissing ? [] : splitParticipants(effectiveSplit))])
     .find((id) => id && !live.has(id));
 

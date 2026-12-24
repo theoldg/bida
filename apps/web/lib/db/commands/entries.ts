@@ -1,6 +1,6 @@
 // Doc: docs/sync.md#the-operation
 import {
-  canonicalSplit, newId, partsBesideBill, primaryPayer, receiptOf, restoreEntryDrafts,
+  canonicalSplit, newId, partsBesideBill, primaryPayer, receiptOf, restoreEntryDrafts, restPayer,
   type CurrencyCode, type EntryEntity, type EntryRateSource, type ExpenseKind, type Id, type OpDraft, type Rate,
   type Receipt, type SplitSpec,
 } from "@bida/core";
@@ -22,6 +22,7 @@ export interface ExpenseInput extends Receipt {
   rateSource?: EntryRateSource | null;
   paidBy: Id;
   payers?: Record<Id, number> | null;
+  payersRest?: Id | null;
   split: SplitSpec;
   categoryId?: string | null;
   attachmentIds?: Id[] | null;
@@ -31,16 +32,21 @@ export interface ExpenseInput extends Receipt {
  * With two or more contributors `paidBy` becomes the largest, so a row, an avatar
  * and an older client still have one answer (ADR-0010).
  */
-function normalisePayers(input: ExpenseInput): { paidBy: Id; payers: Record<Id, number> | null } {
+function normalisePayers(
+  input: ExpenseInput,
+): { paidBy: Id; payers: Record<Id, number> | null; payersRest: Id | null } {
   const spec = input.payers;
-  if (!spec) return { paidBy: input.paidBy, payers: null };
+  if (!spec) return { paidBy: input.paidBy, payers: null, payersRest: null };
   const live = Object.fromEntries(
     Object.entries(spec).filter(([, amount]) => amount > 0),
   );
   const ids = Object.keys(live);
-  if (ids.length === 0) return { paidBy: input.paidBy, payers: null };
-  if (ids.length === 1) return { paidBy: ids[0]!, payers: null };
-  return { paidBy: primaryPayer(live, input.paidBy), payers: live };
+  if (ids.length === 0) return { paidBy: input.paidBy, payers: null, payersRest: null };
+  if (ids.length === 1) return { paidBy: ids[0]!, payers: null, payersRest: null };
+  return {
+    paidBy: primaryPayer(live, input.paidBy), payers: live,
+    payersRest: restPayer({ payers: live, payersRest: input.payersRest }),
+  };
 }
 
 function write(groupId: Id, actor: Id, drafts: readonly OpDraft[], now = Date.now()) {
@@ -107,6 +113,7 @@ function expenseContent(input: ExpenseInput, base: CurrencyCode) {
     ...rateFields(input, base),
     paidBy: payer.paidBy,
     payers: payer.payers,
+    payersRest: payer.payersRest,
     // Canonical from the first op: `sameValue` sorts keys but not arrays, so
     // re-picking the same people would otherwise read as an edit.
     split: canonicalSplit(input.split),

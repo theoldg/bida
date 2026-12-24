@@ -630,13 +630,6 @@ html[data-banner="manual"] .ghost-manual { display: block }
   text-overflow: ellipsis }
 .rmeta { font-size: var(--fs-caption); color: var(--muted); white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; margin-top: 1px }
-/* As tall as a name with a line under it: an invisible real pair sets the
-   height (`SoloName`), since phones round line boxes their own way. */
-.rmain.solo { display: grid }
-.rmain.solo > * { grid-area: 1 / 1; min-width: 0 }
-.rmain.solo > .rtitle { align-self: center }
-.sologhost { visibility: hidden }
-.sologhost > * { display: block }
 /* One line tall, so the head count drops out of sight when the name leaves it no
    room. */
 .rmeta.paidby { display: flex; height: 1.5em; line-height: 1.5em }
@@ -1604,15 +1597,14 @@ dialog.scrim::backdrop { background: transparent }
   font: inherit; font-size: var(--fs-lead); font-weight: 500; color: var(--ink);
   outline: none; font-variant-numeric: tabular-nums }
 .splitrow:not(.inrow) .partsin { color: var(--muted) }
-/* As amounts' rest: its share is the placeholder, worked out, not typed, and a
+/* As amounts' rest, and the payers': its share is the placeholder, worked out, not typed, and a
    red "?" when there is none. */
-.splitrow:is(.rest, :not(.inrow)) .amountfield:has(.splitin):not(:focus-within) {
+:is(.splitrow, .rows > .row):is(.rest, :not(.inrow)) .amountfield:has(.splitin):not(:focus-within) {
   border-bottom-color: color-mix(in srgb, var(--ink) 15%, transparent) }
-.splitrow.rest .splitin::placeholder { color: var(--muted); font-weight: 400 }
+:is(.splitrow, .rows > .row).rest .splitin::placeholder { color: var(--muted); font-weight: 400 }
 .splitrow.rest.short .splitin:not(:focus)::placeholder { color: var(--debit); font-weight: 600 }
 .splitfoot { display: flex; align-items: center; gap: 7px; padding: 8px var(--inset); font-size: var(--fs-small);
   font-weight: 600; border-top: 1px solid var(--rule-soft) }
-.splitfoot.ok { background: var(--credit-bg); color: var(--credit) }
 .splitfoot.bad { background: var(--debit-bg); color: var(--debit) }
 .splitfoot.alone { border-top: 0; border-radius: var(--r-m) }
 

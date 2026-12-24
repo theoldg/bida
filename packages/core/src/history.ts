@@ -59,6 +59,8 @@ export function isImported(op: Op, groupCreate: Op | undefined): boolean {
 /** Plumbing, not news: a revision that moved only these is dropped. */
 const QUIET_FIELDS: Partial<Record<Op["entity"], ReadonlySet<string>>> = {
   identity: new Set(["push"]),
+  // Whose figure was typed: the figures themselves are what moved, or didn't.
+  expense: new Set(["payersRest"]),
 };
 
 /**
