@@ -16,10 +16,16 @@ anything short of the full photo set or a checked-in test
 - **A blind walk** — the app as a stranger gets it (the reader, below).
 
 ```bash
-pnpm drive start &                                   # holds the session open
+pnpm drive start                                     # returns once the session answers, in seconds
 pnpm drive do "as ana goto /demo" "click \"Han\"" "click \"Continue as Han\"" "click \"Add an entry\""
 pnpm drive stop
 ```
+
+**After an edit, `start` again.** A running session keeps its phones, what they
+hold and the screen each is on, and reloads them onto the new build; a draft is
+lost, as at any reload. Until then `do` says the source has moved. Never sleep
+on it: `start` returning is the ready signal, and a build that fails is its
+error. `forget` or `stop` is for wanting a clean phone.
 
 A chain prints its last screen whole and each step before it as one line —
 where it landed and anything the page complained about; `do --all` prints
@@ -82,7 +88,10 @@ test tells you if its arithmetic is wrong.
 
 **It runs as a daemon** because replaying the whole story to take one more step
 loses what makes these bugs bugs — IndexedDB, the service worker, a group's
-accumulated history. Its state lives in `.drive/` (or `DRIVE_DIR`), gitignored.
+accumulated history. Its state lives in `.drive/` (or `DRIVE_DIR`), gitignored,
+its output in `.drive/log`. An hour with no command ends it. It serves a copy of
+`out/`, so no other build disturbs it, and one session owns the folder: two
+sessions at once want a `DRIVE_DIR` each.
 
 **It is maintained like the app.** A quirk you hit in it — a misread line, a
 press that lands wrong, a command that should exist — is yours to fix in the
@@ -93,7 +102,7 @@ No check runs it — using it is what keeps it alive.
 ## Looking at one screen
 
 ```bash
-pnpm drive start &
+pnpm drive start
 pnpm drive do "goto /demo" "click \"Luke\"" "click \"Continue as Luke\""  # a group with history
 pnpm drive do "click 11" "fill 3 90"  # numbers from the answer above
 pnpm drive do "shot split" "theme dark" "shot split-dark"
@@ -102,11 +111,7 @@ pnpm drive do "shot split" "theme dark" "shot split-dark"
 `/demo` is a real group — four people, every kind of entry, a split off a
 bill ([product.md](product.md)) — so most screens are two or three commands
 from it; `/new` or `/quick` start from nothing. The PNGs land in
-`.drive/shots/`. `start` builds when the source has moved. **After any other
-build, `stop` and `start` again**: a build under a running session leaves its
-Worker serving 404s, and a reload keeps what the service worker precached —
-`forget` is not enough. If a `start` hangs, look in `ps` for a `workerd`
-an earlier session left behind.
+`.drive/shots/`.
 
 ## What the reader shows you
 

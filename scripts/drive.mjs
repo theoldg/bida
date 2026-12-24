@@ -2,16 +2,24 @@
  * The app as text, a daemon answering each command with the screen in words —
  * docs/drive.md.
  */
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import {
+  appendFileSync, cpSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync,
+} from "node:fs";
 import { basename, join } from "node:path";
-import { ROOT, ensureBuild, serveWorker, launch, newPhone } from "./lib/harness.mjs";
+import { OUT, ROOT, builtAt, ensureBuild, serveWorker, launch, newPhone, sourceMovedSince } from "./lib/harness.mjs";
 import { PHOTO, receiptList, stubScan } from "./lib/receipts.mjs";
 
 // `DRIVE_DIR` lets a second session run beside yours.
 const DIR = process.env.DRIVE_DIR ?? join(ROOT, ".drive");
-const IN = join(DIR, "in.jsonl");
+const IN = join(DIR, "commands.jsonl");
 const RESP = join(DIR, "resp");
 const READY = join(DIR, "ready.json");
+const LOG = join(DIR, "log");
+/** What the Worker serves: a copy, so a build under a running session breaks nothing. */
+const SITE = join(DIR, "site");
+/** A session nobody talks to ends itself, rather than leave a Worker behind for good. */
+const IDLE_MS = 60 * 60_000;
 
 /* ---- reading the screen ------------------------------------------------- */
 
@@ -318,16 +326,28 @@ const READ = `(() => {
 
 /* ---- the daemon --------------------------------------------------------- */
 
-async function start() {
-  rmSync(DIR, { recursive: true, force: true });
-  mkdirSync(RESP, { recursive: true });
-  writeFileSync(IN, "");
+/** The site becomes `out/`, `sw.js` last: once the Worker serves ours, it serves the rest too. */
+function copySite() {
+  const stale = readdirSync(SITE, { recursive: true }).filter((f) => !existsSync(join(OUT, f)));
+  for (const f of stale) rmSync(join(SITE, f), { recursive: true, force: true });
+  cpSync(OUT, SITE, { recursive: true, filter: (from) => from !== join(OUT, "sw.js") });
+  cpSync(join(OUT, "sw.js"), join(SITE, "sw.js"));
+}
 
-  ensureBuild();
-  console.log("starting the Worker (static export + sync API on one origin)…");
-  const { base, close } = await serveWorker({ state: join(DIR, "d1") });
-  const browser = await launch();
-  console.log(`ready on ${base} — send commands with: pnpm drive do "goto /"`);
+async function untilServed(base) {
+  const ours = readFileSync(join(OUT, "sw.js"), "utf8");
+  for (const end = Date.now() + 30_000; Date.now() < end;) {
+    const body = await fetch(`${base}/sw.js`).then((r) => r.text(), () => "");
+    if (body === ours) return;
+    await new Promise((ok) => setTimeout(ok, 50));
+  }
+  throw new Error("the Worker never served the new build");
+}
+
+async function serve() {
+  const [{ base, close }, browser] = await Promise.all([
+    serveWorker({ state: join(DIR, "d1"), assets: SITE }), launch(),
+  ]);
   writeFileSync(READY, JSON.stringify({ pid: process.pid, base }));
 
   const phones = new Map();
@@ -361,7 +381,8 @@ async function start() {
     let verb = head, args = rest;
     if (verb === "as") { current = args[0]; [verb, ...args] = args.slice(1); }
     const who = current;
-    const { page, ctx, noise } = await phone(who);
+    // A refresh opens no phone of its own.
+    const { page, ctx, noise } = verb === "refresh" ? {} : await phone(who);
     const arg = args.join(" ");
 
     const named = async (label) => {
@@ -400,6 +421,24 @@ async function start() {
 
     switch (verb) {
       case undefined: case "screen": break;
+      // What a phone holds stays; only the shell it was serving itself goes.
+      case "refresh": {
+        copySite();
+        await untilServed(base);
+        await Promise.all([...phones.values()].map(async (p) => {
+          if (!p.page.url().startsWith(base)) return;
+          await p.page.evaluate(async () => {
+            for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+            for (const k of await caches.keys()) if (k !== "bida-pull") await caches.delete(k);
+          });
+          await p.page.reload();
+          await p.page.waitForTimeout(700);
+          // Numbered again, so a name chained after this finds its control.
+          await p.page.evaluate(READ);
+          p.noise.length = 0;
+        }));
+        return { who, url: "", title: "", lines: ["serving the new build"], noise: [] };
+      }
       case "goto": await page.goto(arg.startsWith("http") ? arg : base + (arg.startsWith("/") ? arg : `/${arg}`), { waitUntil: "domcontentloaded" }); break;
       case "click": {
         const sel = await target(args[0]);
@@ -522,10 +561,15 @@ async function start() {
   // A batch stops at its first failure: later commands were written against a
   // screen that never arrived.
   let aborted = null;
+  let heard = Date.now();
   for (;;) {
+    // Two daemons on one folder both answer, and a phone seems to jump screens.
+    if (running()?.pid !== process.pid) { await browser.close(); close(); process.exit(0); }
+    if (Date.now() - heard > IDLE_MS) await stop();
     const lines = readFileSync(IN, "utf8").split("\n").filter(Boolean);
     for (; done < lines.length; done++) {
       const { seq, batch, cmd } = JSON.parse(lines[done]);
+      heard = Date.now();
       if (cmd === "stop") { writeFileSync(join(RESP, `${seq}.txt`), "stopped\n"); await stop(); }
       if (batch !== undefined && batch === aborted) {
         writeFileSync(join(RESP, `${seq}.txt`), `-- "${cmd}" not run: the command before it failed\n`);
@@ -553,9 +597,71 @@ async function start() {
 
 /* ---- the client --------------------------------------------------------- */
 
+/** The session's own process, or null for none — or one that died without saying. */
+function running() {
+  try {
+    const session = JSON.parse(readFileSync(READY, "utf8"));
+    process.kill(session.pid, 0);
+    return session;
+  } catch {
+    return null;
+  }
+}
+
+/** `sw.js` lists every hashed file, so it is the build's name. */
+const servesLatest = () => [SITE, OUT]
+  .map((dir) => (existsSync(join(dir, "sw.js")) ? readFileSync(join(dir, "sw.js"), "utf8") : dir))
+  .every((sw, _, all) => sw === all[0]);
+
+const behindSource = () => !servesLatest() || sourceMovedSince(builtAt());
+
+async function refresh() {
+  const [body] = await answers(send(["refresh"]));
+  if (body.startsWith("!!")) { console.error(body); process.exit(1); }
+}
+
+/**
+ * Returns once the session answers. One already running keeps its phones and
+ * is handed the new build, if the source moved; otherwise the build and the
+ * Worker start side by side.
+ */
+async function start() {
+  const began = Date.now();
+  const took = () => `${((Date.now() - began) / 1000).toFixed(1)}s`;
+  if (running()) {
+    ensureBuild({ quiet: true });
+    if (servesLatest()) { console.log("already running, on this build"); return; }
+    await refresh();
+    console.log(`the running session has the new build, its phones kept (${took()})`);
+    return;
+  }
+  for (const old of [IN, RESP, READY, LOG, SITE, join(DIR, "d1"), join(DIR, "shots")]) {
+    rmSync(old, { recursive: true, force: true });
+  }
+  mkdirSync(RESP, { recursive: true });
+  mkdirSync(SITE);
+  writeFileSync(IN, "");
+  const log = openSync(LOG, "a");
+  const daemon = spawn(process.execPath, [import.meta.filename, "serve"], {
+    cwd: ROOT, detached: true, stdio: ["ignore", log, log],
+  });
+  let died = false;
+  daemon.on("exit", () => { died = true; });
+  // The daemon is its own process group; a failed build must not leave it.
+  process.once("exit", (code) => { if (code && !died) try { process.kill(daemon.pid, "SIGTERM"); } catch { /* gone */ } });
+  ensureBuild({ quiet: true });
+  while (!existsSync(READY)) {
+    if (died) { console.error(`the session died starting:\n${readFileSync(LOG, "utf8")}`); process.exit(1); }
+    await new Promise((ok) => setTimeout(ok, 50));
+  }
+  await refresh();
+  daemon.unref();
+  console.log(`ready in ${took()} on ${running()?.base} — send commands with: pnpm drive do "goto /"`);
+}
+
 function send(commands) {
-  if (!existsSync(READY)) {
-    console.error("no session running — start one with: pnpm drive start &");
+  if (!running()) {
+    console.error("no session running — start one with: pnpm drive start");
     process.exit(1);
   }
   let seq = readFileSync(IN, "utf8").split("\n").filter(Boolean).length;
@@ -566,7 +672,7 @@ function send(commands) {
   });
 }
 
-async function collect(wanted, all = false) {
+async function answers(wanted) {
   const bodies = [];
   for (const { seq, cmd } of wanted) {
     const file = join(RESP, `${seq}.txt`);
@@ -577,8 +683,16 @@ async function collect(wanted, all = false) {
     }
     bodies.push(readFileSync(file, "utf8"));
   }
+  return bodies;
+}
+
+async function collect(wanted, all = false) {
+  const bodies = await answers(wanted);
   const isScreen = (body) => body.startsWith("=") && body.split("\n").length > 8;
   const last = bodies.findLastIndex(isScreen);
+  if (behindSource() && wanted.some(({ cmd }) => cmd !== "stop")) {
+    console.log("!! the source has moved since this build — `pnpm drive start` brings the session up to it");
+  }
   bodies.forEach((body, i) => {
     console.log(`\n$ ${wanted[i].cmd}`);
     if (all || i === last || !isScreen(body)) { process.stdout.write(body); return; }
@@ -590,7 +704,8 @@ async function collect(wanted, all = false) {
 
 const [mode, ...rest] = process.argv.slice(2);
 if (mode === "start") await start();
+else if (mode === "serve") await serve();
 else if (mode === "do" && rest[0] === "--all") await collect(send(rest.slice(1)), true);
 else if (mode === "do") await collect(send(rest));
-else if (mode === "stop") await collect(send(["stop"]));
+else if (mode === "stop") { if (running()) await collect(send(["stop"])); else console.log("no session running"); }
 else { console.error("usage: drive.mjs start | do <command>… | stop"); process.exit(1); }

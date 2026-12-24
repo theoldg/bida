@@ -29,9 +29,9 @@ checks/offline drops an asset and forges a service-worker revision, which is
 what lets one run cover both a deploy that must fail to install and a good one
 taken from the groups list with a second tab still open on the old worker.
 `serveWorker()` is the other server: `wrangler dev` with a throwaway D1, so the
-static export and the sync API answer on one origin the way production does. It
-costs ~10s of boot, so reach for it only when a check needs two phones to
-actually sync. `pick(page, opener, row)` opens one of the app's own dialogs and
+static export and the sync API answer on one origin the way production does,
+its tables copied from a migrated D1 kept in `node_modules/.cache`. Reach for it
+only when a check needs two phones to actually sync. `pick(page, opener, row)` opens one of the app's own dialogs and
 takes a row out of it; every picker in the app is one
 ([ADR-0008](decisions/0008-hand-rolled-interface.md)). `readStore`,
 `readDevice`, `putDevice` and `untilDevice` read and write the phone's IndexedDB

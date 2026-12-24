@@ -6,7 +6,8 @@
 import { createServer } from "node:http";
 import { spawn, spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
-import { existsSync, statSync, readdirSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 import { chromium } from "playwright-core";
 
@@ -38,16 +39,26 @@ function newestMtime(path) {
   return newest;
 }
 
-/** Skips the ~25s build when nothing changed. */
-export function ensureBuild() {
-  const built = statSync(join(OUT, "index.html"), { throwIfNoEntry: false })?.mtimeMs ?? 0;
-  const source = Math.max(...SOURCES.map((s) => newestMtime(join(ROOT, s))));
-  if (built > source) return;
+/** When `out/` was built; 0 for never. */
+export const builtAt = () => statSync(join(OUT, "index.html"), { throwIfNoEntry: false })?.mtimeMs ?? 0;
+
+export const sourceMovedSince = (at) => Math.max(...SOURCES.map((s) => newestMtime(join(ROOT, s)))) >= at;
+
+/**
+ * Skips the build when nothing changed. No typecheck in it: `pnpm check` runs
+ * the same one. `quiet` prints the build only if it fails.
+ */
+export function ensureBuild({ quiet = false } = {}) {
+  const built = builtAt();
+  if (!sourceMovedSince(built)) return;
   console.log(built ? "sources changed since the last build — rebuilding" : "no build yet — building");
-  const { status } = spawnSync("pnpm", ["--filter", "@bida/web", "build"], {
-    cwd: ROOT, stdio: "inherit",
+  const { status, stdout, stderr } = spawnSync("pnpm", ["--filter", "@bida/web", "build"], {
+    cwd: ROOT, stdio: quiet ? "pipe" : "inherit", encoding: "utf8",
+    env: { ...process.env, BIDA_TYPECHECKED_BESIDE: "1" },
   });
-  if (status !== 0) process.exit(status ?? 1);
+  if (status === 0) return;
+  if (quiet) console.error(`${stdout ?? ""}${stderr ?? ""}`);
+  process.exit(status ?? 1);
 }
 
 /* ---- the server --------------------------------------------------------- */
@@ -81,26 +92,50 @@ export async function serveExport({ intercept } = {}) {
   return { base: `http://localhost:${server.address().port}`, close: () => server.close() };
 }
 
+const API = join(ROOT, "apps/api");
+/** Not `npx`, which spends a third of a second finding it. */
+const WRANGLER = join(API, "node_modules/.bin/wrangler");
+
 /**
- * As production serves it, on a throwaway D1: ~10s of boot, only for two
- * phones syncing through the real API. Migrations must run against the same
- * `--persist-to`, or the Worker silently gets a table-less DB.
+ * An empty, migrated D1 at `persist`, copied from one kept per set of
+ * migrations and wrangler: migrating is a whole wrangler start of its own.
  */
-export async function serveWorker({ state } = {}) {
-  const api = join(ROOT, "apps/api");
-  const persist = state ?? join(ROOT, ".drive/d1");
+function freshD1(persist) {
   rmSync(persist, { recursive: true, force: true });
-  const migrate = spawnSync("npx", [
-    "wrangler", "d1", "migrations", "apply", "hajsik", "--local", "--persist-to", persist,
-  ], { cwd: api, encoding: "utf8" });
-  if (migrate.status !== 0) throw new Error(`d1 migrations failed:\n${migrate.stderr ?? ""}`);
+  const hash = createHash("sha256").update(readFileSync(join(API, "node_modules/wrangler/package.json")));
+  for (const file of readdirSync(join(API, "migrations")).sort()) {
+    hash.update(file).update(readFileSync(join(API, "migrations", file)));
+  }
+  const kept = join(ROOT, "node_modules/.cache/bida-d1", hash.digest("hex").slice(0, 16));
+  if (!existsSync(kept)) {
+    const making = `${kept}.${process.pid}`;
+    const { status, stderr } = spawnSync(WRANGLER, [
+      "d1", "migrations", "apply", "hajsik", "--local", "--persist-to", making,
+    ], { cwd: API, encoding: "utf8" });
+    if (status !== 0) throw new Error(`d1 migrations failed:\n${stderr ?? ""}`);
+    // Whole or not there: two checks may be making it at once.
+    try { renameSync(making, kept); } catch { rmSync(making, { recursive: true, force: true }); }
+  }
+  mkdirSync(persist, { recursive: true });
+  cpSync(kept, persist, { recursive: true });
+}
+
+/**
+ * As production serves it, on a throwaway D1: only for two phones syncing
+ * through the real API. The D1 must be migrated at the same `--persist-to`, or
+ * the Worker silently gets a table-less DB. `assets` serves another folder
+ * than `out/`.
+ */
+export async function serveWorker({ state, assets } = {}) {
+  const persist = state ?? join(ROOT, ".drive/d1");
+  freshD1(persist);
 
   const port = await freePort();
   // Signalling the wrapper alone leaves multi-gigabyte `workerd`s behind;
   // `detached` makes it a group leader, so one signal takes the family.
-  const child = spawn("npx", [
-    "wrangler", "dev", "--port", String(port), "--persist-to", persist,
-  ], { cwd: api, stdio: ["ignore", "pipe", "pipe"], detached: true });
+  const child = spawn(WRANGLER, [
+    "dev", "--port", String(port), "--persist-to", persist, ...(assets ? ["--assets", assets] : []),
+  ], { cwd: API, stdio: ["ignore", "pipe", "pipe"], detached: true });
 
   const close = () => {
     try { process.kill(-child.pid, "SIGTERM"); } catch { /* already gone */ }
