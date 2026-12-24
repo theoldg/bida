@@ -34,6 +34,8 @@ keeping them together the project's only hope.
 *Dated, newest first. Before evicting one, ask what it taught: if the lesson
 has gone general, edit a sentence above to hold it. Usually it just goes.*
 
+- *2026-12-24* — "Snoop around", then "think about ux improvements the way a user would ('someone else paid the tip?')". The example was the brief: do a person's chore in the app and count the sums it makes them do. Then "the driver is way too slow": most of that was my own blind sleep.
+
 - *2026-12-22* — "Merge the note and date into a single box?", then mid-build "show me screenshots and wait for approval before pushing". Three photos, both themes and the empty note, and a yes in one reply. The smallest layout ask still wants its picture before its push.
 
 - *2026-12-21* — "The differently sized buttons are biting." Filled, outlined, matched, then "bring back the mismatch i want to see it", and "ship it": the spacing was the itch, not the sizes. Fix the plain bug first and photograph that alone, whole screen, before restyling anything.
@@ -55,5 +57,3 @@ has gone general, edit a sentence above to hold it. Usually it just goes.*
 - *2026-12-13* — "The selection chips are too square compared to the rounded column headers". I rounded the chips; "selection" meant the inked marks in the grid. Shipped unasked; the reply: "show me screenshots before shipping". A word naming two things on screen: photograph both readings first.
 
 - *2026-12-12* — "Gentle wash on hold", then "more inked", then "maybe wash is the wrong term … fully inked". Then "ship the name tag and drop the initial header ink": the prototype beat the thing shipped. Photograph the alternatives beside what you ship.
-
-- *2026-12-12* — "Find which endpoint is slow with wrangler tail", then "there's probably no real traffic at all". Right: an hour of tail would have caught nothing. The answer was making traffic on dev and reading CPU per request: only the push grew with what it carried.

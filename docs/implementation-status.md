@@ -30,27 +30,22 @@ in [product.md](product.md#deliberately-not-in-the-mvp), not work in progress.
 
 ## What is open
 
-Nine things: Next 16, unchecked on a phone; the ledger's windowing experiment, Polish, a quick split's link, a bill's charges on older phones, the add row filing when left, a split by days, a wiped database restoring itself, and sent reports' expiry. The visual review is closed
+Eight things, all but Polish in production: Next 16, unchecked on a phone; the ledger's windowing experiment, Polish, a bill's charges on older phones, the add row filing when left, a split by days, a wiped database restoring itself, and sent reports' expiry. The visual review is closed
 ([design-review.md](design-review.md)).
 
-- **A quick split goes out as a link** (ADR-0035), built, driven against a
-  local Worker, migrated on both D1s (`0005_splits.sql`) and working on a
-  real phone (the owner, 2026-10-16); production serves it once `main` moves.
-
 - **A split by days** ([who-had-what.md](who-had-what.md#a-split-by-days)),
-  on `dev`, driven headless; untried on a phone, where an end's drag is the
+  driven headless; untried on a phone, where an end's drag is the
   gesture to try. A saved stay reads back as sums and a read-only calendar
   (`/g/entry/stay`); its Polish copy is still "???". A build before it reads such an entry as naming nobody, so
-  that phone's balances leave it out until it updates — the owner's call before
-  `main` moves.
+  that phone's balances leave it out until it updates.
 
 - **A bill's charges are invisible to a build before them** (`receiptCharges`,
-  [who-had-what.md](who-had-what.md#tip-charges-and-discounts)), on `dev` only:
+  [who-had-what.md](who-had-what.md#tip-charges-and-discounts)):
   such a phone works a bill's amount out without them, and its next save of
-  that entry writes it so. The owner's call before `main` moves.
+  that entry writes it so, until it updates.
 
 - **A wiped database restores itself from the carry**
-  ([pwa.md](pwa.md#a-wiped-database-comes-back)), on `dev`, driven headless by
+  ([pwa.md](pwa.md#a-wiped-database-comes-back)), driven headless by
   deleting IndexedDB, caches and the worker; untried on the Android phone that
   kept losing its groups, whose next wipe should show `carry.restore` on `/diag`.
 
@@ -59,7 +54,7 @@ Nine things: Next 16, unchecked on a phone; the ledger's windowing experiment, P
   reports stay in R2.
 
 - **The add row files a name when it is left** ([frontend.md](frontend.md#names)),
-  on `dev`, driven headless with no keyboard; untried on a phone, where the
+  driven headless with no keyboard; untried on a phone, where the
   keyboard's own Done and Android's Back are the ways out no check presses.
 
 - **Next 16 on Turbopack** passes every browser check; untried on a real
@@ -88,14 +83,6 @@ Nine things: Next 16, unchecked on a phone; the ledger's windowing experiment, P
   wrote, and the English words it adds to a title ("Lidl - barbecue"); its
   failure messages; a recorded settle-up's note (`copy.form.reimbursement`);
   and the tip's entry title (`copy.tip.split.entryTitle`).
-
-### Found by the audit of 2026-10-11, not yet fixed
-
-A read of the hundred commits to 1.3.65; each item names where to start. Delete
-a line in the push that fixes it.
-
-- **Docs.** README.md:97 (the owner's) says self-host for your own Gemini
-  key, which Advanced takes.
 
 **Four things are closed as decisions, not as work**, so a session that
 rediscovers one is rediscovering a call the owner has already made:
