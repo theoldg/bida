@@ -34,7 +34,7 @@ through holds it, and every read of those stores waits, in every copy.
 **The lock is per store, and that is the whole diagnosis.** Which reads hang
 names the transaction holding it, because no two writes here take the same
 scope: `device` alone is `updateDevice`, `ops`+`groupKeys`+`device` is the sync
-commit, every entity table is `rebuild`, and all of it at once is `appendOps`.
+commit, every entity table with `groupKeys` is `rebuild`, and all of it at once is `appendOps`.
 A groups list on skeleton rows while the op log counts fine is an
 `updateDevice` lock: every list and group screen reads `device`. `/diag`'s
 `stores:` line names which stores are waiting.

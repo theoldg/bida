@@ -218,6 +218,18 @@ function skipped(
   };
 }
 
+/**
+ * The record after a page of a rewind. Until the walk is back where it left
+ * off, what it has yet to reach stays owed, under the old record's build: an
+ * interrupted rewind forgot it otherwise.
+ */
+function rewound(
+  owed: Unreadable, found: Unreadable | undefined, latestSeq: number, done: boolean,
+): Unreadable | undefined {
+  if (done) return found;
+  return { ...owed, fromSeq: Math.min(found?.fromSeq ?? Infinity, latestSeq + 1) };
+}
+
 function worthAnotherLook(record: Unreadable | undefined, now: number): record is Unreadable {
   if (!record) return false;
   return record.build !== VERSION || (record.retryAt !== undefined && now >= record.retryAt);
@@ -300,6 +312,18 @@ function syncGroupWalked(groupId: string): Promise<SyncOutcome | undefined> {
   return syncGroupOnce(groupId).finally(() => walked(groupId, undefined));
 }
 
+/**
+ * Folds what a pull stored and never showed (`GroupKey.unfolded`). A row from
+ * before the field counts only for a sync, `orUnsaid`: once per group, off the
+ * path a screen waits on.
+ */
+async function foldOwed(groupId: string, orUnsaid = false): Promise<void> {
+  const key = await db().groupKeys.get(groupId);
+  if (!key || !(key.unfolded ?? orUnsaid)) return;
+  await whenVisible("fold");
+  await rebuild(groupId);
+}
+
 async function syncGroupOnce(groupId: string): Promise<SyncOutcome | undefined> {
   const begun = Date.now();
   const d = db();
@@ -314,9 +338,10 @@ async function syncGroupOnce(groupId: string): Promise<SyncOutcome | undefined> 
   const rounds = chunk(queued, PUSH_CHUNK);
   // Skipping is safe only because the op is still on the server; a new build
   // re-pulls from the earliest skipped op, once per deploy.
-  let rewinding = worthAnotherLook(key.unreadable, Date.now());
-  let since = rewinding
-    ? Math.max(0, Math.min(key.lastSeq, key.unreadable!.fromSeq - 1))
+  let owed = worthAnotherLook(key.unreadable, Date.now()) ? key.unreadable : undefined;
+  let found: Unreadable | undefined;
+  let since = owed
+    ? Math.max(0, Math.min(key.lastSeq, owed.fromSeq - 1))
     : key.lastSeq;
   const from = since;
   let pushed = 0;
@@ -354,6 +379,11 @@ async function syncGroupOnce(groupId: string): Promise<SyncOutcome | undefined> 
     sent(`${pending.length} up, ${pulled.length} down`
       + (unreadable.length > 0 ? `, ${unreadable.length} unreadable` : ""));
 
+    // A page that moved nothing is a server saying more and meaning none.
+    behind = more === true && latestSeq > since;
+    const caughtUp = !behind || latestSeq >= key.lastSeq;
+    if (owed) found = skipped(found, unreadable, retryAt);
+
     await whenVisible("sync.commit");
     const committed = started("sync.commit");
     const kept = await d.transaction("rw", [d.ops, d.groupKeys, d.device], async () => {
@@ -377,7 +407,10 @@ async function syncGroupOnce(groupId: string): Promise<SyncOutcome | undefined> 
         seenSeq: current.seenSeq ?? (more ? undefined : Math.max(latestSeq, current.lastSeq)),
         lastSyncedAt: Date.now(),
         failure: undefined,
-        unreadable: skipped(rewinding ? undefined : current.unreadable, unreadable, retryAt),
+        unreadable: owed
+          ? rewound(owed, found, latestSeq, caughtUp)
+          : skipped(current.unreadable, unreadable, retryAt),
+        ...(pulled.length > 0 ? { unfolded: true } : {}),
       });
       return true;
     }).then((stored) => { committed(); return stored; }, (err: unknown) => {
@@ -386,10 +419,8 @@ async function syncGroupOnce(groupId: string): Promise<SyncOutcome | undefined> 
     });
     if (!kept) return undefined;
 
-    // A page that moved nothing is a server saying more and meaning none.
-    behind = more === true && latestSeq > since;
     since = Math.max(latestSeq, since);
-    rewinding = false;
+    if (caughtUp) owed = undefined;
     // The last page too, once counting: the rebuild waits at full, not short.
     if (head !== undefined && head > from && (behind || walking.has(groupId))) {
       walked(groupId, { done: since - from, total: head - from });
@@ -397,6 +428,10 @@ async function syncGroupOnce(groupId: string): Promise<SyncOutcome | undefined> 
     pushed += pending.length;
     pulledCount += pulled.length;
   }
+
+  // Before anything else asks the network: news on this phone doesn't wait on a
+  // photo going up, and `syncPhotos` reads the attachments this writes.
+  await foldOwed(groupId, true);
 
   // After the ops: the push registers a new group, and a photo is useless
   // without the op naming it. Never fails the sync — the ledger doesn't wait
@@ -415,7 +450,6 @@ async function syncGroupOnce(groupId: string): Promise<SyncOutcome | undefined> 
     return { pushed, pulled: pulledCount };
   }
 
-  if (pulledCount > 0) await rebuild(groupId);
   // Also on a first sync of the session: an older build's writes can owe a
   // repair.
   if (pulledCount > 0 || !healedThisSession.has(groupId)) {
@@ -589,6 +623,8 @@ export function applyStash(groupId: string): Promise<void> {
 }
 
 async function applyStashOnce(groupId: string): Promise<void> {
+  // Offline too, where no sync will get as far as folding it.
+  await foldOwed(groupId);
   const cache = await stashes();
   const res = await cache?.match(stashKey(groupId));
   if (!cache || !res) return;
@@ -608,6 +644,7 @@ async function applyStashOnce(groupId: string): Promise<void> {
   const stored = await d.transaction("rw", [d.ops, d.groupKeys, d.device], async () => {
     if (!(await d.groupKeys.get(groupId))) return false;
     await storePulled(fresh);
+    await d.groupKeys.update(groupId, { unfolded: true });
     return true;
   });
   if (stored) await rebuild(groupId);

@@ -6,10 +6,11 @@ import { addExpense, addMember, createGroup, forgetGroup, markEditsSeen, saveGro
 import { getDevice, updateDevice } from "./device";
 import {
   IDLE_MS, SWEEP_MS, TICK_MS, byRecency, flushOnHide, groupOnScreen, planTick, pullWholeGroup, scheduleSync,
-  startSyncLoop, syncAll,
+  startSyncLoop, syncAll, applyStash,
   PUSH_CHUNK, pullProgress, syncGroup, watchPullProgress, type PullProgress,
 } from "./sync";
 import { VERSION } from "../version";
+import * as fold from "./fold";
 import { stubPage } from "./page.test-helper";
 
 /**
@@ -273,6 +274,107 @@ describe("syncGroup", () => {
     // Nothing left to wind back to, so the next run asks from the cursor.
     await syncGroup(groupId);
     expect(asked.at(-1)).toBe(key?.lastSeq);
+  });
+
+  /** A server holding `log`, a page of 500 seqs at a time; request `drop` fails. */
+  function paged(log: readonly SealedOp[], head: number, drop?: number): number[] {
+    const asked: number[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+      const { ops: up, since } = JSON.parse(init.body as string) as { ops: { id: string }[]; since: number };
+      asked.push(since);
+      if (asked.length === drop) throw new TypeError("network");
+      const end = Math.max(since, Math.min(since + 500, head));
+      return new Response(JSON.stringify({
+        assigned: Object.fromEntries(up.map((op) => [op.id, head])),
+        ops: log.filter((op) => op.seq! > since && op.seq! <= end),
+        latestSeq: end, more: end < head, head,
+      }));
+    }));
+    return asked;
+  }
+
+  const riad = (groupId: string, me: string, seq: number): Op => ({
+    id: `op-${seq}`, groupId, entity: "expense", entityId: `e-${seq}`, kind: "create",
+    patch: {
+      description: "Riad", occurredAt: 1, amountMinor: 1000, currency: "EUR", rateToBase: "1",
+      baseAmountMinor: 1000, paidBy: me, split: { mode: "equal", members: [me] },
+    },
+    hlc: formatHlc(createHlcState("peer", Date.now(), seq)),
+    actor: me, note: null, createdAt: Date.now(), seq,
+  });
+
+  it("goes back for the rest of a rewind the connection dropped half way through", async () => {
+    const { groupId, memberId: me } = await createGroup({ name: "Marrakech", baseCurrency: "EUR", myName: "Theo" });
+    await db().groupKeys.put({
+      groupId, secret: "shh", lastSeq: 1000,
+      unreadable: { count: 2, fromSeq: 4, at: 1, build: "0.9.0" },
+    });
+    const asked = paged(await serverOps(groupId, [riad(groupId, me, 4), riad(groupId, me, 900)]), 1000, 2);
+
+    await expect(syncGroup(groupId)).rejects.toThrow("network");
+    // The first page is in; what lies past it is still owed.
+    expect((await db().groupKeys.get(groupId))?.unreadable).toMatchObject({ fromSeq: 504, build: "0.9.0" });
+
+    await syncGroup(groupId);
+    expect(asked).toEqual([3, 503, 503]);
+    expect(await db().expenses.get("e-4")).toBeDefined();
+    expect(await db().expenses.get("e-900")).toBeDefined();
+    const key = await db().groupKeys.get(groupId);
+    expect(key?.unreadable).toBeUndefined();
+    expect(key?.lastSeq).toBe(1000);
+  });
+
+  it("keeps an op a rewind still cannot read, from any of its pages", async () => {
+    const { groupId, memberId: me } = await createGroup({ name: "Marrakech", baseCurrency: "EUR", myName: "Theo" });
+    await db().groupKeys.put({
+      groupId, secret: "shh", lastSeq: 1000,
+      unreadable: { count: 2, fromSeq: 4, at: 1, build: "0.9.0" },
+    });
+    const log = [{ id: "op-4", groupId, sealed: "AAAAAAAA", seq: 4 },
+      ...await serverOps(groupId, [riad(groupId, me, 900)])];
+    const asked = paged(log, 1000);
+
+    await syncGroup(groupId);
+    expect(await db().expenses.get("e-900")).toBeDefined();
+    expect((await db().groupKeys.get(groupId))?.unreadable).toMatchObject({ count: 1, fromSeq: 4, build: VERSION });
+    await syncGroup(groupId);
+    expect(asked).toEqual([3, 503, 1000]);
+  });
+
+  describe("an app killed between storing a pull and folding it", () => {
+    /** Pulls e-4 and dies before the tables show it. */
+    async function killed(): Promise<string> {
+      const { groupId, memberId: me } = await createGroup({ name: "Marrakech", baseCurrency: "EUR", myName: "Theo" });
+      await saveGroupKey(groupId, "shh");
+      paged(await serverOps(groupId, [riad(groupId, me, 4)]), 5);
+      const spy = vi.spyOn(fold, "rebuild").mockRejectedValueOnce(new Error("killed"));
+      await expect(syncGroup(groupId)).rejects.toThrow("killed");
+      spy.mockRestore();
+      expect(await db().ops.get("op-4")).toBeDefined();
+      expect(await db().expenses.get("e-4")).toBeUndefined();
+      return groupId;
+    }
+
+    it("shows it on the next sync, though that one pulls nothing", async () => {
+      const groupId = await killed();
+      expect((await syncGroup(groupId))?.pulled).toBe(0);
+      expect(await db().expenses.get("e-4")).toBeDefined();
+      expect((await db().groupKeys.get(groupId))?.unfolded).toBe(false);
+    });
+
+    it("shows it as the group opens, with no network", async () => {
+      const groupId = await killed();
+      vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("offline"); }));
+      await applyStash(groupId);
+      expect(await db().expenses.get("e-4")).toBeDefined();
+    });
+
+    it("shows what a build before the mark left behind", async () => {
+      const groupId = await killed();
+      await db().groupKeys.update(groupId, { unfolded: undefined });
+      await syncGroup(groupId);
+      expect(await db().expenses.get("e-4")).toBeDefined();
+    });
   });
 
   it("does not wind back again on the build that did the skipping", async () => {

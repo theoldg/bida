@@ -138,7 +138,7 @@ export async function rebuild(groupId: string): Promise<void> {
   let ops = 0;
   await d.transaction(
     "rw",
-    [d.ops, d.groups, d.members, d.expenses, d.settlements, d.attachments, d.identities, d.rates],
+    [d.ops, d.groups, d.members, d.expenses, d.settlements, d.attachments, d.identities, d.rates, d.groupKeys],
     async () => {
       const rows = await d.ops.where("groupId").equals(groupId).toArray();
       ops = rows.length;
@@ -161,6 +161,8 @@ export async function rebuild(groupId: string): Promise<void> {
       await d.attachments.bulkPut(stamped(Object.values(state.attachments), rev));
       await d.identities.bulkPut(stamped(Object.values(state.identities), rev));
       await d.rates.bulkPut(stamped(Object.values(state.rates), rev));
+      // In here, so ops stored while this ran still owe a fold of their own.
+      await d.groupKeys.update(groupId, { unfolded: false });
     },
   );
   done(`${ops} ops`);

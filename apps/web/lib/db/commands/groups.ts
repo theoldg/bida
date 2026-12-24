@@ -79,7 +79,7 @@ export async function saveGroupKey(groupId: Id, secret: string): Promise<void> {
   if (isDemo(groupId)) throw new Error("the demo group is never given a key");
   const existing = await db().groupKeys.get(groupId);
   await db().groupKeys.put({
-    ...existing, groupId, secret, lastSeq: existing?.lastSeq ?? 0, failure: undefined,
+    ...(existing ?? { unfolded: false }), groupId, secret, lastSeq: existing?.lastSeq ?? 0, failure: undefined,
   });
   await unhideGroup(groupId);
   void requestPersistence();

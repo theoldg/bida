@@ -107,6 +107,12 @@ interface GroupKey {
   lastSyncedAt?: number;
   failure?: SyncFailure;
   unreadable?: Unreadable;
+  /**
+   * Ops stored that the tables don't show yet: set by the transaction storing
+   * them, cleared by `rebuild`'s, so an app killed between the two still owes
+   * the fold. Absent on a row from before the field, which may owe one.
+   */
+  unfolded?: boolean;
 }
 
 /**

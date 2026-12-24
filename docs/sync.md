@@ -113,7 +113,10 @@ turn was most of a large import.
 The fold is pure and total: any subset of ops produces *some* valid state. An
 `update` arriving before its `create` yields a partial entity that completes
 later. Don't throw on out-of-order ops — and since a pulled op can slot in before
-ones already folded, a run that pulled anything refolds the whole group.
+ones already folded, a run that pulled anything refolds the whole group, before
+photos or notices ask the network. The transaction storing a pull marks the
+key row `unfolded` and `rebuild`'s clears it, so an app killed between the two
+folds on its next open or sync.
 [ADR-0002](decisions/0002-append-only-op-log.md) for why LWW and not a CRDT.
 
 ## The protocol
@@ -249,7 +252,8 @@ so `openOp` turns anything wrong with an opened row into a `SealError`, the one
 error the pull skips. The cursor moves past a skipped op, so the record carries
 `fromSeq` and the build that skipped it, and the first run of any other build —
 or the first past `retryAt` — pulls again from `fromSeq - 1`: a row nothing can
-read costs a re-pull per deploy. A single-flight loop triggered by a local write
+read costs a re-pull per deploy. Until that walk is back at the cursor the
+record stays, moved past each page, so a dropped connection resumes it. A single-flight loop triggered by a local write
 (that group only, at once — a write during its push gets one more push after
 it), `visibilitychange` → visible, `online`, and a foreground tick. **Each group
 is a request**, so the tick is thrifty (`planTick`): the group on screen every
@@ -281,19 +285,16 @@ no path to disable. That absence is the whole of the demo group
 ([product.md](product.md#the-mvp)) — otherwise ordinary ops, told apart only by
 the "Offline" banner: `groupRows` counts none as waiting, for there is nowhere to go.
 
-This is load-bearing, not tidiness. `POST /ops` registers any unseen group id
-and has no budget, the D1 log gets no further resets
-([standing-instructions](standing-instructions.md#product)), and a
-syncing demo would be a one-tap door into it for every tourist. So
+This is load-bearing: `POST /ops` registers any unseen group id with no budget,
+the D1 log is never reset ([standing-instructions](standing-instructions.md#product)),
+and a syncing demo would be a one-tap door into it for every tourist. So
 **`saveGroupKey` is the only thing that may create a key row and it refuses the
 demo id**, which `scripts/rules-check.mjs` holds — the one invariant here whose
 quiet breakage would look like nothing at all, because the demo would simply
 start working harder. `lib/db/sync.ts` writes the table too and only ever
 updates a row it has just read.
 
-The cost is paid in one place and paid out loud: no key means no invite link,
-so **Copy invite link refuses** rather than disappearing
-([navigation.md](navigation.md#routing)).
+No key means no invite link: **Copy invite link refuses** ([navigation.md](navigation.md#routing)).
 
 Scanning is the one thing that would otherwise have been a second cost, since
 `/api/groups/:id/scan` authenticates a bearer against a row in D1. It is not:
@@ -365,8 +366,7 @@ has caught up posts what it just pulled, so in practice both changes survive —
 only a save from a snapshot older than the peer's edit loses one. Members, rates
 and identities still merge per field.
 
-We never present a conflict-resolution dialog: being briefly wrong is better,
-and the group can see the history and fix it in one tap.
+No conflict dialog: being briefly wrong is better, and history fixes it in a tap.
 
 ## Gotchas
 
